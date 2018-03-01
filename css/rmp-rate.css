@@ -1,0 +1,144 @@
+/* Main Container Style */
+.rmp-main {
+  text-align: center;
+}
+
+.rmp-main-title {
+  margin: 5px;
+}
+
+.rmp-main-subtitle {
+  margin: 5px;
+}
+
+ul#rmp-stars {
+  margin: 10px;
+}
+
+.feedback-subview label {
+  font-weight: normal;
+}
+
+/* Rate view */
+.rating-stars ul {
+  list-style-type:none;
+  padding:0;
+  -moz-user-select:none;
+  -webkit-user-select:none;
+}
+.rating-stars ul > li.star {
+  display:inline-block;
+}
+
+/* Hover style of the stars */
+.rating-stars ul > li.star.hover > i.fa {
+  color:#FFCC36;
+}
+
+.rating-stars ul > li.star > i.fa {
+  font-size:2.5em;
+  color:#ccc;
+  cursor: pointer;
+}
+
+/* Selected style of the stars */
+.rating-stars ul > li.star.selected > i.fa {
+  color:#FF912C;
+}
+
+#vote-alert {
+  color: red;
+}
+
+/*Social view*/
+
+.rmp-social-view {
+  display: none;
+}
+
+.rmp-social-view .social-icons .rmp-social-icon {
+   padding: 20px;
+   font-size: 30px;
+   width: 70px;
+   text-align: center;
+   text-decoration: none;
+   margin: 5px 2px;
+   border-radius: 50%;
+   -webkit-transition-property: none;
+   -moz-transition-property: none;
+   -o-transition-property: none;
+   transition-property: none;
+   -webkit-box-shadow: none;
+	 -moz-box-shadow: none;
+	 box-shadow: none;
+}
+
+.social-icons .rmp-social-icon:hover {
+    -webkit-filter: contrast(140%); /* Chrome, Safari, Opera */
+    filter: contrast(140%);
+    color: white;
+    -webkit-transition-property: none;
+    -moz-transition-property: none;
+    -o-transition-property: none;
+    transition-property: none;
+    -webkit-box-shadow: none;
+	  -moz-box-shadow: none;
+	  box-shadow: none;
+}
+
+.fa-facebook.rmp-social-icon {
+  background: #3B5998;
+  color: white;
+}
+
+.fa-youtube.rmp-social-icon {
+  background: #bb0000;
+  color: white;
+}
+
+.fa-pinterest.rmp-social-icon {
+  background: #cb2027;
+  color: white;
+}
+
+.fa-flickr.rmp-social-icon {
+  background: #f40083;
+  color: white;
+}
+
+.fa-flickr.rmp-social-icon:hover, .fa-pinterest.rmp-social-icon:hover, .fa-youtube.rmp-social-icon:hover, .fa-facebook.rmp-social-icon:hover {
+    color: white;
+}
+
+.fa-flickr.rmp-social-icon:visited, .fa-pinterest.rmp-social-icon:visited, .fa-youtube.rmp-social-icon:visited, .fa-facebook.rmp-social-icon:visited {
+    color: white;
+}
+
+.fa-flickr.rmp-social-icon:active, .fa-pinterest.rmp-social-icon:active, .fa-youtube.rmp-social-icon:active, .fa-facebook.rmp-social-icon:active {
+    color: white;
+}
+
+.fa-flickr.rmp-social-icon:focus, .fa-pinterest.rmp-social-icon:focus, .fa-youtube.rmp-social-icon:focus, .fa-facebook.rmp-social-icon:focus {
+    color: white;
+}
+
+/*Feedback view*/
+
+.rmp-feedback-view {
+  display: none;
+}
+
+.feedback-sent {
+  display: none;
+}
+
+.rmp-feedback-button-div {
+  margin-top: 10px;
+}
+
+.rmp-text-area {
+  display: block;
+  margin-left: auto;
+  margin-right: auto;
+  min-width: 250px;
+}
