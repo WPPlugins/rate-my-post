@@ -106,19 +106,34 @@ ul#rmp-stars {
   color: white;
 }
 
-.fa-flickr.rmp-social-icon:hover, .fa-pinterest.rmp-social-icon:hover, .fa-youtube.rmp-social-icon:hover, .fa-facebook.rmp-social-icon:hover {
+.fa-instagram.rmp-social-icon {
+  background: #125688;
+  color: white;
+}
+
+.fa-twitter.rmp-social-icon {
+  background: #55ACEE;
+  color: white;
+}
+
+.fa-linkedin.rmp-social-icon {
+  background: #007bb5;
+  color: white;
+}
+
+.rmp-social-icon:hover {
     color: white;
 }
 
-.fa-flickr.rmp-social-icon:visited, .fa-pinterest.rmp-social-icon:visited, .fa-youtube.rmp-social-icon:visited, .fa-facebook.rmp-social-icon:visited {
+.rmp-social-icon:visited {
     color: white;
 }
 
-.fa-flickr.rmp-social-icon:active, .fa-pinterest.rmp-social-icon:active, .fa-youtube.rmp-social-icon:active, .fa-facebook.rmp-social-icon:active {
+.rmp-social-icon:active {
     color: white;
 }
 
-.fa-flickr.rmp-social-icon:focus, .fa-pinterest.rmp-social-icon:focus, .fa-youtube.rmp-social-icon:focus, .fa-facebook.rmp-social-icon:focus {
+.rmp-social:focus {
     color: white;
 }
 

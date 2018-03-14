@@ -1,6 +1,9 @@
 jQuery( document ).ready( function( $ ) {
-  //remove cookies - uncomment the line below for testing
-  //Cookies.remove( 'rmp-rate' + article_rating.postID );
+  //remove cookies depending on the settings 
+  if( article_rating.cookieDisable == 2 ) {
+    Cookies.remove( 'rmp-rate' + article_rating.postID );
+  };
+
   //do ajax to load results and avoid issues with caching plugins
 
     $.ajax({

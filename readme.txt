@@ -1,9 +1,9 @@
 === Rate my Post ===
-Contributors: Blaz K. 
+Contributors: blazk
 Tags: Rate Post, Rate Page, Star Rating, Post Feedback, Page Feedback, Responsive Star Rating, Lightweight Post Rating, Ajax Post Rating, Post Rating Analytics
 Requires at least: 4.0
 Tested up to: 4.9.4
-Stable tag: 1.0
+Stable tag: 1.1.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -13,11 +13,13 @@ Allows visitors to rate your posts/pages and send you private feedback about eac
 
 Rate my Post is a lightweight, responsive and free WordPress plugin that allows you to quickly and easily add rating functionality to your posts and pages. The visitors of your website can rate your posts and pages (star rating) as well as leave you private feedback about each post and page. 
 
-You can include ratings in your posts and pages with a shortcode or in plugin settings (every post/every page).  In plugin settings you can also enable emails (an email in sent to you after vote or if somebody left you private feedback) and choose what happens when a visitor rates your post – the plugin can show links to your social media profiles (post/page rated three stars or more) or send feedback form (post/page rated two stars or less).
+You can include ratings in your posts and pages with a shortcode or in plugin settings (every post/every page).  In plugin settings you can also enable emails (an email in sent to you after vote or if somebody left you private feedback) and choose what happens when a visitor rates your post; the plugin can show links to your social media profiles (post/page rated three stars or more) or send feedback form (post/page rated two stars or less).
 
 The plugin also has an analytics section where you can see how many votes each post/page received and what is its average rating. It also allows you to manipulate ratings. 
 
 What sets Rate my Post apart from other WordPress rating plugins is its simplicity, performance and impact on engagement. It works with any page cache plugin. 
+
+[youtube https://youtu.be/i_HNei3Tq3k]
 
 **Features:**
 
@@ -27,23 +29,27 @@ What sets Rate my Post apart from other WordPress rating plugins is its simplici
 
 3. Include ratings in all pages with one click - see plugin options
 
-4. Display "follow us on social media" after positive vote - see plugin options 
+4. Exclude ratings from certain pages and posts 
 
-5. Display "send private feedback form" after negative vote - see plugin options 
+5. Easily customize the plugin to your liking (texts, font size, margin etc.)
+
+6. Display "follow us on social media" after positive vote - see plugin options 
+
+7. Display "send private feedback form" after negative vote - see plugin options 
  
-6. Get email when a post gets rated - see plugin options 
+8. Get email when a post gets rated - see plugin options 
 
-7. Get email when somebody leaves your private feedback - see plugin options 
+9. Get email when somebody leaves your private feedback - see plugin options 
 
-8. Analytics section with data about votes, average ratings and feedbacks
+10. Analytics section with data about votes, average ratings and feedbacks
 
-9. Manipulate votes from backend - go to edit post and scroll to the bottom 
+11. Manipulate votes from backend - go to edit post and scroll to the bottom 
 
-10. Uses cookies to prevent double votes  
+12. Uses cookies to prevent double votes  
 
-11. Rate my Post plugin can be translated 
+14. Rate my Post plugin can be translated 
 
-12. Rate my Post plugin works with page cache plugins
+15. Rate my Post plugin works with page cache plugins
                       
 **Why use Rate my Post?** 
 
@@ -55,9 +61,11 @@ What sets Rate my Post apart from other WordPress rating plugins is its simplici
 
 4. It's responsive, lightweight and simple to use 
 
-5. It uses AJAX and thus works super fast
+5. You can customize it to your liking
 
-6. It's compatible with caching plugins 
+6. It uses AJAX and thus works super fast
+
+7. It's compatible with caching plugins 
 
 == Installation ==
 
@@ -80,7 +88,21 @@ Drop me a line in the support forum and we can discuss it.
 2. After vote, if feedback is enabled
 3. After vote, if social is enabled
 4. Plugin Settings
-5. Plugin Stats
-6. Manipulate Votes 
+5. Plugin Customization
+6. Plugin Stats
+7. Manipulate Votes 
+
+== Changelog ==
+ 
+= 1.1.0 =
+* Customize section allows you to customize plugin to your liking (strings, font size, margin etc.)
+* Exclude from feature allows you to exclude ratings from certain pages and posts
+* Disable cookie feature 
+* Supports Instagram, Twitter and Linkedin
+* Other minor improvements 
+ 
+= 1.0 =
+* Initial release
+
 
 

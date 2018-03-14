@@ -1,5 +1,19 @@
 jQuery( document ).ready( function( $ ) {
-  //SETTINGS UPDATE
+  //tabs in option page
+  $('.rmp-tablinks').click(function(){
+		var tab_id = $(this).attr('data-tab');
+
+		$('.rmp-tablinks').removeClass('rmp-tabcontent-current');
+		$('.rmp-tabcontent').removeClass('rmp-tabcontent-current');
+
+		$(this).addClass('rmp-tabcontent-current');
+		$("#"+tab_id).addClass('rmp-tabcontent-current');
+	})
+  //Show notice in settings
+  $('#show-rmp-notice').click(function() {
+    $('#rmp-notice-hidden').toggle();
+  });
+  //Update settings
   $('#rmp-save-settings').click(function() {
     $('#rmp-options-update-alert').text(rmp_options.save);
     //check which checkboxes are checked
@@ -33,27 +47,42 @@ jQuery( document ).ready( function( $ ) {
     } else {
       $optionSocial = 1;
     };
+    if ( $('input#rmp-cookie-disable').is(':checked') ) {
+      $optionCookieDisabled = 2;
+    } else {
+      $optionCookieDisabled = 1;
+    };
     //get values of text fields
+    $exclude = $('input#rmp-exclude').val();
     $facebook = $('input#rmp-facebook').val();
     $pinterest = $('input#rmp-pinterest').val();
     $youtube = $('input#rmp-youtube').val();
     $flickr = $('input#rmp-flickr').val();
+    $instagram = $('input#rmp-instagram').val();
+    $twitter = $('input#rmp-twitter').val();
+    $linkedin = $('input#rmp-linkedin').val();
 
     $.ajax({
       type: 'POST',
       url: rmp_options.admin_ajax,
       data: {
-          action:'rmp_options',
-          posts: $optionPosts,
-          pages: $optionPages,
-          rateEmail: $optionRateEmail,
-          feedbackEmail: $optionFeedbackEmail,
-          feedback: $optionFeedback,
-          social: $optionSocial,
-          facebook: $facebook,
-          pinterest: $pinterest,
-          youtube: $youtube,
-          flickr: $flickr
+          action:         'rmp_options',
+          save:           1,
+          posts:          $optionPosts,
+          pages:          $optionPages,
+          rateEmail:      $optionRateEmail,
+          feedbackEmail:  $optionFeedbackEmail,
+          feedback:       $optionFeedback,
+          social:         $optionSocial,
+          exclude:        $exclude,
+          cookieDis:      $optionCookieDisabled,
+          facebook:       $facebook,
+          pinterest:      $pinterest,
+          youtube:        $youtube,
+          flickr:         $flickr,
+          instagram:      $instagram,
+          twitter:        $twitter,
+          linkedin:       $linkedin
       },
       success: function (result) {
         $('#rmp-options-update-alert').text(result);
@@ -61,14 +90,21 @@ jQuery( document ).ready( function( $ ) {
       }
     });
   });
-  //tabs in option page
-  $('.rmp-tablinks').click(function(){
-		var tab_id = $(this).attr('data-tab');
-
-		$('.rmp-tablinks').removeClass('rmp-tabcontent-current');
-		$('.rmp-tabcontent').removeClass('rmp-tabcontent-current');
-
-		$(this).addClass('rmp-tabcontent-current');
-		$("#"+tab_id).addClass('rmp-tabcontent-current');
-	})
+  //Reset settings
+  $('#rmp-reset-settings').click(function() {
+    if ( confirm( rmp_options.resetConfirm ) ) {
+      $.ajax({
+        type: 'POST',
+        url: rmp_options.admin_ajax,
+        data: {
+            action:         'rmp_options',
+            save:           0,
+        },
+        success: function (result) {
+          $('#rmp-options-update-alert').text(result);
+          location.reload();
+        }
+      });
+  }
+  });
 });
