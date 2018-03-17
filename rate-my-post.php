@@ -3,7 +3,7 @@
 Plugin Name: Rate my Post
 Plugin URI: https://wordpress.org/plugins/rate-my-post/
 Description: Allows visitors to rate your posts/pages and send you private feedback about each post or page.
-Version: 1.1.0
+Version: 1.1.1
 Author: Blaz K.
 License: GPL2
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -254,8 +254,12 @@ function rmp_process_rating() {
     if ( ! $_POST['star_rating'] && ! $_POST['feedback'] ) {
       $votes = intval( get_post_meta( $postID, 'rmp_vote_count', true ) );
       $ratingSum = intval( get_post_meta( $postID, 'rmp_rating_val_sum', true ) );
-      $avgRating = round( ($ratingSum / $votes), 1 );
-      echo $votes . '||' . $avgRating;
+      if ($votes && $ratingSum) {
+        $avgRating = round( ($ratingSum / $votes), 1 );
+        echo $votes . '||' . $avgRating;
+      } else {
+        echo '0||0';
+      }
     }
 
     //5.2. PROCESS RATING

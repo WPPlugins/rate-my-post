@@ -1,5 +1,5 @@
 jQuery( document ).ready( function( $ ) {
-  //remove cookies depending on the settings 
+  //remove cookies depending on the settings
   if( article_rating.cookieDisable == 2 ) {
     Cookies.remove( 'rmp-rate' + article_rating.postID );
   };
