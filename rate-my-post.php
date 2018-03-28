@@ -3,7 +3,7 @@
 Plugin Name: Rate my Post
 Plugin URI: https://wordpress.org/plugins/rate-my-post/
 Description: Allows visitors to rate your posts/pages and send you private feedback about each post or page.
-Version: 1.1.1
+Version: 1.1.2
 Author: Blaz K.
 License: GPL2
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -37,15 +37,17 @@ Text Domain: rate-my-post
 //    9.4. META BOX HTML
 //    9.5. OPTIONS HTML
 //    9.6 OPTIONS - NAVIGATION
-//    9.7 OPTIONS - SETTINGS TAB
-//    9.8 OPTIONS - CUSTOMIZE TAB
-//    9.9 OPTIONS - STATS TAB
-//    9.10. CUSTOM STRINGS - FRONT AND BACKEND
-//    9.11 CUSTOM STYLE - BACKEND
-//    9.12 CUSTOM STYLE - FONT SIZE FRONTEND
-//    9.13 CUSTOM STYLE - MARGIN FRONTEND
-//    9.14 CUSTOM STYLE - SOCIAL ICON FRONTEND
-//    9.15 VERSION CHANGE OPTIONS UPDATE
+//    9.7 ABOUT BOX
+//    9.8 OPTIONS - SETTINGS TAB
+//    9.9 OPTIONS - CUSTOMIZE TAB
+//    9.10 OPTIONS - STATS TAB
+//    9.11 CUSTOM STRINGS - FRONT AND BACKEND
+//    9.12 CUSTOM STYLE - BACKEND
+//    9.13 CUSTOM STYLE - FONT SIZE FRONTEND
+//    9.14 CUSTOM STYLE - MARGIN FRONTEND
+//    9.15 CUSTOM STYLE - SOCIAL ICON FRONTEND
+//    9.16 VERSION CHANGE OPTIONS UPDATE
+//    9.17 VERSION CHANGE CUSTOMIZATION OPTIONS UPDATE
 
 //======================================================================
 
@@ -83,14 +85,15 @@ function rmp_enqueue_js() {
       'rmp_rate_js',
       'article_rating',
        array(
-         'admin_ajax' => admin_url( 'admin-ajax.php' ),
-         'postID'     => get_the_id(),
-         'noVotes'    => ( esc_html__( rmp_custom_string('noRating') ) ),
-         'cookie'     => ( esc_html__( rmp_custom_string('cookieNotice') ) ),
-         'afterVote'  => ( esc_html__( rmp_custom_string('afterVote') ) ),
-         'social'     => $rmp_options['social'],
-         'feedback'   => $rmp_options['feedback'],
-         'cookieDisable'   => $rmp_options['cookieDisable']
+         'admin_ajax'      => admin_url( 'admin-ajax.php' ),
+         'postID'          => get_the_id(),
+         'noVotes'         => ( esc_html__( rmp_custom_string('noRating') ) ),
+         'cookie'          => ( esc_html__( rmp_custom_string('cookieNotice') ) ),
+         'afterVote'       => ( esc_html__( rmp_custom_string('afterVote') ) ),
+         'social'          => $rmp_options['social'],
+         'feedback'        => $rmp_options['feedback'],
+         'cookieDisable'   => $rmp_options['cookieDisable'],
+         'emptyFeedback'   => ( esc_html__( rmp_custom_string('feedbackAlert') ) ),
             )
       );
       //include rmp in every post is on
@@ -293,18 +296,21 @@ function rmp_process_rating() {
     //5.3. PROCESS FEEDBACK
     if ( ! $_POST['star_rating'] && ! $_POST['loadResults'] ) {
       $feedback = sanitize_text_field( $_POST['feedback'] );
+      //check that feedback is not empty
+      if ( str_replace(' ', '', $feedback) ) {
       //insert it to database
-      if ( ! add_post_meta( $postID, 'rmp_feedback_val', '<b>Feedback:</b> ' . $feedback . '<br />', true ) ) {
-        $currentFeedback = get_post_meta( $postID, 'rmp_feedback_val', true );
-        $newFeedback = $currentFeedback . ' ' . '<b>Feedback:</b> ' . $feedback;
-        update_post_meta( $postID, 'rmp_feedback_val', $newFeedback . '<br />' );
-      }
-      //send email on feedback
-      if( $rmp_options['feedback_email'] == 2 ) {
-      $to = get_bloginfo( 'admin_email' );
-      $subject = '[RMP]Somebody left feedback on ' . get_the_title( $postID );
-      $message = 'Feedback on ' . get_the_title( $postID ) . ': ' . $feedback;
-      wp_mail( $to, $subject, $message);
+        if ( ! add_post_meta( $postID, 'rmp_feedback_val', '<b>Feedback:</b> ' . $feedback . '<br />', true ) ) {
+          $currentFeedback = get_post_meta( $postID, 'rmp_feedback_val', true );
+          $newFeedback = $currentFeedback . ' ' . '<b>Feedback:</b> ' . $feedback;
+          update_post_meta( $postID, 'rmp_feedback_val', $newFeedback . '<br />' );
+        }
+        //send email on feedback
+        if( $rmp_options['feedback_email'] == 2 ) {
+        $to = get_bloginfo( 'admin_email' );
+        $subject = '[RMP]Somebody left feedback on ' . get_the_title( $postID );
+        $message = 'Feedback on ' . get_the_title( $postID ) . ': ' . $feedback;
+        wp_mail( $to, $subject, $message);
+        }
       }
     }
   };
@@ -325,7 +331,7 @@ function rmp_backend_rating_update() {
     $newAvg = intval( ceil( $_POST['avg'] ) );
     $postID = intval( $_POST['postID'] );
     //update votes
-    if( $newVotes > 0 && $newSum > 0 && $newAvg < 6 ) {
+    if( $newAvg > 0 && $newAvg < 6 || $newAvg === 0 && $newVotes === 0 && $newSum === 0) {
       if ( ! add_post_meta( $postID, 'rmp_vote_count', $newVotes, true ) ) {
         update_post_meta( $postID, 'rmp_vote_count', $newVotes );
       }
@@ -448,6 +454,9 @@ add_action( 'wp_ajax_rmp_options', 'rmp_options_update' );
 $rmp_customize_strings = rmp_default_customization();
 add_option( 'rmp_customize_strings', $rmp_customize_strings );
 
+//modify customization uptions array on update
+rmp_customization_options_modify();
+
 //update or reset customization options
 function rmp_customize_update() {
   //only admin can update customization options
@@ -480,6 +489,7 @@ function rmp_customize_update() {
           $rmp_customize_update['titleMarginBottom'] = intval( $_POST['titleMarginBottom'] );
           $rmp_customize_update['subtitleMarginBottom'] = intval( $_POST['subtitleMarginBottom'] );
           $rmp_customize_update['socialFontSize'] = intval( $_POST['socialFontSize'] );
+          $rmp_customize_update['feedbackAlert'] = sanitize_text_field( $_POST['feedbackEmpty'] );
 
           update_option( 'rmp_customize_strings', $rmp_customize_update );
           echo esc_html__( 'Settings Saved', 'rate-my-post' );
@@ -541,31 +551,32 @@ function rmp_default_options() {
 
 function rmp_default_customization() {
   $rmp_customize_strings = array(
-    'rateTitle'         => 'How useful was this post?',
-    'rateSubtitle'      => 'Click on a star to rate it!',
-    'rateResult'        => 'Average rating',
-    'rateResult2'       => 'Vote count:',
-    'cookieNotice'      => 'You already voted! This vote will not be counted!',
-    'noRating'          => 'No votes so far! Be the first to rate this post.',
-    'afterVote'         => 'Thank you for rating this post!',
-    'star1'             => 'Not at all useful',
-    'star2'             => 'Somewhat useful',
-    'star3'             => 'Useful',
-    'star4'             => 'Fairly useful',
-    'star5'             => 'Very useful',
-    'socialTitle'       => 'As you found this post useful...',
-    'socialSubtitle'    => 'Follow us on social media!',
-    'feedbackTitle'     => 'We are sorry that this post was not useful for you!',
-    'feedbackSubtitle'  => 'Let us improve this post!',
-    'feedbackText'      => 'Tell us how we can improve this post?',
-    'feedbackNotice'    => 'Thanks for your feedback!',
-    'feedbackButton'    => 'Submit Feedback',
-    'titleFontSize'     => '',
-    'subtitleFontSize'  => '',
-    'textFontSize'      => '',
-    'titleMarginBottom' => '',
-    'subtitleMarginBottom' => '',
-    'socialFontSize'      => '',
+    'rateTitle'             => 'How useful was this post?',
+    'rateSubtitle'          => 'Click on a star to rate it!',
+    'rateResult'            => 'Average rating',
+    'rateResult2'           => 'Vote count:',
+    'cookieNotice'          => 'You already voted! This vote will not be counted!',
+    'noRating'              => 'No votes so far! Be the first to rate this post.',
+    'afterVote'             => 'Thank you for rating this post!',
+    'star1'                 => 'Not at all useful',
+    'star2'                 => 'Somewhat useful',
+    'star3'                 => 'Useful',
+    'star4'                 => 'Fairly useful',
+    'star5'                 => 'Very useful',
+    'socialTitle'           => 'As you found this post useful...',
+    'socialSubtitle'        => 'Follow us on social media!',
+    'feedbackTitle'         => 'We are sorry that this post was not useful for you!',
+    'feedbackSubtitle'      => 'Let us improve this post!',
+    'feedbackText'          => 'Tell us how we can improve this post?',
+    'feedbackNotice'        => 'Thanks for your feedback!',
+    'feedbackButton'        => 'Submit Feedback',
+    'titleFontSize'         => '',
+    'subtitleFontSize'      => '',
+    'textFontSize'          => '',
+    'titleMarginBottom'     => '',
+    'subtitleMarginBottom'  => '',
+    'socialFontSize'        => '',
+    'feedbackAlert'         => 'Please insert your feedback in the box above!',
   );
   return $rmp_customize_strings;
 }
@@ -649,6 +660,7 @@ function rmp_print_frontend_html() {
         <div class="rmp-feedback-button-div">
           <button type="button" class="btn btn-primary" id="feedback-button">' . ( esc_html__( rmp_custom_string( 'feedbackButton' ) ) ) . '</button>
         </div>
+        <p id="feedback-alert" style="' . rmp_custom_font( 'textFontSize' ) . '"></p>
       </div>
       <div class="feedback-sent">
         <p style="' . rmp_custom_font( 'textFontSize' ) . '">' . ( esc_html__( rmp_custom_string( 'feedbackNotice' ) ) ) . '</p>
@@ -680,6 +692,7 @@ function rmp_metabox_html( $votes, $ratingSum, $avgRating, $feedback ) {
       </div>
       <button type="button" class="btn btn-primary" id="update-rating">' . ( esc_html__( 'Update Rating', 'rate-my-post' ) ) . '</button>
       <p id="update-result"></p>
+      <p><i>' . ( esc_html__( 'Tip: Average rating value should be between 1 and 5. To reset the rating insert 0 in both fields and click Update Rating!', 'rate-my-post' ) ) . '</i></p>
       <hr />
     <div class="form-group rmp-rate-line">
       <p class="rmp-rate-bold">' . ( esc_html__( 'Feedback', 'rate-my-post' ) ) . ':</p>
@@ -693,7 +706,7 @@ function rmp_metabox_html( $votes, $ratingSum, $avgRating, $feedback ) {
 //9.5. OPTIONS HTML
 
 function rmp_options_html() {
-    return optionsNavigation() . settingsTab() . customizeTab() . statsTab();
+    return optionsNavigation() . aboutPlugin() . settingsTab() . customizeTab() . statsTab();
 }
 
 //9.6 OPTIONS - NAVIGATION
@@ -711,10 +724,38 @@ function optionsNavigation() {
         return $rmpNavigation;
 }
 
-//9.7 OPTIONS - SETTINGS TAB
+//9.7 ABOUT BOX
+
+function aboutPlugin() {
+  $aboutPlugin = '
+    <p>
+      <span id="rmp-about-show"><a>' . ( esc_html__( 'About Plugin', 'rate-my-post' ) ) . ' &#187;</a></span>
+    </p>
+    <div id="rmp-about">
+      <p>
+      ' . ( esc_html__( 'Hi there', 'rate-my-post' ) ) . ',
+      </p>
+      <p>
+      ' . ( esc_html__( 'Thank you for installing Rate my Post plugin. If you like the plugin please rate it', 'rate-my-post' ) ) . ' <a href="https://wordpress.org/support/plugin/rate-my-post/reviews/" target="_blank">' . ( esc_html__( 'here', 'rate-my-post' ) ) . '</a> - ' . ( esc_html__( 'it will take you 5 minutes (less if you are already registered on WordPress) and it means a lot to me since I made this plugin completely for free. If you encounter any problems with the plugin or you miss some features, let me know in the', 'rate-my-post' ) ) . ' <a href="https://wordpress.org/support/plugin/rate-my-post" target="_blank">support forum</a>.
+      <br />
+      ' . ( esc_html__( 'I hope you will enjoy the plugin', 'rate-my-post' ) ) . '.
+      </p>
+      <p>
+      ' . ( esc_html__( 'Best regards', 'rate-my-post' ) ) . ',
+      <br />
+      Blaz, the developer of Rate my Post plugin
+      </p>
+    </div>
+  ';
+
+  return $aboutPlugin;
+}
+
+//9.8 OPTIONS - SETTINGS TAB
 
 function settingsTab() {
   $rmp_options = get_option( 'rmp_options' );
+  //var_dump(get_option( 'rmp_customize_strings' ));
   //settings tab
   $rmpSettingsPage = '
         <div class="rmp-options rmp-tabcontent rmp-tabcontent-current" id="rmp-tab-1">
@@ -818,13 +859,13 @@ function settingsTab() {
     return $rmpSettingsPage;
 }
 
-//9.8 OPTIONS - CUSTOMIZE TAB
+//9.9 OPTIONS - CUSTOMIZE TAB
 
 function customizeTab() {
   $rmpCustomizePage = '
     <div class="rmp-stats rmp-tabcontent" id="rmp-tab-2">
       <h2>' . ( esc_html__( 'Customize Plugin', 'rate-my-post' ) ) . '</h2>
-      <p><i>*' . ( esc_html__( 'Tip: First enable delete cookie on page load in settings. Add shortcode [ratemypost] to one of your posts and open it in the preview mode. Then custmize this plugin to your liking - after saving settings reload the post in the preview mode to see the changes you have made.', 'rate-my-post' ) ) . '</i></p>
+      <p><i>*' . ( esc_html__( 'Tip: First enable delete cookie on page load in settings. Add shortcode [ratemypost] to one of your posts and open it in the preview mode. Then custmize this plugin to your liking - after saving settings reload the post in the preview mode to see the changes you have made. After testing reset the rating - see the stats section.', 'rate-my-post' ) ) . '</i></p>
       <h3>' . ( esc_html__( 'Strings - Rating View', 'rate-my-post' ) ) . '</h3>
       <div class="admin-main-view">
         <table id="rmp-customize-main-table">
@@ -935,6 +976,10 @@ function customizeTab() {
               <label for="rmp-feedback-button">' . ( esc_html__( 'Feedback button text', 'rate-my-post' ) ) . ':</label>
               <input type="text" class="form-control rmp-customize-input" id="rmp-feedback-button" value="' . esc_html( rmp_custom_string( 'feedbackButton' ) ) . '">
             </div></td>
+            <td><div class="form-group rmp-rate-line">
+              <label for="rmp-feedback-empty">' . ( esc_html__( 'Text if feedback is empty', 'rate-my-post' ) ) . ':</label>
+              <input type="text" class="form-control rmp-customize-input" id="rmp-feedback-empty" value="' . esc_html( rmp_custom_string( 'feedbackAlert' ) ) . '">
+            </div></td>
           </tr>
         </table>
       </div>
@@ -983,7 +1028,7 @@ function customizeTab() {
   return $rmpCustomizePage;
 }
 
-//9.9 OPTIONS - STATS TAB
+//9.10 OPTIONS - STATS TAB
 
 function statsTab() {
 
@@ -1063,7 +1108,7 @@ function statsTab() {
   return $statsPage;
 }
 
-//9.10. CUSTOM STRINGS - FRONT AND BACKEND
+//9.11. CUSTOM STRINGS - FRONT AND BACKEND
 
 function rmp_custom_string( $type ) {
   $rmpCustomStrings = get_option( 'rmp_customize_strings' );
@@ -1071,7 +1116,7 @@ function rmp_custom_string( $type ) {
   return sanitize_text_field( $rmCustomString );
 }
 
-//9.11 CUSTOM STYLE - BACKEND
+//9.12 CUSTOM STYLE - BACKEND
 
 function rmp_custom_style( $type ) {
   $rmpCustomStringsStyles = get_option( 'rmp_customize_strings' );
@@ -1083,7 +1128,7 @@ function rmp_custom_style( $type ) {
   }
 }
 
-//9.12 CUSTOM STYLE - FONT SIZE FRONTEND
+//9.13 CUSTOM STYLE - FONT SIZE FRONTEND
 
 function rmp_custom_font( $type ) {
   $rmpCustomFont = get_option( 'rmp_customize_strings' );
@@ -1095,7 +1140,7 @@ function rmp_custom_font( $type ) {
   }
 }
 
-//9.13 CUSTOM STYLE - MARGIN FRONTEND
+//9.14 CUSTOM STYLE - MARGIN FRONTEND
 
 function rmp_custom_margin( $type ) {
   $rmpCustomMargin = get_option( 'rmp_customize_strings' );
@@ -1107,7 +1152,7 @@ function rmp_custom_margin( $type ) {
   }
 }
 
-//9.14 CUSTOM STYLE - SOCIAL ICON FRONTEND
+//9.15 CUSTOM STYLE - SOCIAL ICON FRONTEND
 
 function rmp_custom_social_icon() {
   $rmpCustomSocial = get_option( 'rmp_customize_strings' );
@@ -1122,17 +1167,27 @@ function rmp_custom_social_icon() {
   }
 }
 
-//9.15 VERSION CHANGE OPTIONS UPDATE
+//9.16 VERSION CHANGE OPTIONS UPDATE
 
 function rmp_options_modify() {
   $rmp_options = get_option( 'rmp_options' );
-  if ( count( $rmp_options ) === 10 ) { //update from version 1.0
+  if ( count( $rmp_options ) === 10 ) { //update from version 1.0 to 1.1.0
     $rmp_options['instagram'] = '';
     $rmp_options['twitter'] = '';
     $rmp_options['linkedin'] = '';
     $rmp_options['exclude'] = array();
     $rmp_options['cookieDisable'] = 1;
 
-  update_option( 'rmp_options', $rmp_options );
+    update_option( 'rmp_options', $rmp_options );
+  }
 }
+
+//9.17 VERSION CHANGE CUSTOMIZATION OPTIONS
+
+function rmp_customization_options_modify() {
+  $rmp_customization_options = get_option( 'rmp_customize_strings' );
+  if ( count( $rmp_customization_options ) === 25 ) { //update from version 1.1.1 to 1.1.2
+    $rmp_customization_options['feedbackAlert'] = 'Please insert your feedback in the box above!';
+    update_option( 'rmp_customize_strings', $rmp_customization_options );
+  }
 }

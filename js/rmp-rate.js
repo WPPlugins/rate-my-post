@@ -105,24 +105,29 @@ jQuery( document ).ready( function( $ ) {
 // Action to perform on send feedback click click
   $('#feedback-button').click(function() {
     var feedbackText = $('#feedback-text').val();
-    $(".feedback-subview").fadeOut(200, function(){
-      $(".feedback-sent").fadeIn(500);
-    });
-    //send feedback via ajax
-    $.ajax({
-      type: 'POST',
-      url: article_rating.admin_ajax,
-      data: {
-          action:'process_rating',
-          star_rating : 0,
-          loadResults : 0,
-          feedback : feedbackText,
-          postID : article_rating.postID
-      },
-      success: function (result) {
-        //alert(result); here goes rating success msg at some point
-      }
-    });
+    if (feedbackText.length) {
+      $(".feedback-subview").fadeOut(200, function(){
+        $(".feedback-sent").fadeIn(500);
+      });
+      //send feedback via ajax
+      $.ajax({
+        type: 'POST',
+        url: article_rating.admin_ajax,
+        data: {
+            action:'process_rating',
+            star_rating : 0,
+            loadResults : 0,
+            feedback : feedbackText,
+            postID : article_rating.postID
+        },
+        success: function (result) {
+          //alert(result); here goes rating success msg at some point
+        }
+      });
+  } else {
+      $(' .rmp-main .rmp-feedback-view #feedback-alert ').text(article_rating.emptyFeedback);
+      setTimeout(function(){ $(' .rmp-main .rmp-feedback-view #feedback-alert ').text('');  }, 2000);
+  }
 });
 
 });

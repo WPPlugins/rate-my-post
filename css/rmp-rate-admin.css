@@ -153,10 +153,22 @@
     background-color: #dddddd;
 }
 
-.rmp-tab {
+.rmp-tab, #rmp-about {
     overflow: hidden;
     border: 1px solid #ccc;
     background-color: #f1f1f1;
+}
+
+#rmp-about {
+  margin-top: 10px;
+  padding-left: 30px;
+  padding-right: 30px;
+  display: none;
+}
+
+#rmp-about-hide, #rmp-about-show {
+  font-weight: bold;
+  cursor: pointer;
 }
 
 /* Style the buttons inside the tab */

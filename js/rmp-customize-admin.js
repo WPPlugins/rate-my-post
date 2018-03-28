@@ -28,6 +28,7 @@ jQuery( document ).ready( function( $ ) {
     $titleMarginBottom = $('input#rmp-title-margin').val();
     $subtitleMarginBottom = $('input#rmp-subtitle-margin').val();
     $socialFontSize = $('input#rmp-social-font').val();
+    $feedbackEmpty = $('input#rmp-feedback-empty').val();
 
     $.ajax({
       type: 'POST',
@@ -59,7 +60,8 @@ jQuery( document ).ready( function( $ ) {
           textFontSize:          $textFontSize,
           titleMarginBottom:     $titleMarginBottom,
           subtitleMarginBottom:  $subtitleMarginBottom,
-          socialFontSize:        $socialFontSize
+          socialFontSize:        $socialFontSize,
+          feedbackEmpty:         $feedbackEmpty
       },
       success: function (result) {
         $('#rmp-customization-update-alert').text(result);

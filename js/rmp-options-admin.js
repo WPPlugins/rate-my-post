@@ -13,6 +13,10 @@ jQuery( document ).ready( function( $ ) {
   $('#show-rmp-notice').click(function() {
     $('#rmp-notice-hidden').toggle();
   });
+  //About plugin section
+  $('#rmp-about-show').click(function() {
+    $('#rmp-about').toggle();
+  });
   //Update settings
   $('#rmp-save-settings').click(function() {
     $('#rmp-options-update-alert').text(rmp_options.save);

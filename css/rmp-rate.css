@@ -46,7 +46,7 @@ ul#rmp-stars {
   color:#FF912C;
 }
 
-#vote-alert {
+#vote-alert, #feedback-alert {
   color: red;
 }
 
