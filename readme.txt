@@ -2,8 +2,8 @@
 Contributors: blazk
 Tags: Rate Post, Rate Page, Star Rating, Post Feedback, Page Feedback, Responsive Star Rating, Lightweight Post Rating, Ajax Post Rating, Post Rating Analytics
 Requires at least: 4.0
-Tested up to: 4.9.4
-Stable tag: 1.1.2
+Tested up to: 4.9.7
+Stable tag: 1.1.3
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -93,6 +93,9 @@ Drop me a line in the support forum and we can discuss it.
 7. Manipulate Votes 
 
 == Changelog ==
+
+= 1.1.3 =
+* Compatibility with custom post types
 
 = 1.1.2 =
 * Does not allow to submit empty feedback 

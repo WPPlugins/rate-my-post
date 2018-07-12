@@ -3,7 +3,7 @@
 Plugin Name: Rate my Post
 Plugin URI: https://wordpress.org/plugins/rate-my-post/
 Description: Allows visitors to rate your posts/pages and send you private feedback about each post or page.
-Version: 1.1.2
+Version: 1.1.3
 Author: Blaz K.
 License: GPL2
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -48,6 +48,7 @@ Text Domain: rate-my-post
 //    9.15 CUSTOM STYLE - SOCIAL ICON FRONTEND
 //    9.16 VERSION CHANGE OPTIONS UPDATE
 //    9.17 VERSION CHANGE CUSTOMIZATION OPTIONS UPDATE
+//    9.18 COMPATIBILITY WITH CUSTOM POST TYPES
 
 //======================================================================
 
@@ -354,7 +355,7 @@ add_action( 'wp_ajax_update_rating', 'rmp_backend_rating_update' );
 
 //register meta box
 function rmp_meta_boxes() {
-    add_meta_box( 'rmp-rate-id', 'Rate my Post', 'rmp_display_metabox', array( 'post', 'page' ) );
+    add_meta_box( 'rmp-rate-id', 'Rate my Post', 'rmp_display_metabox', rmp_posts() );
 }
 add_action( 'add_meta_boxes', 'rmp_meta_boxes' );
 
@@ -1031,12 +1032,11 @@ function customizeTab() {
 //9.10 OPTIONS - STATS TAB
 
 function statsTab() {
-
   //stats tab
   $rmpPostsArray = array();
   //args for the loop
   $args = array(
-     'post_type'       => array( 'post','page' ),
+     'post_type'       => rmp_posts(),
      'posts_per_page'  => -1
   );
   $the_query = new WP_Query( $args );
@@ -1190,4 +1190,20 @@ function rmp_customization_options_modify() {
     $rmp_customization_options['feedbackAlert'] = 'Please insert your feedback in the box above!';
     update_option( 'rmp_customize_strings', $rmp_customization_options );
   }
+}
+
+//9.18 COMPATIBILITY WITH CUSTOM POST TYPES
+//check for custom post types
+function rmp_posts() {
+  $args = array(
+     'public'       => true,
+  );
+  $registeredPostTypes = get_post_types( $args );
+  if ( array_search('attachment', $registeredPostTypes ) !== false ) {
+    unset($registeredPostTypes['attachment']);
+  }
+  //display stats for these post types - they are public
+  $queriablePostTypes = array_values($registeredPostTypes);
+  //return an array of posts where rmp might be used
+  return $queriablePostTypes;
 }
