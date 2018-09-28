@@ -99,16 +99,21 @@
   margin-top: 20px;
 }
 
-.rmp-notice {
+.rmp-notice, .rmp-checkbox-notice {
   font-style: italic;
 }
 
-#rmp-notice-hidden {
+.rmp-checkbox-notice {
+  margin-top: 0px;
+  margin-bottom: 0px;
+}
+
+#rmp-notice-hidden, #rmp-checkbox-notice-hidden {
   max-width: 400px;
   display: none;
 }
 
-#show-rmp-notice {
+#show-rmp-notice, #show-rmp-checkbox-notice {
   cursor: pointer;
 }
 

@@ -13,6 +13,9 @@ jQuery( document ).ready( function( $ ) {
   $('#show-rmp-notice').click(function() {
     $('#rmp-notice-hidden').toggle();
   });
+  $('#show-rmp-checkbox-notice').click(function() {
+    $('#rmp-checkbox-notice-hidden').toggle();
+  });
   //About plugin section
   $('#rmp-about-show').click(function() {
     $('#rmp-about').toggle();
@@ -31,6 +34,19 @@ jQuery( document ).ready( function( $ ) {
     } else {
       $optionPages = 1;
     };
+
+    if ( $('input#rmp-post-results').is(':checked') ) {
+      $optionPostsResult = 2;
+    } else {
+      $optionPostsResult = 1;
+    };
+
+    if ( $('input#rmp-page-results').is(':checked') ) {
+      $optionPagesResult = 2;
+    } else {
+      $optionPagesResult = 1;
+    };
+
     if ( $('input#rmp-rate-email').is(':checked') ) {
       $optionRateEmail = 2;
     } else {
@@ -55,6 +71,11 @@ jQuery( document ).ready( function( $ ) {
       $optionCookieDisabled = 2;
     } else {
       $optionCookieDisabled = 1;
+    };
+    if ( $('input#rmp-rich-snippet').is(':checked') ) {
+      $optionRichSnippet = 2;
+    } else {
+      $optionRichSnippet = 1;
     };
     //get values of text fields
     $exclude = $('input#rmp-exclude').val();
@@ -86,7 +107,10 @@ jQuery( document ).ready( function( $ ) {
           flickr:         $flickr,
           instagram:      $instagram,
           twitter:        $twitter,
-          linkedin:       $linkedin
+          linkedin:       $linkedin,
+          postsResult:    $optionPostsResult,
+          pagesResult:    $optionPagesResult,
+          richSnippet:    $optionRichSnippet
       },
       success: function (result) {
         $('#rmp-options-update-alert').text(result);

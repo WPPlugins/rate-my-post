@@ -3,7 +3,7 @@
 Plugin Name: Rate my Post
 Plugin URI: https://wordpress.org/plugins/rate-my-post/
 Description: Allows visitors to rate your posts/pages and send you private feedback about each post or page.
-Version: 1.1.3
+Version: 1.1.4
 Author: Blaz K.
 License: GPL2
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -34,23 +34,29 @@ Text Domain: rate-my-post
 //    9.1. DEFAULT BASIC OPTIONS
 //    9.2. DEFAULT CUSTOMIZATION OPTIONS
 //    9.3. FRONTEND HTML
-//    9.4. META BOX HTML
-//    9.5. OPTIONS HTML
-//    9.6 OPTIONS - NAVIGATION
-//    9.7 ABOUT BOX
-//    9.8 OPTIONS - SETTINGS TAB
-//    9.9 OPTIONS - CUSTOMIZE TAB
-//    9.10 OPTIONS - STATS TAB
-//    9.11 CUSTOM STRINGS - FRONT AND BACKEND
-//    9.12 CUSTOM STYLE - BACKEND
-//    9.13 CUSTOM STYLE - FONT SIZE FRONTEND
-//    9.14 CUSTOM STYLE - MARGIN FRONTEND
-//    9.15 CUSTOM STYLE - SOCIAL ICON FRONTEND
-//    9.16 VERSION CHANGE OPTIONS UPDATE
-//    9.17 VERSION CHANGE CUSTOMIZATION OPTIONS UPDATE
-//    9.18 COMPATIBILITY WITH CUSTOM POST TYPES
+//    9.4. FRONTEND RESULT HTML
+//    9.5. META BOX HTML
+//    9.6. OPTIONS HTML
+//    9.7 OPTIONS - NAVIGATION
+//    9.8 ABOUT BOX
+//    9.9 OPTIONS - SETTINGS TAB
+//    9.10 OPTIONS - CUSTOMIZE TAB
+//    9.11 OPTIONS - STATS TAB
+//    9.12 CUSTOM STRINGS - FRONT AND BACKEND
+//    9.13 CUSTOM STYLE - BACKEND
+//    9.14 CUSTOM STYLE - FONT SIZE FRONTEND
+//    9.15 CUSTOM STYLE - MARGIN FRONTEND
+//    9.16 CUSTOM STYLE - SOCIAL ICON FRONTEND
+//    9.17 VERSION CHANGE OPTIONS UPDATE
+//    9.18 VERSION CHANGE CUSTOMIZATION OPTIONS UPDATE
+//    9.19 COMPATIBILITY WITH CUSTOM POST TYPES
+//    9.20 CALCULATE AVG RATING
 
 //======================================================================
+
+if ( ! defined( 'ABSPATH' ) ) {
+  exit; // Exit if accessed directly
+}
 
 //======================================================================
 // 1. SCRIPTS AND STYLES
@@ -58,8 +64,8 @@ Text Domain: rate-my-post
 
 //1.1. FRONTEND CSS
 function rmp_enqueue_css() {
-    wp_register_style( 'rmp_rate_css', plugins_url('css/rmp-rate.css', __FILE__) );
-    wp_register_style( 'rmp_font_awesome', plugins_url( 'css/font-awesome.min.css', __FILE__ ) );
+    wp_register_style( 'rmp_rate_css', plugins_url('css/rmp-rate.css', __FILE__), array(), '1.1.4' );
+    wp_register_style( 'rmp_font_awesome', plugins_url( 'css/font-awesome.min.css', __FILE__ ), array(), '1.1.4' );
     //include rmp in every post is on
     $rmp_options = get_option( 'rmp_options' );
     if( $rmp_options['posts'] === 2 && is_singular('post') ) {
@@ -77,8 +83,8 @@ add_action( 'wp_enqueue_scripts', 'rmp_enqueue_css' );
 
 //1.2. FRONTEND JAVASCRIPT
 function rmp_enqueue_js() {
-    wp_register_script( 'rmp_rate_js', plugins_url( 'js/rmp-rate.js', __FILE__ ), array ('jquery'),  '1.1', true );
-    wp_register_script( 'rmp_cookie_js', plugins_url( 'js/js.cookie.js', __FILE__ ), array ('jquery'),  '1.1', true );
+    wp_register_script( 'rmp_rate_js', plugins_url( 'js/rmp-rate.js', __FILE__ ), array ('jquery'),  '1.1.4', true );
+    wp_register_script( 'rmp_cookie_js', plugins_url( 'js/js.cookie.js', __FILE__ ), array ('jquery'),  '1.1.4', true );
     //get plugin options
     $rmp_options = get_option( 'rmp_options' );
     //localize script
@@ -113,14 +119,14 @@ add_action( 'wp_enqueue_scripts', 'rmp_enqueue_js' );
 
 //1.3. BACKEND CSS
 function rmp_enqueue_admin_css() {
-    wp_enqueue_style( 'rmp_rate_admin_css', plugins_url('css/rmp-rate-admin.css', __FILE__) );
+    wp_enqueue_style( 'rmp_rate_admin_css', plugins_url('css/rmp-rate-admin.css', __FILE__), array(), '1.1.4' );
 }
 add_action( 'admin_enqueue_scripts', 'rmp_enqueue_admin_css' );
 
 //1.4. BACKEND JAVASCRIPT
 //admin js - backend update
 function rmp_enqueue_admin_rate_js() {
-    wp_register_script( 'rmp_rate_admin_js', plugins_url( 'js/rmp-rate-admin.js', __FILE__ ), array ('jquery'),  '1.1', true );
+    wp_register_script( 'rmp_rate_admin_js', plugins_url( 'js/rmp-rate-admin.js', __FILE__ ), array ('jquery'),  '1.1.4', true );
     wp_enqueue_script( 'rmp_rate_admin_js' );
     //ajax ready
     wp_localize_script(
@@ -138,7 +144,7 @@ add_action( 'admin_enqueue_scripts', 'rmp_enqueue_admin_rate_js' );
 //admin js - plugin options
 
 function rmp_enqueue_options_js() {
-    wp_register_script( 'rmp_options_js', plugins_url( 'js/rmp-options-admin.js', __FILE__ ), array ('jquery'),  '1.1', true );
+    wp_register_script( 'rmp_options_js', plugins_url( 'js/rmp-options-admin.js', __FILE__ ), array ('jquery'),  '1.1.4', true );
     wp_enqueue_script( 'rmp_options_js' );
     //ajax ready
     wp_localize_script(
@@ -157,7 +163,7 @@ add_action( 'admin_enqueue_scripts', 'rmp_enqueue_options_js' );
 //admin js - customize
 
 function rmp_enqueue_customize_js() {
-    wp_register_script( 'rmp_customize_js', plugins_url( 'js/rmp-customize-admin.js', __FILE__ ), array ('jquery'),  '1.1', true );
+    wp_register_script( 'rmp_customize_js', plugins_url( 'js/rmp-customize-admin.js', __FILE__ ), array ('jquery'),  '1.1.4', true );
     wp_enqueue_script( 'rmp_customize_js' );
     //ajax ready
     wp_localize_script(
@@ -199,10 +205,17 @@ function rmp_shortcode(){
 
 add_shortcode( 'ratemypost', 'rmp_shortcode' );
 
+function rmp_result_shortcode() {
+  return rmp_print_frontend_result_html();
+}
+
+add_shortcode( 'ratemypost-result', 'rmp_result_shortcode' );
+
 //======================================================================
 // 4. ADD RMP TO EVERY POST OR PAGE
 //======================================================================
 
+//Rating widget
 function rmp_every_post_page( $content ) {
   $rmp_options = get_option( 'rmp_options' );
   //some posts/pages have to be exluded
@@ -242,6 +255,48 @@ function rmp_every_post_page( $content ) {
   }
 }
 add_filter( 'the_content', 'rmp_every_post_page' );
+
+//Result widget
+
+function rmp_result_every_post_page( $content ) {
+  $rmp_options = get_option( 'rmp_options' );
+  //some posts/pages have to be exluded
+  if ( !empty( $rmp_options['exclude'] ) ) {
+    //add to every post but not to excluded ones
+    if ( $rmp_options['resultPost'] === 2 && is_singular('post') && !is_single( $rmp_options['exclude'] ) ) {
+      $rmp_result_content = rmp_print_frontend_result_html();
+      $fullContent = $rmp_result_content . $content;
+      return $fullContent;
+
+    } elseif ( $rmp_options['resultPages'] === 2 && is_page() && !is_page( $rmp_options['exclude'] ) ) {
+      //add to every page but not to excluded ones
+      $rmp_result_content = rmp_print_frontend_result_html();
+      $fullContent = $rmp_result_content . $content;
+      return $fullContent;
+    } else {
+      //just return the content
+      return $content;
+    }
+  //nothing to exclude - the excluded array is empty
+  } else {
+    //add to every post
+    if ( $rmp_options['resultPost'] === 2 && is_singular('post') ) {
+      $rmp_result_content = rmp_print_frontend_result_html();
+      $fullContent = $rmp_result_content . $content;
+      return $fullContent;
+
+    } elseif ( $rmp_options['resultPages'] === 2 && is_page() ) {
+      //add to every page
+      $rmp_result_content = rmp_print_frontend_result_html();
+      $fullContent = $rmp_result_content . $content;
+      return $fullContent;
+    } else {
+      //just return the content
+      return $content;
+    }
+  }
+}
+add_filter( 'the_content', 'rmp_result_every_post_page' );
 
 //======================================================================
 // 5. FRONTEND AJAX  - RATING, FEEDBACK AND ASYNC LOAD OF RESULTS
@@ -428,6 +483,9 @@ function rmp_options_update() {
         //add to main options array
         $rmp_options_update['exclude'] = $rmp_exclude;
         $rmp_options_update['cookieDisable'] = intval( $_POST['cookieDis'] );
+        $rmp_options_update['resultPost'] = intval( $_POST['postsResult'] );
+        $rmp_options_update['resultPages'] = intval( $_POST['pagesResult'] );
+        $rmp_options_update['richSnippet'] = intval( $_POST['richSnippet'] );
 
         //update options
         update_option( 'rmp_options', $rmp_options_update );
@@ -543,7 +601,10 @@ function rmp_default_options() {
     'twitter'         => '',
     'linkedin'        => '',
     'exclude'         => array(),
-    'cookieDisable'   => 1
+    'cookieDisable'   => 1,
+    'resultPost'      => 1,
+    'resultPages'     => 1,
+    'richSnippet'     => 1
   );
   return $rmp_options;
 }
@@ -587,6 +648,29 @@ function rmp_print_frontend_html() {
 
   //get options
   $rmp_options = get_option( 'rmp_options' );
+
+  //Rich snippet data
+    if( $rmp_options['richSnippet'] === 2 && intval( get_post_meta( get_the_ID(), 'rmp_vote_count', true ) ) ) {
+    $structuredData = '
+    <script type="application/ld+json">
+    {
+      "@context": "http://schema.org",
+      "@type": "CreativeWork",
+      "aggregateRating": {
+        "@type": "AggregateRating",
+        "bestRating": "5",
+        "ratingCount": "' . intval( get_post_meta( get_the_ID(), 'rmp_vote_count', true ) ) . '",
+        "ratingValue": "' . rmp_average_rating( intval( get_post_meta( get_the_ID(), 'rmp_rating_val_sum', true ) ), intval( get_post_meta( get_the_ID(), 'rmp_vote_count', true ) )) . '"
+      },
+    "image": "' . get_the_post_thumbnail_url() . '",
+    "name": "' . get_the_title() . '"
+    }
+    </script>
+    ';
+  } else {
+    $structuredData = '';
+  }
+
   $rmp_frontend_html =
   '
   <div class="rmp-main">
@@ -616,7 +700,7 @@ function rmp_print_frontend_html() {
       </div>
       <p id="voting-results" style="' . rmp_custom_font( 'textFontSize' ) . '">' . (  esc_html__(rmp_custom_string( 'rateResult' ) ) ) . ' <span id="rating"></span> / 5. ' . (  esc_html__(rmp_custom_string( 'rateResult2' ) ) ) . ' <span id="votes"></span></p>
       <p id="vote-alert" style="' . rmp_custom_font( 'textFontSize' ) . '"></p>
-    </div>
+    </div>' . $structuredData . '
 
     <!-- Social follow container -->
     <div class="rmp-social-view">
@@ -673,7 +757,30 @@ function rmp_print_frontend_html() {
   return $rmp_frontend_html;
 }
 
-//9.4. META BOX HTML
+//9.4. FRONTEND RESULT HTML
+
+function rmp_print_frontend_result_html() {
+  return '
+  <div class="rmp-results">
+    <div class="star-result rmp-column rmp-no-display">
+      <i class="fa fa-star fa-fw"></i>
+      <i class="fa fa-star fa-fw"></i>
+      <i class="fa fa-star fa-fw"></i>
+      <i class="fa fa-star fa-fw"></i>
+      <i class="fa fa-star fa-fw"></i>
+    </div>
+    <div class="number-result rmp-column">
+      <span id="avg-rating"></span>
+    </div>
+    <div class="total-votes rmp-column">
+      <span id="num-votes"></span>
+    </div>
+  </div>
+  <div class="rmp-spacer"></div>
+  ';
+}
+
+//9.5. META BOX HTML
 function rmp_metabox_html( $votes, $ratingSum, $avgRating, $feedback ) {
   $rmpMetaBox = '
     <div class="rmp-rate-box">
@@ -704,13 +811,13 @@ function rmp_metabox_html( $votes, $ratingSum, $avgRating, $feedback ) {
   return $rmpMetaBox;
 }
 
-//9.5. OPTIONS HTML
+//9.6. OPTIONS HTML
 
 function rmp_options_html() {
     return optionsNavigation() . aboutPlugin() . settingsTab() . customizeTab() . statsTab();
 }
 
-//9.6 OPTIONS - NAVIGATION
+//9.7 OPTIONS - NAVIGATION
 
 function optionsNavigation() {
     $rmpNavigation = '
@@ -725,7 +832,7 @@ function optionsNavigation() {
         return $rmpNavigation;
 }
 
-//9.7 ABOUT BOX
+//9.8 ABOUT BOX
 
 function aboutPlugin() {
   $aboutPlugin = '
@@ -752,7 +859,7 @@ function aboutPlugin() {
   return $aboutPlugin;
 }
 
-//9.8 OPTIONS - SETTINGS TAB
+//9.9 OPTIONS - SETTINGS TAB
 
 function settingsTab() {
   $rmp_options = get_option( 'rmp_options' );
@@ -776,8 +883,22 @@ function settingsTab() {
               </label>
                 <p class="rmp-option">' . ( esc_html__( 'Include ratings in every page - alternatively you can use shortcode: [ratemypost]', 'rate-my-post' ) ) . '</p>
             </div>
+            <div class="rmp-option-group">
+              <label class="switch">
+                <input id="rmp-post-results" type="checkbox" ' . (($rmp_options['resultPost'] === 2) ? 'checked':"") . '>
+                <span class="slider round"></span>
+              </label>
+                <p class="rmp-option">' . ( esc_html__( 'Include star results on top of every post - alternatively you can use shortcode: [ratemypost-result]', 'rate-my-post' ) ) . '</p>
+            </div>
+            <div class="rmp-option-group">
+              <label class="switch">
+                <input id="rmp-page-results" type="checkbox" ' . (($rmp_options['resultPages'] === 2) ? 'checked':"") . '>
+                <span class="slider round"></span>
+              </label>
+                <p class="rmp-option">' . ( esc_html__( 'Include star results on top of every page - alternatively you can use shortcode: [ratemypost-result]', 'rate-my-post' ) ) . '</p>
+            </div>
             <div class="form-group">
-              <label for="rmp-exclude">' . ( esc_html__( 'Exclude ratings from', 'rate-my-post' ) ) . ':</label>
+              <label for="rmp-exclude">' . ( esc_html__( 'Exclude ratings and results from', 'rate-my-post' ) ) . ':</label>
               <input type="text" class="form-control rmp-social-input" id="rmp-exclude" value="' . esc_html( implode(',', $rmp_options['exclude'] ) ) . '">
               <p class="rmp-notice">*' . ( esc_html__( 'Insert comma separated post/page IDs', 'rate-my-post' ) ) . '. <span id="show-rmp-notice"><a>' . ( esc_html__( 'Read more', 'rate-my-post' ) ) . '&raquo;</a></span></p>
               <p id="rmp-notice-hidden">' . ( esc_html__( 'Visit posts/pages menu in your admin dashboard and click on the page/post that you need an ID for. Then check the URL and you should see something like "www.expample.com/wp-admin/post.php?post=61&action=edit". The ID is the number in the URL. In this case it is 61.', 'rate-my-post' ) ) . '</p>
@@ -818,6 +939,16 @@ function settingsTab() {
               </label>
               <p class="rmp-option">' . ( esc_html__( 'Delete cookie on page load - use only for customizing the plugin!', 'rate-my-post' ) ) . '</p>
             </div>
+            <div class="rmp-option-group">
+              <label class="switch">
+                <input id="rmp-rich-snippet" type="checkbox" ' . (($rmp_options['richSnippet'] === 2) ? 'checked':"") . '>
+                <span class="slider round"></span>
+              </label>
+              <p class="rmp-option">' . ( esc_html__( 'Enable rich snippets', 'rate-my-post' ) ) . '</p>
+              <p class="rmp-checkbox-notice">*' . ( esc_html__( 'Includes structured data for stars in search engine results', 'rate-my-post' ) ) . '. <span id="show-rmp-checkbox-notice"><a>' . ( esc_html__( 'Read more', 'rate-my-post' ) ) . '&raquo;</a></span></p>
+              <p id="rmp-checkbox-notice-hidden">' . ( esc_html__( 'This feature adds aggregate rating for creative work structured data to your posts/pages. Structured data will be added only if the post has been rated at least once. You can test this feature with Google Structured Data testing tool. ', 'rate-my-post' ) ) . '<a href="https://search.google.com/structured-data/testing-tool" target="_blank">Structured Data Testing Tool</a></p>
+            </div>
+
           </div>
           <hr class="rmp-divider" />
 
@@ -860,7 +991,7 @@ function settingsTab() {
     return $rmpSettingsPage;
 }
 
-//9.9 OPTIONS - CUSTOMIZE TAB
+//9.10 OPTIONS - CUSTOMIZE TAB
 
 function customizeTab() {
   $rmpCustomizePage = '
@@ -1029,7 +1160,7 @@ function customizeTab() {
   return $rmpCustomizePage;
 }
 
-//9.10 OPTIONS - STATS TAB
+//9.11 OPTIONS - STATS TAB
 
 function statsTab() {
   //stats tab
@@ -1065,11 +1196,9 @@ function statsTab() {
       }
       $rmpPostsArray[$postID]['feedback'] = $feedbackNumber;
       //calculate the average rating
-      if( $sum !== 0 && $votes !== 0 ) {
-        $avgRating = round( ($sum / $votes), 1 );
-      } else {
-        $avgRating = 0;
-      }
+
+      $avgRating = rmp_average_rating($sum, $votes);
+
       $rmpPostsArray[$postID]['avg'] = $avgRating;
     }
     // Restore original Post Data
@@ -1108,7 +1237,7 @@ function statsTab() {
   return $statsPage;
 }
 
-//9.11. CUSTOM STRINGS - FRONT AND BACKEND
+//9.12. CUSTOM STRINGS - FRONT AND BACKEND
 
 function rmp_custom_string( $type ) {
   $rmpCustomStrings = get_option( 'rmp_customize_strings' );
@@ -1116,7 +1245,7 @@ function rmp_custom_string( $type ) {
   return sanitize_text_field( $rmCustomString );
 }
 
-//9.12 CUSTOM STYLE - BACKEND
+//9.13 CUSTOM STYLE - BACKEND
 
 function rmp_custom_style( $type ) {
   $rmpCustomStringsStyles = get_option( 'rmp_customize_strings' );
@@ -1128,7 +1257,7 @@ function rmp_custom_style( $type ) {
   }
 }
 
-//9.13 CUSTOM STYLE - FONT SIZE FRONTEND
+//9.14 CUSTOM STYLE - FONT SIZE FRONTEND
 
 function rmp_custom_font( $type ) {
   $rmpCustomFont = get_option( 'rmp_customize_strings' );
@@ -1140,7 +1269,7 @@ function rmp_custom_font( $type ) {
   }
 }
 
-//9.14 CUSTOM STYLE - MARGIN FRONTEND
+//9.15 CUSTOM STYLE - MARGIN FRONTEND
 
 function rmp_custom_margin( $type ) {
   $rmpCustomMargin = get_option( 'rmp_customize_strings' );
@@ -1152,7 +1281,7 @@ function rmp_custom_margin( $type ) {
   }
 }
 
-//9.15 CUSTOM STYLE - SOCIAL ICON FRONTEND
+//9.16 CUSTOM STYLE - SOCIAL ICON FRONTEND
 
 function rmp_custom_social_icon() {
   $rmpCustomSocial = get_option( 'rmp_customize_strings' );
@@ -1167,7 +1296,7 @@ function rmp_custom_social_icon() {
   }
 }
 
-//9.16 VERSION CHANGE OPTIONS UPDATE
+//9.17 VERSION CHANGE OPTIONS UPDATE
 
 function rmp_options_modify() {
   $rmp_options = get_option( 'rmp_options' );
@@ -1180,9 +1309,15 @@ function rmp_options_modify() {
 
     update_option( 'rmp_options', $rmp_options );
   }
+  if ( count( $rmp_options ) === 15 ) { //update from 1.1.0 to 1.1.4
+    $rmp_options['resultPost'] = 1;
+    $rmp_options['resultPages'] = 1;
+    $rmp_options['richSnippet'] = 1;
+    update_option( 'rmp_options', $rmp_options );
+  }
 }
 
-//9.17 VERSION CHANGE CUSTOMIZATION OPTIONS
+//9.18 VERSION CHANGE CUSTOMIZATION OPTIONS
 
 function rmp_customization_options_modify() {
   $rmp_customization_options = get_option( 'rmp_customize_strings' );
@@ -1192,7 +1327,7 @@ function rmp_customization_options_modify() {
   }
 }
 
-//9.18 COMPATIBILITY WITH CUSTOM POST TYPES
+//9.19 COMPATIBILITY WITH CUSTOM POST TYPES
 //check for custom post types
 function rmp_posts() {
   $args = array(
@@ -1207,3 +1342,12 @@ function rmp_posts() {
   //return an array of posts where rmp might be used
   return $queriablePostTypes;
 }
+
+//9.20 CALCULATE AVG RATING
+function rmp_average_rating($sum, $votes) {
+  if( $sum !== 0 && $votes !== 0 ) {
+    return round( ($sum / $votes), 1 );
+  } else {
+    return 0;
+  }
+};

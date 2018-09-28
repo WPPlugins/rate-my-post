@@ -22,8 +22,24 @@ jQuery( document ).ready( function( $ ) {
         avgRating = $ratingResponse[1];
         //article has been already voted
         if( votesNumber != 0 ) {
+          //show results in the rating widget
           $('.rmp-main .rmp-rate-view #voting-results #votes ').text(votesNumber);
           $('.rmp-main .rmp-rate-view #voting-results #rating').text(avgRating);
+          //populate the result widget
+          if ($(".rmp-results")[0]){
+            //show stars
+            $('.rmp-results .star-result').removeClass('rmp-no-display'); 
+            //color the stars
+            $('.rmp-results .star-result').children('.fa-star').each(function(e){
+              if ( e < Math.round( avgRating ) ) {
+                $(this).addClass('star-highlight');
+              }
+            });
+            //rating number
+            $('.rmp-results .number-result #avg-rating').text(avgRating);
+            //number of votes
+            $('.rmp-results .total-votes #num-votes').text('(' + votesNumber + ')');
+          }
       } else {
           $('.rmp-main .rmp-rate-view #voting-results').text(article_rating.noVotes);
       }

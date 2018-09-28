@@ -1,9 +1,9 @@
 === Rate my Post ===
 Contributors: blazk
-Tags: Rate Post, Rate Page, Star Rating, Post Feedback, Page Feedback, Responsive Star Rating, Lightweight Post Rating, Ajax Post Rating, Post Rating Analytics
+Tags: Rate Post, Rate Page, Star Rating, Post Feedback, Page Feedback, Responsive Star Rating, Lightweight Post Rating, Ajax Post Rating, Post Rating Analytics, Rich Snippet
 Requires at least: 4.0
-Tested up to: 4.9.7
-Stable tag: 1.1.3
+Tested up to: 4.9.8
+Stable tag: 1.1.4
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -18,6 +18,8 @@ You can include ratings in your posts and pages with a shortcode or in plugin se
 The plugin also has an analytics section where you can see how many votes each post/page received and what is its average rating. It also allows you to manipulate ratings. 
 
 What sets Rate my Post apart from other WordPress rating plugins is its simplicity, performance and impact on engagement. It works with any page cache plugin. 
+
+The plugin also supports structured data for rich snippets to be displayed in search engines (this feature can be turned off). 
 
 [youtube https://youtu.be/i_HNei3Tq3k]
 
@@ -50,6 +52,10 @@ What sets Rate my Post apart from other WordPress rating plugins is its simplici
 14. Rate my Post plugin can be translated 
 
 15. Rate my Post plugin works with page cache plugins
+
+16. Display the result widget with shortcode or before every post's content
+
+17. Structured data for rich snippets
                       
 **Why use Rate my Post?** 
 
@@ -66,6 +72,8 @@ What sets Rate my Post apart from other WordPress rating plugins is its simplici
 6. It uses AJAX and thus works super fast
 
 7. It's compatible with caching plugins 
+
+8. It supports structured data for rich snippets 
 
 == Installation ==
 
@@ -93,6 +101,11 @@ Drop me a line in the support forum and we can discuss it.
 7. Manipulate Votes 
 
 == Changelog ==
+
+= 1.1.4 =
+* Structured data for rich snippets 
+* Results widget (shortcode or automatically before every post's content)
+* Security improvements
 
 = 1.1.3 =
 * Compatibility with custom post types
