@@ -182,3 +182,16 @@ ul#rmp-stars {
 .rmp-results .rmp-no-display {
   display: none;
 }
+
+/*Rating results in  rating widget*/
+.rating-stars ul > li.star.widget-stars-highlight > i.fa {
+  color:#ffe699;
+}
+/*hover color overrides */
+.rating-stars ul > li.star.widget-stars-highlight.hover > i.fa {
+  color:#FFCC36;
+}
+/*result color overrides */
+.rating-stars ul > li.star.widget-stars-highlight.selected > i.fa {
+  color:#FF912C;
+}

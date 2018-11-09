@@ -77,6 +77,11 @@ jQuery( document ).ready( function( $ ) {
     } else {
       $optionRichSnippet = 1;
     };
+    if ( $('input#rmp-rating-widget-result').is(':checked') ) {
+      $optionRatingWidgetResult = 2;
+    } else {
+      $optionRatingWidgetResult = 1;
+    };
     //get values of text fields
     $exclude = $('input#rmp-exclude').val();
     $facebook = $('input#rmp-facebook').val();
@@ -110,7 +115,8 @@ jQuery( document ).ready( function( $ ) {
           linkedin:       $linkedin,
           postsResult:    $optionPostsResult,
           pagesResult:    $optionPagesResult,
-          richSnippet:    $optionRichSnippet
+          richSnippet:    $optionRichSnippet,
+          rwresult:       $optionRatingWidgetResult
       },
       success: function (result) {
         $('#rmp-options-update-alert').text(result);

@@ -3,7 +3,7 @@
 Plugin Name: Rate my Post
 Plugin URI: https://wordpress.org/plugins/rate-my-post/
 Description: Allows visitors to rate your posts/pages and send you private feedback about each post or page.
-Version: 1.1.4
+Version: 1.1.5
 Author: Blaz K.
 License: GPL2
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -12,11 +12,12 @@ Text Domain: rate-my-post
 
 //======================================================================
 // TABLE OF CONTENTS
-//	1. SCRIPTS AND STYLES
-//		1.1. FRONTEND CSS
-//		1.2. FRONTEND JAVASCRIPT
-//		1.3. BACKEND CSS
-//		1.4. BACKEND JAVASCRIPT
+//	1. OPTIONS, SCRIPTS AND STYLES
+//    1.1. ADD OPTIONS
+//		1.2. FRONTEND CSS
+//		1.3. FRONTEND JAVASCRIPT
+//		1.4. BACKEND CSS
+//		1.5. BACKEND JAVASCRIPT
 //	2. MULTI-LANGUAGE SUPPORT
 //	3. SHORTCODES SUPPORT
 //	4. ADD RMP TO EVERY POST OR PAGE
@@ -59,13 +60,28 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 //======================================================================
-// 1. SCRIPTS AND STYLES
+// 1. OPTIONS, SCRIPTS AND STYLES
 //======================================================================
+
+//1.1. ADD OPTIONS
+//add options
+$rmp_options = rmp_default_options();
+add_option( 'rmp_options', $rmp_options );
+
+//modify uptions array on update
+rmp_options_modify();
+
+//add customization options
+$rmp_customize_strings = rmp_default_customization();
+add_option( 'rmp_customize_strings', $rmp_customize_strings );
+
+//modify customization uptions array on update
+rmp_customization_options_modify();
 
 //1.1. FRONTEND CSS
 function rmp_enqueue_css() {
-    wp_register_style( 'rmp_rate_css', plugins_url('css/rmp-rate.css', __FILE__), array(), '1.1.4' );
-    wp_register_style( 'rmp_font_awesome', plugins_url( 'css/font-awesome.min.css', __FILE__ ), array(), '1.1.4' );
+    wp_register_style( 'rmp_rate_css', plugins_url('css/rmp-rate.css', __FILE__), array(), '1.1.5' );
+    wp_register_style( 'rmp_font_awesome', plugins_url( 'css/font-awesome.min.css', __FILE__ ), array(), '1.1.5' );
     //include rmp in every post is on
     $rmp_options = get_option( 'rmp_options' );
     if( $rmp_options['posts'] === 2 && is_singular('post') ) {
@@ -83,8 +99,8 @@ add_action( 'wp_enqueue_scripts', 'rmp_enqueue_css' );
 
 //1.2. FRONTEND JAVASCRIPT
 function rmp_enqueue_js() {
-    wp_register_script( 'rmp_rate_js', plugins_url( 'js/rmp-rate.js', __FILE__ ), array ('jquery'),  '1.1.4', true );
-    wp_register_script( 'rmp_cookie_js', plugins_url( 'js/js.cookie.js', __FILE__ ), array ('jquery'),  '1.1.4', true );
+    wp_register_script( 'rmp_rate_js', plugins_url( 'js/rmp-rate.js', __FILE__ ), array ('jquery'),  '1.1.5', true );
+    wp_register_script( 'rmp_cookie_js', plugins_url( 'js/js.cookie.js', __FILE__ ), array ('jquery'),  '1.1.5', true );
     //get plugin options
     $rmp_options = get_option( 'rmp_options' );
     //localize script
@@ -92,15 +108,16 @@ function rmp_enqueue_js() {
       'rmp_rate_js',
       'article_rating',
        array(
-         'admin_ajax'      => admin_url( 'admin-ajax.php' ),
-         'postID'          => get_the_id(),
-         'noVotes'         => ( esc_html__( rmp_custom_string('noRating') ) ),
-         'cookie'          => ( esc_html__( rmp_custom_string('cookieNotice') ) ),
-         'afterVote'       => ( esc_html__( rmp_custom_string('afterVote') ) ),
-         'social'          => $rmp_options['social'],
-         'feedback'        => $rmp_options['feedback'],
-         'cookieDisable'   => $rmp_options['cookieDisable'],
-         'emptyFeedback'   => ( esc_html__( rmp_custom_string('feedbackAlert') ) ),
+         'admin_ajax'         => admin_url( 'admin-ajax.php' ),
+         'postID'             => get_the_id(),
+         'noVotes'            => ( esc_html__( rmp_custom_string('noRating') ) ),
+         'cookie'             => ( esc_html__( rmp_custom_string('cookieNotice') ) ),
+         'afterVote'          => ( esc_html__( rmp_custom_string('afterVote') ) ),
+         'social'             => $rmp_options['social'],
+         'feedback'           => $rmp_options['feedback'],
+         'cookieDisable'      => $rmp_options['cookieDisable'],
+         'emptyFeedback'      => ( esc_html__( rmp_custom_string('feedbackAlert') ) ),
+         'ratingWidgetResult' => $rmp_options['ratingWidgetResult'],
             )
       );
       //include rmp in every post is on
@@ -126,7 +143,7 @@ add_action( 'admin_enqueue_scripts', 'rmp_enqueue_admin_css' );
 //1.4. BACKEND JAVASCRIPT
 //admin js - backend update
 function rmp_enqueue_admin_rate_js() {
-    wp_register_script( 'rmp_rate_admin_js', plugins_url( 'js/rmp-rate-admin.js', __FILE__ ), array ('jquery'),  '1.1.4', true );
+    wp_register_script( 'rmp_rate_admin_js', plugins_url( 'js/rmp-rate-admin.js', __FILE__ ), array ('jquery'),  '1.1.5', true );
     wp_enqueue_script( 'rmp_rate_admin_js' );
     //ajax ready
     wp_localize_script(
@@ -144,7 +161,7 @@ add_action( 'admin_enqueue_scripts', 'rmp_enqueue_admin_rate_js' );
 //admin js - plugin options
 
 function rmp_enqueue_options_js() {
-    wp_register_script( 'rmp_options_js', plugins_url( 'js/rmp-options-admin.js', __FILE__ ), array ('jquery'),  '1.1.4', true );
+    wp_register_script( 'rmp_options_js', plugins_url( 'js/rmp-options-admin.js', __FILE__ ), array ('jquery'),  '1.1.5', true );
     wp_enqueue_script( 'rmp_options_js' );
     //ajax ready
     wp_localize_script(
@@ -163,7 +180,7 @@ add_action( 'admin_enqueue_scripts', 'rmp_enqueue_options_js' );
 //admin js - customize
 
 function rmp_enqueue_customize_js() {
-    wp_register_script( 'rmp_customize_js', plugins_url( 'js/rmp-customize-admin.js', __FILE__ ), array ('jquery'),  '1.1.4', true );
+    wp_register_script( 'rmp_customize_js', plugins_url( 'js/rmp-customize-admin.js', __FILE__ ), array ('jquery'),  '1.1.5', true );
     wp_enqueue_script( 'rmp_customize_js' );
     //ajax ready
     wp_localize_script(
@@ -442,13 +459,6 @@ function rmp_display_metabox ( $post ) {
 
 //8.1. BASIC SETTINGS
 
-//add options
-$rmp_options = rmp_default_options();
-add_option( 'rmp_options', $rmp_options );
-
-//modify uptions array on update
-rmp_options_modify();
-
 //update or reset options via ajax
 function rmp_options_update() {
   //only admin can update options
@@ -486,6 +496,7 @@ function rmp_options_update() {
         $rmp_options_update['resultPost'] = intval( $_POST['postsResult'] );
         $rmp_options_update['resultPages'] = intval( $_POST['pagesResult'] );
         $rmp_options_update['richSnippet'] = intval( $_POST['richSnippet'] );
+        $rmp_options_update['ratingWidgetResult'] = intval( $_POST['rwresult'] );
 
         //update options
         update_option( 'rmp_options', $rmp_options_update );
@@ -508,13 +519,6 @@ function rmp_options_update() {
 add_action( 'wp_ajax_rmp_options', 'rmp_options_update' );
 
 //8.2. CUSTOMIZE
-
-//add customization options
-$rmp_customize_strings = rmp_default_customization();
-add_option( 'rmp_customize_strings', $rmp_customize_strings );
-
-//modify customization uptions array on update
-rmp_customization_options_modify();
 
 //update or reset customization options
 function rmp_customize_update() {
@@ -604,7 +608,8 @@ function rmp_default_options() {
     'cookieDisable'   => 1,
     'resultPost'      => 1,
     'resultPages'     => 1,
-    'richSnippet'     => 1
+    'richSnippet'     => 1,
+    'ratingWidgetResult' => 1
   );
   return $rmp_options;
 }
@@ -947,6 +952,13 @@ function settingsTab() {
               <p class="rmp-option">' . ( esc_html__( 'Enable rich snippets', 'rate-my-post' ) ) . '</p>
               <p class="rmp-checkbox-notice">*' . ( esc_html__( 'Includes structured data for stars in search engine results', 'rate-my-post' ) ) . '. <span id="show-rmp-checkbox-notice"><a>' . ( esc_html__( 'Read more', 'rate-my-post' ) ) . '&raquo;</a></span></p>
               <p id="rmp-checkbox-notice-hidden">' . ( esc_html__( 'This feature adds aggregate rating for creative work structured data to your posts/pages. Structured data will be added only if the post has been rated at least once. You can test this feature with Google Structured Data testing tool. ', 'rate-my-post' ) ) . '<a href="https://search.google.com/structured-data/testing-tool" target="_blank">Structured Data Testing Tool</a></p>
+            </div>
+            <div class="rmp-option-group">
+              <label class="switch">
+                <input id="rmp-rating-widget-result" type="checkbox" ' . (($rmp_options['ratingWidgetResult'] === 2) ? 'checked':"") . '>
+                <span class="slider round"></span>
+              </label>
+              <p class="rmp-option">' . ( esc_html__( 'Color the stars in rating widget according to the rating', 'rate-my-post' ) ) . '</p>
             </div>
 
           </div>
@@ -1313,6 +1325,10 @@ function rmp_options_modify() {
     $rmp_options['resultPost'] = 1;
     $rmp_options['resultPages'] = 1;
     $rmp_options['richSnippet'] = 1;
+    update_option( 'rmp_options', $rmp_options );
+  }
+  if ( count( $rmp_options ) === 18 ) { //update from 1.1.4 to 1.1.5
+    $rmp_options['ratingWidgetResult'] = 1;
     update_option( 'rmp_options', $rmp_options );
   }
 }
