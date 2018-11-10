@@ -25,6 +25,14 @@ jQuery( document ).ready( function( $ ) {
           //show results in the rating widget
           $('.rmp-main .rmp-rate-view #voting-results #votes ').text(votesNumber);
           $('.rmp-main .rmp-rate-view #voting-results #rating').text(avgRating);
+          //color the rating widget according to the rating if enabled
+          if( article_rating.ratingWidgetResult == 2 ) {
+            $('#rmp-stars li').parent().children('li.star').each(function(e){
+              if ( e < Math.round( avgRating ) ) {
+                $(this).addClass('widget-stars-highlight');
+              }
+            });
+          };
           //populate the result widget
           if ($(".rmp-results")[0]){
             //show stars
@@ -39,14 +47,6 @@ jQuery( document ).ready( function( $ ) {
             $('.rmp-results .number-result #avg-rating').text(avgRating);
             //number of votes
             $('.rmp-results .total-votes #num-votes').text('(' + votesNumber + ')');
-            //color the rating widget if enabled
-            if( article_rating.ratingWidgetResult == 2 ) {
-              $('#rmp-stars li').parent().children('li.star').each(function(e){
-                if ( e < Math.round( avgRating ) ) {
-                  $(this).addClass('widget-stars-highlight');
-                }
-              });
-            };
           }
       } else {
           $('.rmp-main .rmp-rate-view #voting-results').text(article_rating.noVotes);

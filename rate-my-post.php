@@ -3,7 +3,7 @@
 Plugin Name: Rate my Post
 Plugin URI: https://wordpress.org/plugins/rate-my-post/
 Description: Allows visitors to rate your posts/pages and send you private feedback about each post or page.
-Version: 1.1.5
+Version: 1.1.6
 Author: Blaz K.
 License: GPL2
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -80,8 +80,8 @@ rmp_customization_options_modify();
 
 //1.1. FRONTEND CSS
 function rmp_enqueue_css() {
-    wp_register_style( 'rmp_rate_css', plugins_url('css/rmp-rate.css', __FILE__), array(), '1.1.5' );
-    wp_register_style( 'rmp_font_awesome', plugins_url( 'css/font-awesome.min.css', __FILE__ ), array(), '1.1.5' );
+    wp_register_style( 'rmp_rate_css', plugins_url('css/rmp-rate.css', __FILE__), array(), '1.1.6' );
+    wp_register_style( 'rmp_font_awesome', plugins_url( 'css/font-awesome.min.css', __FILE__ ), array(), '1.1.6' );
     //include rmp in every post is on
     $rmp_options = get_option( 'rmp_options' );
     if( $rmp_options['posts'] === 2 && is_singular('post') ) {
@@ -99,8 +99,8 @@ add_action( 'wp_enqueue_scripts', 'rmp_enqueue_css' );
 
 //1.2. FRONTEND JAVASCRIPT
 function rmp_enqueue_js() {
-    wp_register_script( 'rmp_rate_js', plugins_url( 'js/rmp-rate.js', __FILE__ ), array ('jquery'),  '1.1.5', true );
-    wp_register_script( 'rmp_cookie_js', plugins_url( 'js/js.cookie.js', __FILE__ ), array ('jquery'),  '1.1.5', true );
+    wp_register_script( 'rmp_rate_js', plugins_url( 'js/rmp-rate.js', __FILE__ ), array ('jquery'),  '1.1.6', true );
+    wp_register_script( 'rmp_cookie_js', plugins_url( 'js/js.cookie.js', __FILE__ ), array ('jquery'),  '1.1.6', true );
     //get plugin options
     $rmp_options = get_option( 'rmp_options' );
     //localize script
@@ -143,7 +143,7 @@ add_action( 'admin_enqueue_scripts', 'rmp_enqueue_admin_css' );
 //1.4. BACKEND JAVASCRIPT
 //admin js - backend update
 function rmp_enqueue_admin_rate_js() {
-    wp_register_script( 'rmp_rate_admin_js', plugins_url( 'js/rmp-rate-admin.js', __FILE__ ), array ('jquery'),  '1.1.5', true );
+    wp_register_script( 'rmp_rate_admin_js', plugins_url( 'js/rmp-rate-admin.js', __FILE__ ), array ('jquery'),  '1.1.6', true );
     wp_enqueue_script( 'rmp_rate_admin_js' );
     //ajax ready
     wp_localize_script(
@@ -161,7 +161,7 @@ add_action( 'admin_enqueue_scripts', 'rmp_enqueue_admin_rate_js' );
 //admin js - plugin options
 
 function rmp_enqueue_options_js() {
-    wp_register_script( 'rmp_options_js', plugins_url( 'js/rmp-options-admin.js', __FILE__ ), array ('jquery'),  '1.1.5', true );
+    wp_register_script( 'rmp_options_js', plugins_url( 'js/rmp-options-admin.js', __FILE__ ), array ('jquery'),  '1.1.6', true );
     wp_enqueue_script( 'rmp_options_js' );
     //ajax ready
     wp_localize_script(
@@ -180,7 +180,7 @@ add_action( 'admin_enqueue_scripts', 'rmp_enqueue_options_js' );
 //admin js - customize
 
 function rmp_enqueue_customize_js() {
-    wp_register_script( 'rmp_customize_js', plugins_url( 'js/rmp-customize-admin.js', __FILE__ ), array ('jquery'),  '1.1.5', true );
+    wp_register_script( 'rmp_customize_js', plugins_url( 'js/rmp-customize-admin.js', __FILE__ ), array ('jquery'),  '1.1.6', true );
     wp_enqueue_script( 'rmp_customize_js' );
     //ajax ready
     wp_localize_script(

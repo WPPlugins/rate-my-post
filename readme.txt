@@ -3,7 +3,7 @@ Contributors: blazk
 Tags: Rate Post, Rate Page, Star Rating, Post Feedback, Page Feedback, Responsive Star Rating, Lightweight Post Rating, Ajax Post Rating, Post Rating Analytics, Rich Snippet
 Requires at least: 4.0
 Tested up to: 4.9.8
-Stable tag: 1.1.5
+Stable tag: 1.1.6
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -103,6 +103,9 @@ Drop me a line in the support forum and we can discuss it.
 7. Manipulate Votes 
 
 == Changelog ==
+
+= 1.1.6 =
+* Bug fix: Option to color the stars in rating widget works only if results widget is enabled  
 
 = 1.1.5 =
 * Option to color the stars in rating widget according to the post rating 
