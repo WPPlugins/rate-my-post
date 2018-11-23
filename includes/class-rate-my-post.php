@@ -1,0 +1,131 @@
+<?php
+
+/**
+ * The core plugin class
+ *
+ * @link       http://wordpress.org/plugins/rate-my-post/
+ * @since      2.0.0
+ *
+ * @package    Rate_My_Post
+ * @subpackage Rate_My_Post/includes
+ */
+
+
+// Defines internationalization, admin-specific hooks and public hooks
+class Rate_My_Post {
+
+	// Registers all hooks for the plugin
+	protected $loader;
+
+	// Rate My Post - string
+	protected $rate_my_post;
+
+	//Plugin current version - string
+	protected $version;
+
+    // Set the Rate My Post and the plugin version, and fire the methods!
+	public function __construct() {
+		if ( defined( 'PLUGIN_NAME_VERSION' ) ) {
+			$this->version = PLUGIN_NAME_VERSION;
+		} else {
+			$this->version = '2.0.0';
+		}
+		$this->rate_my_post = 'rate-my-post';
+
+		$this->load_dependencies();
+		$this->set_locale();
+		$this->define_admin_hooks();
+		$this->define_public_hooks();
+
+	}
+
+	//Load the required dependencies for this plugin.
+
+	private function load_dependencies() {
+		// Menages hooks
+		require_once plugin_dir_path( dirname( __FILE__ ) ) . 'includes/class-rate-my-post-loader.php';
+
+		// Menages internationalization
+		require_once plugin_dir_path( dirname( __FILE__ ) ) . 'includes/class-rate-my-post-i18n.php';
+
+		// Menages admin side
+		require_once plugin_dir_path( dirname( __FILE__ ) ) . 'admin/class-rate-my-post-admin.php';
+
+		// Menages public side
+		require_once plugin_dir_path( dirname( __FILE__ ) ) . 'public/class-rate-my-post-public.php';
+
+        //Fire the loader
+		$this->loader = new Rate_My_Post_Loader();
+	}
+
+	// Register internationalization
+	private function set_locale() {
+		$plugin_i18n = new Rate_My_Post_i18n();
+
+		$this->loader->add_action( 'plugins_loaded', $plugin_i18n, 'load_plugin_textdomain' );
+	}
+
+	// Register admin hooks
+	private function define_admin_hooks() {
+		$plugin_admin = new Rate_My_Post_Admin( $this->get_rate_my_post(), $this->get_version() );
+		//CSS
+		$this->loader->add_action( 'admin_enqueue_scripts', $plugin_admin, 'enqueue_styles' );
+		//JS
+		$this->loader->add_action( 'admin_enqueue_scripts', $plugin_admin, 'enqueue_scripts' );
+		//META BOX
+		$this->loader->add_action( 'add_meta_boxes', $plugin_admin, 'manipulate_rating_meta_box' );
+		//UPDATE RESULTS AJAX
+		$this->loader->add_action( 'wp_ajax_update_results', $plugin_admin, 'backend_results_update' );
+		//MENU SECTION
+		$this->loader->add_action( 'admin_menu', $plugin_admin, 'menu_section' );
+		//OPTIONS UPDATE AJAX
+		$this->loader->add_action( 'wp_ajax_update_options', $plugin_admin, 'options_update' );
+		//OPTIONS RESET AJAX
+		$this->loader->add_action( 'wp_ajax_reset_options', $plugin_admin, 'options_reset' );
+		//CUSTOMIZATION UPDATE AJAX
+		$this->loader->add_action( 'wp_ajax_update_customization', $plugin_admin, 'customization_update' );
+		//CUSTOMIZATION RESET AJAX
+		$this->loader->add_action( 'wp_ajax_reset_customization', $plugin_admin, 'customization_reset' );
+	}
+
+	// Register public hooks
+	private function define_public_hooks() {
+
+		$plugin_public = new Rate_My_Post_Public( $this->get_rate_my_post(), $this->get_version() );
+		//CSS
+		$this->loader->add_action( 'wp_enqueue_scripts', $plugin_public, 'enqueue_styles' );
+		//JS
+		$this->loader->add_action( 'wp_enqueue_scripts', $plugin_public, 'enqueue_scripts' );
+		//SHORTCODES
+		$this->loader->add_action( 'init', $plugin_public, 'register_shortcodes' );
+		//INCLUDE RATING WIDGET AUTOMATICALLY - FILTER CONTENT
+		$this->loader->add_filter( 'the_content', $plugin_public, 'rating_widget_every_post_page' );
+		//INCLUDE RESULT WIDGET AUTOMATICALLY - FILTER CONTENT
+		$this->loader->add_filter( 'the_content', $plugin_public, 'result_widget_every_post_page' );
+		//FRONTEND AJAX PRIV
+		$this->loader->add_action( 'wp_ajax_process_rating', $plugin_public, 'process_rating_feedback' );
+		//FRONTEND AJAX NOPRIV
+		$this->loader->add_action( 'wp_ajax_nopriv_process_rating', $plugin_public, 'process_rating_feedback' );
+	}
+
+	// Run the loader to execute all hooks
+	public function run() {
+		$this->loader->run();
+	}
+
+	// Rate My Post for identification
+	public function get_rate_my_post() {
+		return $this->rate_my_post;
+	}
+
+	// The reference to the class that orchestrates the hooks with the plugin
+	public function get_loader() {
+		return $this->loader;
+	}
+
+	// Retrive the plugin version
+	public function get_version() {
+		return $this->version;
+	}
+
+}

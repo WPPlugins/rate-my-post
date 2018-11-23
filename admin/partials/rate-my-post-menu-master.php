@@ -1,0 +1,36 @@
+<?php
+
+/**
+ * Admin template
+ *
+ * @link       http://wordpress.org/plugins/rate-my-post/
+ * @since      2.0.0
+ *
+ * @package    Rate_My_Post
+ * @subpackage Rate_My_Post/admin/partials
+ */
+?>
+
+<!-- Menu Section Template -->
+<h1>Rate my Post</h1>
+<!-- TABS SECTION -->
+<div class="rmp-tab">
+  <button class="rmp-tablinks rmp-tabcontent-current" data-tab="rmp-tab-1">
+    <?php echo ( esc_html__( 'Settings', 'rate-my-post' ) ); ?>
+  </button>
+  <button class="rmp-tablinks" data-tab="rmp-tab-2">
+    <?php echo ( esc_html__( 'Customize', 'rate-my-post' ) ); ?>
+  </button>
+  <button class="rmp-tablinks" data-tab="rmp-tab-3">
+    <?php echo ( esc_html__( 'Stats', 'rate-my-post' ) ); ?>
+  </button>
+</div>
+
+<!-- ABOUT PLUGIN -->
+<?php require_once( '/rate-my-post-menu-about.php' ); ?>
+<!-- OPTIONS SECTION -->
+<?php require_once( '/rate-my-post-menu-options.php' ); ?>
+<!-- CUSTOMIZE SECTION -->
+<?php require_once( '/rate-my-post-menu-customize.php' ); ?>
+<!-- STATS SECTION -->
+<?php require_once( '/rate-my-post-menu-stats.php' ); ?>

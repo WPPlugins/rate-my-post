@@ -1,0 +1,202 @@
+<?php
+
+/**
+ * The admin-specific functionality of the plugin.
+ *
+ * @link       http://wordpress.org/plugins/rate-my-post/
+ * @since      2.0.0
+ *
+ * @package    Rate_My_Post
+ * @subpackage Rate_My_Post/admin
+ */
+ // require helper class to avoid messy code
+ require_once( '/inc/class-rate-my-post-admin-helper.php' );
+
+// The admin functionality of the plugin
+class Rate_My_Post_Admin {
+
+	// Rate My Post - string
+	private $rate_my_post;
+
+	//Plugin current version - string
+	private $version;
+
+	// Initialize
+	public function __construct( $rate_my_post, $version ) {
+		$this->rate_my_post = $rate_my_post;
+		$this->version = $version;
+	}
+
+	//---------------------------------------------------
+	// REGISTER AND ENQUEUE ADMIN CSS
+	//---------------------------------------------------
+	// Register and enqueue the admin css
+	public function enqueue_styles() {
+		wp_register_style( $this->rate_my_post, plugin_dir_url( __FILE__ ) . 'css/rate-my-post-admin.css', array(), $this->version, 'all' );
+		wp_enqueue_style( $this->rate_my_post );
+	}
+
+	//---------------------------------------------------
+	// REGISTER AND ENQUEUE ADMIN JS
+	//---------------------------------------------------
+	// Register and enqueue the admin js
+	public function enqueue_scripts() {
+		wp_register_script( $this->rate_my_post, plugin_dir_url( __FILE__ ) . 'js/rate-my-post-admin.js', array( 'jquery' ), $this->version, false );
+		wp_enqueue_script( $this->rate_my_post );
+		//localize script for ajax
+		wp_localize_script(
+      $this->rate_my_post,
+      'update_rating',
+       array(
+         'admin_ajax' => admin_url( 'admin-ajax.php' ),
+         'postID'     => get_the_id(),
+				 'save'       => ( esc_html__( 'Saving', 'rate-my-post' ) ),
+         'resetConfirm'       => ( esc_html__( 'Are your sure you want to reset the settings?', 'rate-my-post' ) ),
+				 'resetConfirm'       => ( esc_html__( 'Are your sure you want to reset the customization options?', 'rate-my-post' ) ),
+        )
+      );
+	}
+
+	//---------------------------------------------------
+	// META BOX - ALLOWS RESULTS UPDATE IN BACKEND
+	//---------------------------------------------------
+	function manipulate_rating_meta_box() {
+		add_meta_box( 'rmp-rate-id', 'Rate my Post', array( $this, 'display_metabox' ), Rate_My_Post_Admin_Helper::define_post_types() );
+	}
+
+	function display_metabox() {
+		ob_start();
+	  require_once( '/partials/rate-my-post-meta-box.php' );
+		echo ob_get_clean();
+	}
+
+	//---------------------------------------------------
+	// ADMIN OR AUTHOR UPDATE RESULTS - AJAX
+	//---------------------------------------------------
+	function backend_results_update() {
+	  if ( wp_doing_ajax() && current_user_can('edit_posts') ) {
+	    $newVotes = intval( $_POST['votes'] );
+	    $newSum = intval( $_POST['sum'] );
+	    $newAvg = intval( ceil( $_POST['avg'] ) );
+	    $postID = intval( $_POST['postID'] );
+	    //update votes
+	    if( $newAvg > 0 && $newAvg < 6 || $newAvg === 0 && $newVotes === 0 && $newSum === 0) {
+	      if ( ! add_post_meta( $postID, 'rmp_vote_count', $newVotes, true ) ) {
+	        update_post_meta( $postID, 'rmp_vote_count', $newVotes );
+	      }
+	      if ( ! add_post_meta( $postID, 'rmp_rating_val_sum', $newSum, true ) ) {
+	        update_post_meta( $postID, 'rmp_rating_val_sum', $newSum );
+	      }
+	      echo esc_html__( 'Number of votes and sum of ratings successfully updated!');
+	    } else {
+	      echo esc_html__( 'Update failed - please try again!');
+	    }
+	  };
+	  die();
+	}
+
+  //---------------------------------------------------
+  // MENU SECTION
+  //---------------------------------------------------
+  function menu_section() {
+    add_menu_page( 'Rate my Post', 'Rate my Post', 'edit_posts', 'rate-my-post', array($this, 'menu_section_display'), 'dashicons-thumbs-up', 24 );
+  }
+
+  function menu_section_display(){
+    ob_start();
+	  require_once( '/partials/rate-my-post-menu-master.php' );
+		echo ob_get_clean();
+  }
+
+  //---------------------------------------------------
+  // UPDATE OPTIONS
+  //---------------------------------------------------
+  function options_update() {
+    //only admin can update options
+    if ( wp_doing_ajax() && current_user_can( 'manage_options' ) ) {
+      //default options
+      $deafult_options = Rate_My_Post_Admin_Helper::default_options();
+      //we store new options in array
+      $updated_options = array();
+      //compare sent options via ajax to default options and generate an array if they match
+      //IMPORTANT - AJAX KEYS MUST MATCH KEYS IN DATABASE
+      foreach( $_POST as $key => $value ) {
+        if ( array_key_exists( $key,$deafult_options ) ) {
+          //sanitize options before saving them
+          $value = Rate_My_Post_Admin_Helper::sanitize_options($key, $value);
+          //push new options to array
+          $updated_options[$key] = $value;
+        }
+      }
+      //update options
+      update_option( 'rmp_options', $updated_options );
+      //successfully updated
+      echo esc_html__( 'Settings Saved', 'rate-my-post' );
+    } else { //user does not have permission or not oding ajax
+      echo esc_html__( 'You do not have permission to update settings for this plugin!', 'rate-my-post' );
+      }
+    die();
+  }
+
+  //---------------------------------------------------
+  // RESET OPTIONS
+  //---------------------------------------------------
+  function options_reset() {
+    //only admin can update options
+    if ( wp_doing_ajax() && current_user_can( 'manage_options' ) ) {
+      delete_option( 'rmp_options' );
+      $default_options = Rate_My_Post_Admin_Helper::default_options();
+      add_option( 'rmp_options', $default_options );
+      echo esc_html__( 'Settings Reset Done', 'rate-my-post' );
+    } else {
+      echo esc_html__( 'You do not have permission to update settings for this plugin!', 'rate-my-post' );
+    }
+    die();
+  }
+
+  //---------------------------------------------------
+  // UPDATE CUSTOMIZATION
+  //---------------------------------------------------
+  function customization_update() {
+    //only admin can update customization options
+      if ( wp_doing_ajax() && current_user_can( 'manage_options' ) ) {
+        //default customization
+        $default_customization = Rate_My_Post_Admin_Helper::default_customization();
+        //we store new customization in array
+        $updated_customization = array();
+        //compare sent customization via ajax to default customization and generate an array if they match
+        //IMPORTANT - AJAX KEYS MUST MATCH KEYS IN DATABASE 
+        foreach( $_POST as $key => $value ) {
+          if ( array_key_exists( $key,$default_customization ) ) {
+            //sanitize customization before saving it
+            $value = Rate_My_Post_Admin_Helper::sanitize_customization($key, $value);
+            //push new customization to array
+            $updated_customization[$key] = $value;
+          }
+        }
+
+        update_option( 'rmp_customize_strings', $updated_customization );
+        echo esc_html__( 'Settings Saved', 'rate-my-post' );
+      } else { //does not have permission or not doing ajax
+        echo esc_html__( 'You do not have permission to update settings for this plugin!', 'rate-my-post' );
+      }
+    die();
+  }
+
+  //---------------------------------------------------
+  // RESET CUSTOMIZATION
+  //---------------------------------------------------
+  function customization_reset() {
+    //only admin can update customization options
+    if ( wp_doing_ajax() && current_user_can( 'manage_options' ) ) {
+      delete_option('rmp_customize_strings');
+      $default_customization = Rate_My_Post_Admin_Helper::default_customization();
+      add_option( 'rmp_customize_strings', $default_customization );
+      echo esc_html__( 'Customization Options Reset Done', 'rate-my-post' );
+    } else {
+      echo esc_html__( 'You do not have permission to update settings for this plugin!', 'rate-my-post' );
+    }
+    die();
+  }
+
+} //end of class

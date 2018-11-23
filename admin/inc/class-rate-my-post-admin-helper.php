@@ -1,0 +1,272 @@
+<?php
+
+/**
+ * The public-specific functionality of the plugin.
+ *
+ * @link       http://wordpress.org/plugins/rate-my-post/
+ * @since      2.0.0
+ *
+ * @package    Rate_My_Post
+ * @subpackage Rate_My_Post/admin/inc
+ */
+
+class Rate_My_Post_Admin_Helper {
+
+  //define post types that can have ratings - exclude attacments
+  public static function define_post_types() {
+    $args = array(
+      'public'       => true,
+    );
+    $registeredPostTypes = get_post_types( $args );
+    if ( array_search('attachment', $registeredPostTypes ) !== false ) {
+      unset($registeredPostTypes['attachment']);
+    }
+     //display stats for these post types - they are public
+    $queriablePostTypes = array_values($registeredPostTypes);
+     //return an array of posts where rmp might be used
+    return $queriablePostTypes;
+   }
+
+   //feedback for meta boxes
+   public static function feedbacks() {
+     $feedback = get_post_meta( get_the_id(), 'rmp_feedback_val', true );
+     if( $feedback === '' ) {
+       $feedback = esc_html__( 'No feedback so far!', 'rate-my-post' );
+     }
+     return $feedback;
+   }
+
+   //average rating for meta boxes
+   public static function meta_box_average_rating() {
+     //number of votes
+     $votes = intval( get_post_meta( get_the_id(), 'rmp_vote_count', true ) );
+     //sum of ratings
+     $ratingSum = intval( get_post_meta( get_the_id(), 'rmp_rating_val_sum', true ) );
+     //average rating
+     if( intval($votes) ) {
+       $avgRating = round( $ratingSum / $votes, 1 );
+     } else {
+       $avgRating = 'n/a';
+     }
+
+     return $avgRating;
+   }
+
+ //generate rows for table in stats section
+   public static function stats_rows() {
+     $rmpPostsArray = array();
+     //args for the loop
+     $args = array(
+        'post_type'       => self::define_post_types(),
+        'posts_per_page'  => -1
+     );
+     $the_query = new WP_Query( $args );
+     // The Loop
+     if ( $the_query->have_posts() ) {
+       while ( $the_query->have_posts() ) {
+         $the_query->the_post();
+         //data we'll need
+         $postID = get_the_ID();
+         $title = get_the_title();
+         $editLink = get_edit_post_link( $postID );
+         $votes = intval( get_post_meta( get_the_ID(), 'rmp_vote_count', true ) );
+         $sum = intval( get_post_meta( get_the_ID(), 'rmp_rating_val_sum', true ) );
+         $feedback = get_post_meta( get_the_ID(), 'rmp_feedback_val', true );
+         //push to array
+         $rmpPostsArray[$postID]['title'] = $title;
+         $rmpPostsArray[$postID]['edit'] = $editLink;
+         $rmpPostsArray[$postID]['votes'] = $votes;
+         $rmpPostsArray[$postID]['sum'] = $sum;
+         //calculate feedback count
+         if( $feedback !== '' ) {
+           $feedbackArray = explode( '<br />', $feedback );
+           $feedbackNumber = count( $feedbackArray ) - 1;
+         } else {
+           $feedbackNumber = 0;
+         }
+         $rmpPostsArray[$postID]['feedback'] = $feedbackNumber;
+         //calculate the average rating
+
+         $avgRating = self::stats_average_rating($sum, $votes);
+
+         $rmpPostsArray[$postID]['avg'] = $avgRating;
+       }
+       // Restore original Post Data
+       wp_reset_postdata();
+     } else {
+       // no posts found
+     }
+     //generate dynamic data for table
+     $tableRows = '';
+     if( !empty($rmpPostsArray) ) {
+       foreach( $rmpPostsArray as $rmpPost ) {
+         if( $rmpPost["votes"] !== 0 ) {
+           $tableRows .=
+           '<tr>
+             <td><a href="' . $rmpPost["edit"] . '" target="_blank">' . $rmpPost["title"] . '</a></td>
+             <td>' . $rmpPost["votes"] . '</td>
+             <td>' . $rmpPost["avg"] . '</td>
+             <td>' . $rmpPost["feedback"] . '</td>
+           </tr>';
+         }
+       }
+     }
+     return $tableRows;
+   }
+
+   //calculate average rating for stats
+   public static function stats_average_rating($sum, $votes) {
+     if( $sum !== 0 && $votes !== 0 ) {
+       return round( ($sum / $votes), 1 );
+     } else {
+       return 0;
+     }
+   }
+
+   //if numeric options are not inserted display nothing rather than 0
+   public static function numeric_option($number) {
+     if( intval( $number ) ) {
+       return intval( $number );
+     } else {
+       return '';
+     }
+   }
+
+  //sanitize option inputs
+  public static function sanitize_options($key, $value) {
+    if ( in_array( $key,self::$optionsNumeric ) ) {
+      return intval($value);
+    } elseif ( in_array( $key,self::$optionsUrl ) ) {
+        return esc_url( str_replace(' ', '', $value ) );
+    } elseif ( $key === 'exclude' ) {
+        $new_array = array();
+        $input_numbers = explode( ',',( $value ) );
+        foreach ( $input_numbers as $input_number ) {
+          $input_number = intval( $input_number );
+          if ( $input_number !== 0 ) {
+            $new_array[] = $input_number;
+          }
+        }
+        return $new_array;
+    } else {
+      return '';
+    }
+  }
+
+  //sanitize option inputs
+  public static function sanitize_customization($key, $value) {
+    if ( in_array( $key,self::$customization_numeric ) ) {
+      return intval($value);
+    } else {
+      return sanitize_text_field($value);
+    }
+  }
+
+  //default options
+  public static function default_options() {
+    $rmp_options = array(
+      'posts'               => 1,
+      'pages'               => 1,
+      'rate_email'          => 1,
+      'feedback_email'      => 1,
+      'feedback'            => 1,
+      'social'              => 1,
+      'fb'                  => '',
+      'pinterest'           => '',
+      'flickr'              => '',
+      'youtube'             => '',
+      'instagram'           => '',
+      'twitter'             => '',
+      'linkedin'            => '',
+      'exclude'             => array(),
+      'cookieDisable'       => 1,
+      'resultPost'          => 1,
+      'resultPages'         => 1,
+      'richSnippet'         => 1,
+      'ratingWidgetResult'  => 1,
+      'icon_type'           => 1,
+      'notShowRating'       => 1,
+      'positiveNegative'    => 2,
+    );
+    return $rmp_options;
+  }
+
+  //numeric options
+  public static $optionsNumeric = array(
+    'posts',
+    'pages',
+    'rate_email',
+    'feedback_email',
+    'feedback',
+    'social',
+    'cookieDisable',
+    'resultPost',
+    'resultPages',
+    'richSnippet',
+    'ratingWidgetResult',
+    'icon_type',
+    'notShowRating',
+    'positiveNegative',
+  );
+
+  //url options
+  public static $optionsUrl = array(
+    'fb',
+    'pinterest',
+    'flickr',
+    'youtube',
+    'instagram',
+    'twitter',
+    'linkedin',
+  );
+
+  //default customization
+  public static function default_customization() {
+    $rmp_customize_strings = array(
+      'rateTitle'             => 'How useful was this post?',
+      'rateSubtitle'          => 'Click on a star to rate it!',
+      'rateResult'            => 'Average rating',
+      'rateResult2'           => 'Vote count:',
+      'cookieNotice'          => 'You already voted! This vote will not be counted!',
+      'noRating'              => 'No votes so far! Be the first to rate this post.',
+      'afterVote'             => 'Thank you for rating this post!',
+      'star1'                 => 'Not at all useful',
+      'star2'                 => 'Somewhat useful',
+      'star3'                 => 'Useful',
+      'star4'                 => 'Fairly useful',
+      'star5'                 => 'Very useful',
+      'socialTitle'           => 'As you found this post useful...',
+      'socialSubtitle'        => 'Follow us on social media!',
+      'feedbackTitle'         => 'We are sorry that this post was not useful for you!',
+      'feedbackSubtitle'      => 'Let us improve this post!',
+      'feedbackText'          => 'Tell us how we can improve this post?',
+      'feedbackNotice'        => 'Thanks for your feedback!',
+      'feedbackButton'        => 'Submit Feedback',
+      'titleFontSize'         => '',
+      'subtitleFontSize'      => '',
+      'textFontSize'          => '',
+      'titleMarginBottom'     => '',
+      'subtitleMarginBottom'  => '',
+      'socialFontSize'        => '',
+      'feedbackAlert'         => 'Please insert your feedback in the box above!',
+      'iconSize'              => '',
+      'iconColorResults'      => '',
+      'iconColorHover'        => '',
+      'iconColorRated'        => '',
+      'iconColorAvg'          => '',
+    );
+    return $rmp_customize_strings;
+  }
+
+  //numeric customization
+  public static $customization_numeric = array(
+    'titleFontSize',
+    'subtitleFontSize',
+    'textFontSize',
+    'titleMarginBottom',
+    'subtitleMarginBottom',
+    'socialFontSize',
+    'iconSize',
+  );
+
+} //end of class
