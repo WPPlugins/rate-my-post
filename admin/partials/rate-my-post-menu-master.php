@@ -27,10 +27,10 @@
 </div>
 
 <!-- ABOUT PLUGIN -->
-<?php require_once( '/rate-my-post-menu-about.php' ); ?>
+<?php require_once plugin_dir_path( __FILE__ ) . 'rate-my-post-menu-about.php'; ?>
 <!-- OPTIONS SECTION -->
-<?php require_once( '/rate-my-post-menu-options.php' ); ?>
+<?php require_once plugin_dir_path( __FILE__ ) . 'rate-my-post-menu-options.php'; ?>
 <!-- CUSTOMIZE SECTION -->
-<?php require_once( '/rate-my-post-menu-customize.php' ); ?>
+<?php require_once plugin_dir_path( __FILE__ ) . 'rate-my-post-menu-customize.php'; ?>
 <!-- STATS SECTION -->
-<?php require_once( '/rate-my-post-menu-stats.php' ); ?>
+<?php require_once plugin_dir_path( __FILE__ ) . 'rate-my-post-menu-stats.php'; ?>

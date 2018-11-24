@@ -10,8 +10,7 @@
  * @subpackage Rate_My_Post/admin
  */
  // require helper class to avoid messy code
- require_once( '/inc/class-rate-my-post-admin-helper.php' );
-
+require_once plugin_dir_path( __FILE__ ) . 'inc/class-rate-my-post-admin-helper.php';
 // The admin functionality of the plugin
 class Rate_My_Post_Admin {
 
@@ -66,7 +65,7 @@ class Rate_My_Post_Admin {
 
 	function display_metabox() {
 		ob_start();
-	  require_once( '/partials/rate-my-post-meta-box.php' );
+    require_once plugin_dir_path( __FILE__ ) . 'partials/rate-my-post-meta-box.php';
 		echo ob_get_clean();
 	}
 
@@ -104,7 +103,7 @@ class Rate_My_Post_Admin {
 
   function menu_section_display(){
     ob_start();
-	  require_once( '/partials/rate-my-post-menu-master.php' );
+    require_once plugin_dir_path( __FILE__ ) . 'partials/rate-my-post-menu-master.php';
 		echo ob_get_clean();
   }
 
@@ -165,7 +164,7 @@ class Rate_My_Post_Admin {
         //we store new customization in array
         $updated_customization = array();
         //compare sent customization via ajax to default customization and generate an array if they match
-        //IMPORTANT - AJAX KEYS MUST MATCH KEYS IN DATABASE 
+        //IMPORTANT - AJAX KEYS MUST MATCH KEYS IN DATABASE
         foreach( $_POST as $key => $value ) {
           if ( array_key_exists( $key,$default_customization ) ) {
             //sanitize customization before saving it
