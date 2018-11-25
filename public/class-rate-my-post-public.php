@@ -114,14 +114,14 @@ class Rate_My_Post_Public {
 		wp_add_inline_style( $this->rate_my_post, Rate_My_Post_Public_Helper::custom_colors_css() );
 	  //print html
 		ob_start();
-		require_once plugin_dir_path( __FILE__ ) . 'partials/rmp-star-rating-widget.php';
+		require plugin_dir_path( __FILE__ ) . 'partials/rmp-star-rating-widget.php';
 		return ob_get_clean();
 	}
 
 	//result widget output
 	function result_widget_shortcode() {
 		ob_start();
-		require_once plugin_dir_path( __FILE__ ) . 'partials/rmp-result-widget.php';
+		require plugin_dir_path( __FILE__ ) . 'partials/rmp-result-widget.php';
 		return ob_get_clean();
 	}
 
@@ -136,7 +136,7 @@ class Rate_My_Post_Public {
 	    //add to every post but not to excluded ones
 	    if ( $rmp_options['posts'] === 2 && is_singular('post') && !is_single( $rmp_options['exclude'] ) ) {
 				ob_start();
-				require_once plugin_dir_path( __FILE__ ) . 'partials/rmp-star-rating-widget.php';
+				require plugin_dir_path( __FILE__ ) . 'partials/rmp-star-rating-widget.php';
 				$rmp_content = ob_get_clean();
 	      $content .= $rmp_content;
 	      return $content;
@@ -144,7 +144,7 @@ class Rate_My_Post_Public {
 	    } elseif ( $rmp_options['pages'] === 2 && is_page() && !is_page( $rmp_options['exclude'] ) ) {
 	      //add to every page but not to excluded ones
 				ob_start();
-				require_once plugin_dir_path( __FILE__ ) . 'partials/rmp-star-rating-widget.php';
+				require plugin_dir_path( __FILE__ ) . 'partials/rmp-star-rating-widget.php';
 				$rmp_content = ob_get_clean();
 	      $content .= $rmp_content;
 	      return $content;
@@ -157,7 +157,7 @@ class Rate_My_Post_Public {
 	    //add to every post
 	    if ( $rmp_options['posts'] === 2 && is_singular('post') ) {
 				ob_start();
-				require_once plugin_dir_path( __FILE__ ) . 'partials/rmp-star-rating-widget.php';
+				require plugin_dir_path( __FILE__ ) . 'partials/rmp-star-rating-widget.php';
 				$rmp_content = ob_get_clean();
 	      $content .= $rmp_content;
 	      return $content;
@@ -165,7 +165,7 @@ class Rate_My_Post_Public {
 	    } elseif ( $rmp_options['pages'] === 2 && is_page() ) {
 	      //add to every page
 				ob_start();
-				require_once plugin_dir_path( __FILE__ ) . 'partials/rmp-star-rating-widget.php';
+				require plugin_dir_path( __FILE__ ) . 'partials/rmp-star-rating-widget.php';
 				$rmp_content = ob_get_clean();
 	      $content .= $rmp_content;
 	      return $content;
@@ -187,7 +187,7 @@ class Rate_My_Post_Public {
 	    //add to every post but not to excluded ones
 	    if ( $rmp_options['resultPost'] === 2 && is_singular('post') && !is_single( $rmp_options['exclude'] ) ) {
 				ob_start();
-				require_once plugin_dir_path( __FILE__ ) . 'partials/rmp-result-widget.php';
+				require plugin_dir_path( __FILE__ ) . 'partials/rmp-result-widget.php';
 				$rmp_result_content = ob_get_clean();
 	      $fullContent = $rmp_result_content . $content;
 	      return $fullContent;
@@ -195,7 +195,7 @@ class Rate_My_Post_Public {
 	    } elseif ( $rmp_options['resultPages'] === 2 && is_page() && !is_page( $rmp_options['exclude'] ) ) {
 	      //add to every page but not to excluded ones
 				ob_start();
-				require_once plugin_dir_path( __FILE__ ) . 'partials/rmp-result-widget.php';
+				require plugin_dir_path( __FILE__ ) . 'partials/rmp-result-widget.php';
 				$rmp_result_content = ob_get_clean();
 	      $fullContent = $rmp_result_content . $content;
 	      return $fullContent;
@@ -208,7 +208,7 @@ class Rate_My_Post_Public {
 	    //add to every post
 	    if ( $rmp_options['resultPost'] === 2 && is_singular('post') ) {
 				ob_start();
-				require_once plugin_dir_path( __FILE__ ) . 'partials/rmp-result-widget.php';
+				require plugin_dir_path( __FILE__ ) . 'partials/rmp-result-widget.php';
 				$rmp_result_content = ob_get_clean();
 	      $fullContent = $rmp_result_content . $content;
 	      return $fullContent;
@@ -216,7 +216,7 @@ class Rate_My_Post_Public {
 	    } elseif ( $rmp_options['resultPages'] === 2 && is_page() ) {
 	      //add to every page
 				ob_start();
-				require_once plugin_dir_path( __FILE__ ) . 'partials/rmp-result-widget.php';
+				require plugin_dir_path( __FILE__ ) . 'partials/rmp-result-widget.php';
 				$rmp_result_content = ob_get_clean();
 	      $fullContent = $rmp_result_content . $content;
 	      return $fullContent;

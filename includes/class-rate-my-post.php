@@ -28,7 +28,7 @@ class Rate_My_Post {
 		if ( defined( 'PLUGIN_NAME_VERSION' ) ) {
 			$this->version = PLUGIN_NAME_VERSION;
 		} else {
-			$this->version = '2.0.0';
+			$this->version = '2.0.2';
 		}
 		$this->rate_my_post = 'rate-my-post';
 

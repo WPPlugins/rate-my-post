@@ -3,7 +3,7 @@ Contributors: blazk
 Tags: Rate Post, Rate Page, Star Rating, Post Feedback, Page Feedback, Responsive Star Rating, Lightweight Post Rating, Ajax Post Rating, Post Rating Analytics, Post Rating, Rich Snippet
 Requires at least: 4.0
 Tested up to: 5.0
-Stable tag: 2.0.1
+Stable tag: 2.0.2
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -112,8 +112,12 @@ Drop me a line in the support forum and we can discuss it.
 
 == Changelog ==
 
+= 2.0.2 =
+* Minor improvements 
+* Bug fix: On some websites the rating widget did not show
+
 = 2.0.1 =
-* Bug fix: Plugin crashed on some server configurations 
+* Bug fix: Plugin crashed on some server configurations
 
 = 2.0.0 =
 * Rewritten in OOP for easier scalability
