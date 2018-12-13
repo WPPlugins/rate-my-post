@@ -187,6 +187,8 @@ class Rate_My_Post_Admin_Helper {
       'icon_type'           => 1,
       'notShowRating'       => 1,
       'positiveNegative'    => 2,
+      'recalculate'         => 1,
+      'halfStars'           => 1,
     );
     return $rmp_options;
   }
@@ -207,6 +209,8 @@ class Rate_My_Post_Admin_Helper {
     'icon_type',
     'notShowRating',
     'positiveNegative',
+    'recalculate',
+    'halfStars', 
   );
 
   //url options
@@ -254,6 +258,13 @@ class Rate_My_Post_Admin_Helper {
       'iconColorHover'        => '',
       'iconColorRated'        => '',
       'iconColorAvg'          => '',
+      'borderWidth'           => '',
+      'borderRadius'          => '',
+      'borderColor'           => '',
+      'backgroundColor'       => '',
+      'iconMargin'            => '',
+      'customResultsText'     => '',
+
     );
     return $rmp_customize_strings;
   }
@@ -267,6 +278,9 @@ class Rate_My_Post_Admin_Helper {
     'subtitleMarginBottom',
     'socialFontSize',
     'iconSize',
+    'borderWidth',
+    'borderRadius',
+    'iconMargin',
   );
 
 } //end of class

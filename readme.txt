@@ -3,7 +3,7 @@ Contributors: blazk
 Tags: Rate Post, Rate Page, Star Rating, Post Feedback, Page Feedback, Responsive Star Rating, Lightweight Post Rating, Ajax Post Rating, Post Rating Analytics, Post Rating, Rich Snippet
 Requires at least: 4.0
 Tested up to: 5.0
-Stable tag: 2.0.2
+Stable tag: 2.1.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -45,7 +45,9 @@ What sets Rate my Post apart from other WordPress rating plugins is its simplici
 
 13. Option to color the stars in rating widget with average rating
 
-14. You can define what is a negative rating to use the feedback widget and social widget
+14. Option to show half stars
+
+15. You can define what is a negative rating to use the feedback widget and social widget
 
 **Feedback Widget Features:**
 
@@ -112,8 +114,16 @@ Drop me a line in the support forum and we can discuss it.
 
 == Changelog ==
 
+= 2.1.0 =
+* Improvement: Rewritten frontend ajax
+* New feature: Recalculate vote count and average rating after vote (enabled by default, but can be disabled)
+* New feature: Set border color, border radius, border width, background color and stars spacing
+* New feature: Customizable vote count and average rating text
+* New feature: Supports half stars
+* Minor improvements
+
 = 2.0.2 =
-* Minor improvements 
+* Minor improvements
 * Bug fix: On some websites the rating widget did not show
 
 = 2.0.1 =

@@ -14,7 +14,7 @@
 
 <!-- Rate my Post Rating Template -->
 <div class="rmp-main">
-  <!-- Star rating container -->
+  <!-- Star rating widget -->
   <div class="rmp-rate-view">
     <h2 class="rmp-main-title" style="<?php echo Rate_My_Post_Public_Helper::custom_font( 'titleFontSize' ) . Rate_My_Post_Public_Helper::custom_margin( 'titleMarginBottom' ); ?>">
       <?php echo ( esc_html__( Rate_My_Post_Public_Helper::custom_string( 'rateTitle' ) ) ); ?>
@@ -42,11 +42,14 @@
       </ul>
     </div>
     <p id="voting-results" style="<?php echo Rate_My_Post_Public_Helper::custom_font( 'textFontSize' ); ?>">
-    <?php if ($rmp_options['notShowRating'] !== 2): ?>
+    <?php if ( $rmp_options['notShowRating'] !== 2 && !Rate_My_Post_Public_Helper::custom_results_text() ): ?>
       <?php echo ( esc_html__( Rate_My_Post_Public_Helper::custom_string( 'rateResult' ) ) ); ?> <span id="rating"></span>
       / 5. <?php echo ( esc_html__( Rate_My_Post_Public_Helper::custom_string( 'rateResult2' ) ) ); ?> <span id="votes"></span>
+      <?php elseif( $rmp_options['notShowRating'] !== 2 && Rate_My_Post_Public_Helper::custom_results_text() ): ?>
+      <?php echo Rate_My_Post_Public_Helper::custom_results_text(); ?>
     <?php endif; ?>
     </p>
+    <p id="no-vote" style="<?php echo Rate_My_Post_Public_Helper::custom_font( 'textFontSize' ); ?>"></p>
     <p id="vote-alert" style="<?php echo Rate_My_Post_Public_Helper::custom_font( 'textFontSize' ); ?>"></p>
   </div>
 
@@ -68,7 +71,7 @@
     </script>
   <?php endif; ?>
 
-  <!-- Social follow container -->
+  <!-- Social follow widget -->
   <div class="rmp-social-view">
     <h2 class="rmp-main-title" style="<?php echo Rate_My_Post_Public_Helper::custom_font( 'titleFontSize' ) . Rate_My_Post_Public_Helper::custom_margin( 'titleMarginBottom' ); ?>">
       <?php echo ( esc_html__( Rate_My_Post_Public_Helper::custom_string( 'socialTitle' ) ) ); ?>
@@ -108,7 +111,7 @@
     </div>
   </div>
 
-  <!-- Feedback container -->
+  <!-- Feedback widget -->
   <div class="rmp-feedback-view">
     <h2 class="rmp-main-title" style="<?php echo Rate_My_Post_Public_Helper::custom_font( 'titleFontSize' ) . Rate_My_Post_Public_Helper::custom_margin( 'titleMarginBottom' ); ?>">
       <?php echo ( esc_html__( Rate_My_Post_Public_Helper::custom_string( 'feedbackTitle' ) ) ); ?>

@@ -50,6 +50,17 @@ ul#rmp-stars {
   color: red;
 }
 
+#no-vote {
+  display: none;
+}
+
+/* half star - half icon */
+.half-icon-highlight i {
+  background: linear-gradient(to right, #ffe699 50%,#ccc 50%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
 /*Social view*/
 
 .rmp-social-view {
@@ -173,6 +184,12 @@ ul#rmp-stars {
   color:#FF912C;
 }
 
+.rmp-results .star-result .fa.star-half-highlight {
+  background: linear-gradient(to right, #FF912C 50%,#ccc 50%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
 .rmp-spacer {
   clear: both;
   margin-bottom: 10px;
@@ -198,4 +215,17 @@ ul#rmp-stars {
 /*result color overrides */
 .rating-stars ul > li.star.widget-stars-highlight.selected > i.fa {
   color:#FF912C;
+}
+
+/*hover color overrides half stars/icons */
+.rating-stars ul > li.star.half-icon-highlight.hover > i.fa {
+  background: #FFCC36;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+/*result color overrides half stars/icons  */
+.rating-stars ul > li.star.half-icon-highlight.selected > i.fa {
+  background: #FF912C;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
 }

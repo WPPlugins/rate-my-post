@@ -121,6 +121,17 @@
           </div>
         </td>
       </tr>
+      <tr>
+        <td>
+          <div class="form-group rmp-rate-line">
+          <label for="rmp-custom-results-text"><?php echo ( esc_html__( 'Custom results text', 'rate-my-post' ) ); ?>:</label>
+          <input type="text" class="form-control rmp-customize-input" id="rmp-custom-results-text" value="<?php echo sanitize_text_field( $rmp_customization['customResultsText'] ); ?>">
+          <p class="rmp-notice" style="max-width:380px;">
+            <?php echo ( esc_html__( 'Replace the generic vote count and average rating text under the stars. Use {{votecount}} for number of votes and {{avgrating}} for average rating. Leave empty for default.', 'rate-my-post' ) ); ?>
+          </p>
+          </div>
+        </td>
+      </tr>
     </table>
   </div>
 
@@ -259,6 +270,40 @@
             <input type="number" class="form-control rmp-customize-style-input" id="rmp-subtitle-margin" value="<?php echo Rate_My_Post_Admin_Helper::numeric_option( $rmp_customization['subtitleMarginBottom'] ); ?>">px
           </div>
         </td>
+        <td>
+          <div class="form-group rmp-rate-line">
+            <label for="rmp-border-width">
+              <?php echo ( esc_html__( 'Border Width', 'rate-my-post' ) ); ?>:
+            </label>
+            <input type="number" class="form-control rmp-customize-style-input" id="rmp-border-width" value="<?php echo Rate_My_Post_Admin_Helper::numeric_option( $rmp_customization['borderWidth'] ); ?>">px
+          </div>
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <div class="form-group rmp-rate-line">
+            <label for="rmp-border-radius">
+              <?php echo ( esc_html__( 'Border Radius', 'rate-my-post' ) ); ?>:
+            </label>
+            <input type="number" class="form-control rmp-customize-style-input" id="rmp-border-radius" value="<?php echo Rate_My_Post_Admin_Helper::numeric_option( $rmp_customization['borderRadius'] ); ?>">px
+          </div>
+        </td>
+        <td>
+          <div class="form-group rmp-rate-line">
+            <label for="rmp-border-color">
+              <?php echo ( esc_html__( 'Border Color', 'rate-my-post' ) ); ?>:
+            </label>
+            <input type="text" class="form-control rmp-customize-color-input" id="rmp-border-color" value="<?php echo sanitize_text_field( $rmp_customization['borderColor'] ); ?>">
+          </div>
+        </td>
+        <td>
+          <div class="form-group rmp-rate-line">
+            <label for="rmp-background-color">
+              <?php echo ( esc_html__( 'Background Color', 'rate-my-post' ) ); ?>:
+            </label>
+            <input type="text" class="form-control rmp-customize-color-input" id="rmp-background-color" value="<?php echo sanitize_text_field( $rmp_customization['backgroundColor'] ); ?>">
+          </div>
+        </td>
       </tr>
     </table>
     <h3><?php echo ( esc_html__( 'Style - Rating Widget', 'rate-my-post' ) ); ?></h3>
@@ -307,6 +352,14 @@
               <?php echo ( esc_html__( 'Highlight Color', 'rate-my-post' ) ); ?>:
             </label>
             <input type="text" class="form-control rmp-customize-color-input" id="rmp-icon-color-avg" value="<?php echo sanitize_text_field( $rmp_customization['iconColorAvg'] ); ?>">
+          </div>
+        </td>
+        <td>
+          <div class="form-group rmp-rate-line">
+            <label for="rmp-icon-margin">
+              <?php echo ( esc_html__( 'Icon Margin', 'rate-my-post' ) ); ?>:
+            </label>
+            <input type="number" class="form-control rmp-customize-style-input" id="rmp-icon-margin" value="<?php echo Rate_My_Post_Admin_Helper::numeric_option( $rmp_customization['iconMargin'] ); ?>">px
           </div>
         </td>
       </tr>

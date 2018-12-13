@@ -10,14 +10,14 @@
  * @subpackage Rate_My_Post/public/inc
  */
 class Rate_My_Post_Public_Helper {
-  //sanitize custom strings
+  //sanitize custom strings for widgets
   public static function custom_string( $type ) {
     $rmpCustomStrings = get_option( 'rmp_customize_strings' );
     $rmpCustomString = $rmpCustomStrings[$type];
     return sanitize_text_field( $rmpCustomString );
   }
 
-  //sanitize custom frnt
+  //sanitize custom fonts for widgets - inline css
   public static function custom_font( $type ) {
     $rmpCustomFont = get_option( 'rmp_customize_strings' );
     $rmpCustomFont = intval( $rmpCustomFont[$type] );
@@ -28,7 +28,7 @@ class Rate_My_Post_Public_Helper {
     }
   }
 
-  //sanitize custom margin
+  //sanitize custom margin for widgets - incline css
   public static function custom_margin( $type ) {
     $rmpCustomMargin = get_option( 'rmp_customize_strings' );
     $rmpCustomMargin = intval( $rmpCustomMargin[$type] );
@@ -48,7 +48,7 @@ class Rate_My_Post_Public_Helper {
     }
   }
 
-//custom social icon
+//social icon size - inline css
   public static function custom_social_icon() {
     $rmpCustomSocial = get_option( 'rmp_customize_strings' );
     $rmpCustomSocial = intval( $rmpCustomSocial['socialFontSize'] );
@@ -62,7 +62,7 @@ class Rate_My_Post_Public_Helper {
     }
   }
 
-  //icon type according to options - stars, thumbs or hearts
+  //icon type according to the options - stars, thumbs or hearts
   public static function icon_type() {
     $rmp_options = get_option( 'rmp_options' );
     if ( $rmp_options['icon_type'] == 3 ) {
@@ -77,7 +77,7 @@ class Rate_My_Post_Public_Helper {
     }
   }
 
-  //font size and color for icon
+  //font size and color for stars tumbs or hearts - inline css
   public static function icon_size() {
     $rmp_customize = get_option( 'rmp_customize_strings' );
     $iconSize = intval( $rmp_customize['iconSize'] );
@@ -89,32 +89,73 @@ class Rate_My_Post_Public_Helper {
     }
   }
 
-  //generate inline css for custom colors
-  public static function custom_colors_css() {
-    //get and sanitize custom colors
+  //generates internal css for further customization
+  public static function internal_css() {
+    //get values for internal css from options
     $rmp_customize = get_option( 'rmp_customize_strings' );
     $iconColorResults = esc_html( str_replace( ' ', '',$rmp_customize['iconColorResults'] ) );
     $iconColorHover = esc_html( str_replace( ' ', '',$rmp_customize['iconColorHover'] ) );
     $iconColorRated = esc_html( str_replace( ' ', '',$rmp_customize['iconColorRated'] ) );
     $iconColorAvg = esc_html( str_replace( ' ', '',$rmp_customize['iconColorAvg'] ) );
-    //check if colors are inserted and create css if they are
+    $borderWidth = esc_html( str_replace( ' ', '',$rmp_customize['borderWidth'] ) );
+    $borderRadius = esc_html( str_replace( ' ', '',$rmp_customize['borderRadius'] ) );
+    $borderColor = esc_html( str_replace( ' ', '',$rmp_customize['borderColor'] ) );
+    $backgroundColor = esc_html( str_replace( ' ', '',$rmp_customize['backgroundColor'] ) );
+    $iconMargin = esc_html( str_replace( ' ', '',$rmp_customize['iconMargin'] ) );
+
+    //here we store internal css by plugin customization options
+    $internalStyleArray = array();
+    //check if values are inserted and create css if they are
     if( $iconColorResults !== '' ) {
-      $iconColorResults = '.rmp-results .star-result .fa.star-highlight {color: ' . $iconColorResults . ';}';
+      $iconColorResults = '.rmp-results .star-result .fa.star-highlight {color: ' . $iconColorResults . ';}.rmp-results .star-result .fa.star-half-highlight {background: linear-gradient(to right, ' . $iconColorResults . ' 50%,#ccc 50%);-webkit-background-clip: text;-webkit-text-fill-color: transparent;}';
+      $internalStyleArray[] = $iconColorResults;
     }
     if( $iconColorHover !== '' ) {
-      $iconColorHover = '.rating-stars ul > li.star.hover > i.fa {color: ' . $iconColorHover . ';}.rating-stars ul > li.star.widget-stars-highlight.hover > i.fa {color: ' . $iconColorHover . ';}';
+      $iconColorHover = '.rating-stars ul > li.star.hover > i.fa {color: ' . $iconColorHover . ';}.rating-stars ul > li.star.widget-stars-highlight.hover > i.fa {color: ' . $iconColorHover . ';}.rating-stars ul > li.star.half-icon-highlight.hover > i.fa {background: ' . $iconColorHover . ';-webkit-background-clip: text;-webkit-text-fill-color: transparent;}';
+      $internalStyleArray[] = $iconColorHover;
     }
     if( $iconColorRated !== '' ) {
-      $iconColorRated = '.rating-stars ul > li.star.selected > i.fa {color: ' . $iconColorRated . ';}.rating-stars ul > li.star.widget-stars-highlight.selected > i.fa {color: '. $iconColorRated . ';}';
+      $iconColorRated = '.rating-stars ul > li.star.selected > i.fa {color: ' . $iconColorRated . ';}.rating-stars ul > li.star.widget-stars-highlight.selected > i.fa {color: '. $iconColorRated . ';}.rating-stars ul > li.star.half-icon-highlight.selected > i.fa {background: ' . $iconColorRated . ';-webkit-background-clip: text;-webkit-text-fill-color: transparent;}';
+      $internalStyleArray[] = $iconColorRated;
     }
     if( $iconColorAvg !== '' ) {
-      $iconColorAvg = '.rating-stars ul > li.star.widget-stars-highlight > i.fa {color: ' . $iconColorAvg . ';}';
+      $iconColorAvg = '.rating-stars ul > li.star.widget-stars-highlight > i.fa {color: ' . $iconColorAvg . ';} .half-icon-highlight i {background: linear-gradient(to right, ' . $iconColorAvg . ' 50%,#ccc 50%);-webkit-background-clip: text;-webkit-text-fill-color: transparent;}';
+      $internalStyleArray[] = $iconColorAvg;
     }
-    //create custom css
-    if ( $iconColorResults !== '' || $iconColorHover !== '' || $iconColorRated !== '' || $iconColorAvg !== '' ) {
-      return $iconColorResults . $iconColorHover . $iconColorRated . $iconColorAvg;
+    if( $borderWidth ) {
+      $borderWidth = '.rmp-main {border: ' . $borderWidth . 'px solid ' . $borderColor . ';}';
+      $internalStyleArray[] = $borderWidth;
+    }
+    if( $borderRadius && $borderWidth ) {
+      $borderRadius = '.rmp-main {border-radius: ' . $borderRadius . 'px;}';
+      $internalStyleArray[] = $borderRadius;
+    }
+    if( $backgroundColor !== '' ) {
+      $backgroundColor = '.rmp-main {background-color: ' . $backgroundColor . ';}';
+      $internalStyleArray[] = $backgroundColor;
+    }
+    if( $iconMargin ) {
+      $iconMargin = '.rating-stars #rmp-stars .star .fa  {margin-left: ' . $iconMargin . 'px; margin-right:' . $iconMargin . 'px;}';
+      $internalStyleArray[] = $iconMargin;
+    }
+    //generate output - all internal css
+    if ( !empty($internalStyleArray) ) {
+      return implode(' ',$internalStyleArray);
     } else {
       return '';
+    }
+  }
+
+  //returns custom results text or false if not inserted
+  public static function custom_results_text() {
+    $rmpCustomization = get_option( 'rmp_customize_strings' );
+    $rmpCustomResultsText = esc_html( $rmpCustomization['customResultsText'] );
+    if ( str_replace( ' ', '',$rmpCustomResultsText ) !== '' ) {
+      $rmpCustomResultsText = str_replace( '{{votecount}}','<span id="votes"></span>',$rmpCustomResultsText );
+      $rmpCustomResultsText = str_replace( '{{avgrating}}','<span id="rating"></span>', $rmpCustomResultsText );
+      return $rmpCustomResultsText;
+    } else {
+      return false;
     }
   }
 

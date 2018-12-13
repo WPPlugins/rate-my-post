@@ -45,7 +45,7 @@ class Rate_My_Post_Admin {
 		//localize script for ajax
 		wp_localize_script(
       $this->rate_my_post,
-      'update_rating',
+      'rmp_backend_update',
        array(
          'admin_ajax' => admin_url( 'admin-ajax.php' ),
          'postID'     => get_the_id(),
@@ -59,20 +59,20 @@ class Rate_My_Post_Admin {
 	//---------------------------------------------------
 	// META BOX - ALLOWS RESULTS UPDATE IN BACKEND
 	//---------------------------------------------------
-	function manipulate_rating_meta_box() {
+	public function manipulate_rating_meta_box() {
 		add_meta_box( 'rmp-rate-id', 'Rate my Post', array( $this, 'display_metabox' ), Rate_My_Post_Admin_Helper::define_post_types() );
 	}
 
-	function display_metabox() {
+	public function display_metabox() {
 		ob_start();
-    require_once plugin_dir_path( __FILE__ ) . 'partials/rate-my-post-meta-box.php';
+    include_once plugin_dir_path( __FILE__ ) . 'partials/rate-my-post-meta-box.php';
 		echo ob_get_clean();
 	}
 
 	//---------------------------------------------------
 	// ADMIN OR AUTHOR UPDATE RESULTS - AJAX
 	//---------------------------------------------------
-	function backend_results_update() {
+	public function backend_results_update() {
 	  if ( wp_doing_ajax() && current_user_can('edit_posts') ) {
 	    $newVotes = intval( $_POST['votes'] );
 	    $newSum = intval( $_POST['sum'] );
@@ -97,20 +97,20 @@ class Rate_My_Post_Admin {
   //---------------------------------------------------
   // MENU SECTION
   //---------------------------------------------------
-  function menu_section() {
+  public function menu_section() {
     add_menu_page( 'Rate my Post', 'Rate my Post', 'edit_posts', 'rate-my-post', array($this, 'menu_section_display'), 'dashicons-thumbs-up', 24 );
   }
 
-  function menu_section_display(){
+  public function menu_section_display(){
     ob_start();
-    require_once plugin_dir_path( __FILE__ ) . 'partials/rate-my-post-menu-master.php';
+    include_once plugin_dir_path( __FILE__ ) . 'partials/rate-my-post-menu-master.php';
 		echo ob_get_clean();
   }
 
   //---------------------------------------------------
   // UPDATE OPTIONS
   //---------------------------------------------------
-  function options_update() {
+  public function options_update() {
     //only admin can update options
     if ( wp_doing_ajax() && current_user_can( 'manage_options' ) ) {
       //default options
@@ -140,7 +140,7 @@ class Rate_My_Post_Admin {
   //---------------------------------------------------
   // RESET OPTIONS
   //---------------------------------------------------
-  function options_reset() {
+  public function options_reset() {
     //only admin can update options
     if ( wp_doing_ajax() && current_user_can( 'manage_options' ) ) {
       delete_option( 'rmp_options' );
@@ -156,7 +156,7 @@ class Rate_My_Post_Admin {
   //---------------------------------------------------
   // UPDATE CUSTOMIZATION
   //---------------------------------------------------
-  function customization_update() {
+  public function customization_update() {
     //only admin can update customization options
       if ( wp_doing_ajax() && current_user_can( 'manage_options' ) ) {
         //default customization
@@ -185,7 +185,7 @@ class Rate_My_Post_Admin {
   //---------------------------------------------------
   // RESET CUSTOMIZATION
   //---------------------------------------------------
-  function customization_reset() {
+  public function customization_reset() {
     //only admin can update customization options
     if ( wp_doing_ajax() && current_user_can( 'manage_options' ) ) {
       delete_option('rmp_customize_strings');

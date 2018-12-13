@@ -1,135 +1,119 @@
 jQuery( document ).ready( function( $ ) {
   //remove cookies depending on the settings
-  if( article_rating.cookieDisable == 2 ) {
-    Cookies.remove( 'rmp-rate' + article_rating.postID );
+  if( rmp_frontend.cookieDisable == 2 ) {
+    Cookies.remove( 'rmp-rate' + rmp_frontend.postID );
   };
 
-  //do ajax to load results and avoid issues with caching plugins
+  //load results for each post via ajax
+  $.ajax({
+    type: 'POST',
+    url: rmp_frontend.admin_ajax,
+    data: {
+        action:'load_results',
+        postID : rmp_frontend.postID
+    },
+    success: function (result) {
+      load_results(result);
+    }
+  });
 
-    $.ajax({
-      type: 'POST',
-      url: article_rating.admin_ajax,
-      data: {
-          action:'process_rating',
-          star_rating : 0,
-          feedback : 0,
-          loadResults : 1,
-          postID : article_rating.postID
-      },
-      success: function (result) {
-        $ratingResponse = result.split("||");
-        votesNumber = $ratingResponse[0];
-        avgRating = $ratingResponse[1];
-        //article has been already voted
-        if( votesNumber != 0 ) {
-          //show results in the rating widget
-          $('.rmp-main .rmp-rate-view #voting-results #votes ').text(votesNumber);
-          $('.rmp-main .rmp-rate-view #voting-results #rating').text(avgRating);
-          //color the rating widget according to the rating if enabled
-          if( article_rating.ratingWidgetResult == 2 ) {
-            $('#rmp-stars li').parent().children('li.star').each(function(e){
-              if ( e < Math.round( avgRating ) ) {
-                $(this).addClass('widget-stars-highlight');
-              }
-            });
-          };
-          //populate the result widget
-          if ($(".rmp-results")[0]){
-            //show stars
-            $('.rmp-results .star-result').removeClass('rmp-no-display');
-            //color the stars
-            $('.rmp-results .star-result').children('.fa').each(function(e){
-              if ( e < Math.round( avgRating ) ) {
-                $(this).addClass('star-highlight');
-              }
-            });
-            //rating number
-            $('.rmp-results .number-result #avg-rating').text(avgRating);
-            //number of votes
-            $('.rmp-results .total-votes #num-votes').text('(' + votesNumber + ')');
-          }
-      } else {
-          $('.rmp-main .rmp-rate-view #voting-results').text(article_rating.noVotes);
+  //hovering the stars - color on hover, decolor on mouseout
+  $('#rmp-stars li').on('mouseover', function(){
+    var onStar = parseInt($(this).data('value'), 10); // The star currently mouse on
+    // Highlight hovered stars
+    $(this).parent().children('li.star').each(function(e){
+      if ( e < onStar ) {
+        $(this).addClass('hover');
       }
+      else {
+        $(this).removeClass('hover');
       }
     });
-
-  //style for stars
-  $('#rmp-stars li').on('mouseover', function(){
-  var onStar = parseInt($(this).data('value'), 10); // The star currently mouse on
-
-  // Highlight hovered stars
-  $(this).parent().children('li.star').each(function(e){
-    if ( e < onStar ) {
-      $(this).addClass('hover');
-    }
-    else {
+  //stars mouse out
+  }).on('mouseout', function(){
+    $(this).parent().children('li.star').each(function(e){
       $(this).removeClass('hover');
-    }
+    });
   });
+  // Action to perform on star click
+  $('#rmp-stars li').on('click', function(){
+    //check or push cookie
+   $rmpCookie = Cookies.get('rmp-rate' + rmp_frontend.postID);
 
-}).on('mouseout', function(){
-  $(this).parent().children('li.star').each(function(e){
-    $(this).removeClass('hover');
-  });
-});
-// Action to perform on star click
- $('#rmp-stars li').on('click', function(){
-   //check or push cookie
-   $rmpCookie = Cookies.get('rmp-rate' + article_rating.postID);
    if( $rmpCookie != 1 ) {
-     Cookies.set('rmp-rate' + article_rating.postID, 1, { expires: 60 });
+     Cookies.set('rmp-rate' + rmp_frontend.postID, 1, { expires: 60 });
 
      var onStar = parseInt($(this).data('value'), 10); // The star currently selected
      var stars = $(this).parent().children('li.star');
-
+     //color the stars after clicked
      for ( i = 0; i < stars.length; i++ ) {
        $(stars[i]).removeClass('selected');
      }
-
      for ( i = 0; i < onStar; i++ ) {
        $(stars[i]).addClass('selected');
      }
-
+     //remove color of stars after rating
      setTimeout(function(){ $('.rating-stars #rmp-stars li').removeClass('selected');  }, 2000);
 
-      var ratingValue = parseInt($('#rmp-stars li.selected').last().data('value'), 10);
-      //send rating via AJAX
+     var ratingValue = parseInt($('#rmp-stars li.selected').last().data('value'), 10);
+      //process vote via ajax
       $.ajax({
         type: 'POST',
-        url: article_rating.admin_ajax,
+        url: rmp_frontend.admin_ajax,
         data: {
             action:'process_rating',
             star_rating : ratingValue,
-            feedback : 0,
-            loadResults : 0,
-            postID : article_rating.postID
+            postID : rmp_frontend.postID
         },
         success: function (result) {
-          //alert(result); here goes rating success msg at some point
+          //check if recalculate is enabled
+          if( rmp_frontend.recalculate == 1 ) { //recalculate is not disabled
+            //remove highlight from stars in rating widget since we'll color them again
+            $('#rmp-stars li').parent().children('li.star').each(function(e){
+              if ( e < Math.round( avgRating ) ) {
+                $(this).removeClass('widget-stars-highlight');
+              }
+            });
+            //remove highlight from stars in results widget since we'll color them again
+            $('.rmp-results .star-result').children('.fa').each(function(e){
+              $(this).removeClass('star-highlight');
+            });
+            //remove not rated text and show rated text - important if post is rated for the first time
+            $('.rmp-main .rmp-rate-view #voting-results').show();
+            $('.rmp-main .rmp-rate-view #no-vote').hide();
+            //load new results
+            load_results(result);
+          } //end of recalculate is enabled
         }
       });
       //change view after article is rated
-          if ( ratingValue > article_rating.positiveNegative && article_rating.social == 2 ) {
-            $(".rmp-rate-view").fadeOut(200, function(){
-                $(".rmp-social-view").fadeIn(500);
-            });
-          } else if( ratingValue <= article_rating.positiveNegative && article_rating.feedback == 2 ) {
-            $(".rmp-rate-view").fadeOut(200, function(){
-              $(".rmp-feedback-view").fadeIn(500);
-            });
-          } else if( ratingValue > article_rating.positiveNegative && article_rating.social == 1 ) {
-            $('.rmp-main .rmp-rate-view #voting-results').text(article_rating.afterVote);
-          } else if ( ratingValue <= article_rating.positiveNegative && article_rating.feedback == 1 ) {
-            $('.rmp-main .rmp-rate-view #voting-results').text(article_rating.afterVote);
+      if ( ratingValue > rmp_frontend.positiveNegative && rmp_frontend.social == 2 ) {
+        $(".rmp-rate-view").fadeOut(200, function(){
+            $(".rmp-social-view").fadeIn(500);
+        });
+        } else if( ratingValue <= rmp_frontend.positiveNegative && rmp_frontend.feedback == 2 ) {
+          $(".rmp-rate-view").fadeOut(200, function(){
+            $(".rmp-feedback-view").fadeIn(500);
+          });
+        } else if( ratingValue > rmp_frontend.positiveNegative && rmp_frontend.social == 1 ) {
+          //if we are not recalculating we show the thank you msg instead
+          if( rmp_frontend.recalculate != 1 ) {
+            $('.rmp-main .rmp-rate-view #voting-results').text(rmp_frontend.afterVote);
           }
+        } else if ( ratingValue <= rmp_frontend.positiveNegative && rmp_frontend.feedback == 1 ) {
+          //if we are not recalculating we show the thank you msg instead
+          if( rmp_frontend.recalculate != 1 ) {
+            $('.rmp-main .rmp-rate-view #voting-results').text(rmp_frontend.afterVote);
+          }
+        }
 
-  } else { //cookie he/she already voted
-        $('.rmp-main .rmp-rate-view #vote-alert ').text(article_rating.cookie);
-        setTimeout(function(){ $('.rmp-main .rmp-rate-view #vote-alert').text('');  }, 2000);
-  }
-  });
-	// Action to perform on send feedback click click
+      } else { //cookie he/she already voted
+            $('.rmp-main .rmp-rate-view #vote-alert ').text(rmp_frontend.cookie);
+            setTimeout(function(){ $('.rmp-main .rmp-rate-view #vote-alert').text('');  }, 2000);
+      }
+    }); //end of action to perform on star click
+
+  // Action to perform on send feedback click click
   $('#feedback-button').click(function() {
     var feedbackText = $('#feedback-text').val();
     if (feedbackText.length) {
@@ -139,22 +123,127 @@ jQuery( document ).ready( function( $ ) {
       //send feedback via ajax
       $.ajax({
         type: 'POST',
-        url: article_rating.admin_ajax,
+        url: rmp_frontend.admin_ajax,
         data: {
-            action:'process_rating',
-            star_rating : 0,
-            loadResults : 0,
+            action:'process_feedback',
             feedback : feedbackText,
-            postID : article_rating.postID
+            postID : rmp_frontend.postID
         },
         success: function (result) {
           //alert(result); here goes rating success msg at some point
         }
       });
-  } else {
-      $(' .rmp-main .rmp-feedback-view #feedback-alert ').text(article_rating.emptyFeedback);
+    } else {
+      $(' .rmp-main .rmp-feedback-view #feedback-alert ').text(rmp_frontend.emptyFeedback);
       setTimeout(function(){ $(' .rmp-main .rmp-feedback-view #feedback-alert ').text('');  }, 2000);
+    }
+  });
+
+  //FUNCTIONS
+  //loads results function
+  function load_results(result) {
+    $ratingResponse = result.split("||");
+    votesNumber = $ratingResponse[0];
+    avgRating = $ratingResponse[1];
+    //article has been already rated
+    if( votesNumber != 0 ) {
+      //show results in the rating widget
+      $('.rmp-main .rmp-rate-view #voting-results #votes ').text(votesNumber);
+      $('.rmp-main .rmp-rate-view #voting-results #rating').text(avgRating);
+      //color the rating widget according to the rating with disabled half stars
+      if( rmp_frontend.ratingWidgetResult == 2 && rmp_frontend.halfStars != 2 ) {
+        $('#rmp-stars li').parent().children('li.star').each(function(e){
+          if ( e < Math.round( avgRating ) ) {
+            $(this).addClass('widget-stars-highlight');
+          }
+        });
+      };
+      //color the rating widget according to the rating with enabled half stars
+      if( rmp_frontend.ratingWidgetResult == 2 && rmp_frontend.halfStars == 2 ) {
+          //check if half star is required
+          $halfstar = halfstar_required(avgRating);
+
+          //loop thorugh stars in rating template
+          $('#rmp-stars li').parent().children('li.star').each(function(e){
+            //remove half star class - maybe we are updating live and half star is not required anymore
+            $(this).removeClass('half-icon-highlight');
+            if( !$halfstar ) { //half stars not required - just color them as with half stars disabled
+              if ( e < Math.round( avgRating ) ) {
+                  $(this).addClass('widget-stars-highlight');
+                }
+            } else { //half stars are required - decimals are between .3 and .8
+                if ( e === Math.ceil(avgRating) - 1 ) { //last element - half star
+                  $(this).addClass('half-icon-highlight');
+                }
+                if(e < Math.ceil(avgRating) - 1) { //these are elements before the last one - therefore full stars
+                  $(this).addClass('widget-stars-highlight');
+                }
+            } //end of half stars required
+          }); //end of each
+      }; //end if half stars enabled
+
+      //populate the result widget
+      if ($(".rmp-results")[0]){ //check if results widget is there
+        //show stars in results widget
+        $('.rmp-results .star-result').removeClass('rmp-no-display');
+        //color the stars in results widget - half stars enabled
+        if ( rmp_frontend.halfStars == 2 ) {
+          $halfstar = halfstar_required(avgRating);
+          $('.rmp-results .star-result').children('.fa').each(function(e){
+            //remove star highlight - maybe we are updating live and star is not required anymore
+            $(this).removeClass('star-half-highlight');
+            $(this).removeClass('star-highlight');
+            if( !$halfstar ) { //half stars not required - just color them as with half stars disabled
+              if ( e < Math.round( avgRating ) ) {
+                  $(this).addClass('star-highlight');
+                }
+            } else { //half stars are required - decimals are between .3 and .8
+                if ( e === Math.ceil(avgRating) - 1 ) { //last element - half star
+                  $(this).addClass('star-half-highlight');
+                }
+                if(e < Math.ceil(avgRating) - 1) { //these are elements before the last one - therefore full stars
+                  $(this).addClass('star-highlight');
+                }
+            } //end of half stars required
+          }); //end of each
+        } else {//color the stars in results widget - half stars disabled
+          $('.rmp-results .star-result').children('.fa').each(function(e){
+            $(this).removeClass('star-highlight');
+            if ( e < Math.round( avgRating ) ) {
+              $(this).addClass('star-highlight');
+            }
+          });
+        }
+        //rating number in results widget
+        $('.rmp-results .number-result #avg-rating').text(avgRating);
+        //number of votes in results widget
+        $('.rmp-results .total-votes #num-votes').text('(' + votesNumber + ')');
+      }
+    } else { //this post has not been rated yet
+        if( rmp_frontend.recalculate != 1 ) { //recalculate is disabled - we inject not rated text over the results
+          $('.rmp-main .rmp-rate-view #voting-results').text(rmp_frontend.noVotes);
+        } else { //recalculate is enabled we hide results instead of overwriting them as we'll have to show them after the first vote
+          $('.rmp-main .rmp-rate-view #voting-results').hide();
+          $('.rmp-main .rmp-rate-view #no-vote').show();
+          $('.rmp-main .rmp-rate-view #no-vote').text(rmp_frontend.noVotes);
+        }
+    }
+  } //end of load results
+
+  //check if half star is required
+  function halfstar_required(avgRating) {
+    if( avgRating.length > 1) { //we are dealing with decimals and posibly half stars
+      //get the decimals
+      $decimals = avgRating.substring(avgRating.indexOf('.') + 1);
+      //check if half stars are really required
+      if ($decimals > 2 && $decimals < 8) { //half star is required
+        return true;
+      } else { //half star is not required - we round up or down
+        return false;
+      }
+    } else { //half star is not required since there are no decimals
+      return false;
+    }
   }
-});
 
 });

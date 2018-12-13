@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Fired during plugin activation
+ * Fired on plugins loaded
  *
  * @link       http://wordpress.org/plugins/rate-my-post/
  * @since      2.0.0
@@ -11,8 +11,9 @@
  */
 
 class Rate_My_Post_Upgrader {
-    //Runs on activation
+    //Runs on plugins loaded
 	public static function upgrade() {
+		//check if upgrade is required
     if ( RATE_MY_POST_VERSION !== get_option( 'rmp_version' ) ) {
       //OPTIONS
       //required options
@@ -50,7 +51,7 @@ class Rate_My_Post_Upgrader {
       //UPDATE VERSION
       update_option( 'rmp_version', RATE_MY_POST_VERSION );
 
-    } //end of version not matches
+    } //end of upgrade required
 
   }
 }

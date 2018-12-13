@@ -62,7 +62,7 @@
               <?php echo ( esc_html__( 'Add result widget to all posts', 'rate-my-post' ) ); ?>
             </label>
             <p class="rmp-notice">
-              <?php echo ( esc_html__( 'Automatically adds result widget to all your posts, before the content. You can also manually add the result widget with shortcode: [ratemypost-result]', 'rate-my-post' ) ); ?>
+              <?php echo ( esc_html__( 'Automatically adds result widget to all your posts, before the content. Results widget will be displayed only if post has already been rated. You can also manually add the result widget with shortcode: [ratemypost-result]', 'rate-my-post' ) ); ?>
             </p>
         </div>
       </td>
@@ -73,7 +73,7 @@
               <?php echo ( esc_html__( 'Add result widget to all pages', 'rate-my-post' ) ); ?>
             </label>
             <p class="rmp-notice">
-              <?php echo ( esc_html__( 'Automatically adds result widget to all your pages, before the content. You can also manually add the result widget with shortcode: [ratemypost-result]', 'rate-my-post' ) ); ?>
+              <?php echo ( esc_html__( 'Automatically adds result widget to all your pages, before the content. Results widget will be displayed only if page has already been rated. You can also manually add the result widget with shortcode: [ratemypost-result]', 'rate-my-post' ) ); ?>
             </p>
           </div>
         </td>
@@ -117,6 +117,30 @@
             </label>
             <p class="rmp-notice">
               <?php echo ( esc_html__( 'For example, if a post has an average rating of 4, 4 stars in rating widget will be colored', 'rate-my-post' ) ); ?>.
+            </p>
+          </div>
+        </td>
+        <td>
+          <div class="rmp-option-group">
+            <input id="rmp-half-stars" type="checkbox" <?php echo ($rmp_options['halfStars'] === 2) ? 'checked':""; ?>>
+            <label class="rmp-label" for="rmp-half-stars">
+              <?php echo ( esc_html__( 'Enable half stars', 'rate-my-post' ) ); ?>
+            </label>
+            <p class="rmp-notice">
+              <?php echo ( esc_html__( 'For example, if a post has an average rating of 4.5, 4.5 stars in rating widget and/or results widget will be colored.', 'rate-my-post' ) ); ?>.
+            </p>
+          </div>
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <div class="rmp-option-group">
+            <input id="rmp-recalculate" type="checkbox" <?php echo ($rmp_options['recalculate'] === 2) ? 'checked':""; ?>>
+            <label class="rmp-label" for="rmp-recalculate">
+              <?php echo ( esc_html__( 'Do not recalculate after vote', 'rate-my-post' ) ); ?>
+            </label>
+            <p class="rmp-notice">
+              <?php echo ( esc_html__( 'Disable recalculating average rating and vote count for visitors after vote', 'rate-my-post' ) ); ?>.
             </p>
           </div>
         </td>

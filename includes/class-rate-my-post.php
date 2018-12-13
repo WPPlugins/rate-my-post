@@ -25,8 +25,8 @@ class Rate_My_Post {
 
     // Set the Rate My Post and the plugin version, and fire the methods!
 	public function __construct() {
-		if ( defined( 'PLUGIN_NAME_VERSION' ) ) {
-			$this->version = PLUGIN_NAME_VERSION;
+		if ( defined( 'RATE_MY_POST_VERSION' ) ) {
+			$this->version = RATE_MY_POST_VERSION;
 		} else {
 			$this->version = '2.0.2';
 		}
@@ -102,10 +102,18 @@ class Rate_My_Post {
 		$this->loader->add_filter( 'the_content', $plugin_public, 'rating_widget_every_post_page' );
 		//INCLUDE RESULT WIDGET AUTOMATICALLY - FILTER CONTENT
 		$this->loader->add_filter( 'the_content', $plugin_public, 'result_widget_every_post_page' );
-		//FRONTEND AJAX PRIV
-		$this->loader->add_action( 'wp_ajax_process_rating', $plugin_public, 'process_rating_feedback' );
-		//FRONTEND AJAX NOPRIV
-		$this->loader->add_action( 'wp_ajax_nopriv_process_rating', $plugin_public, 'process_rating_feedback' );
+		//LOAD RESULTS AJAX PRIV
+		$this->loader->add_action( 'wp_ajax_load_results', $plugin_public, 'load_results' );
+		//LOAD RESULTS AJAX NOPRIV
+		$this->loader->add_action( 'wp_ajax_nopriv_load_results', $plugin_public, 'load_results' );
+		//PROCESS RATING AJAX PRIV
+		$this->loader->add_action( 'wp_ajax_process_rating', $plugin_public, 'process_rating' );
+		//PROCESS RATING AJAX NOPRIV
+		$this->loader->add_action( 'wp_ajax_nopriv_process_rating', $plugin_public, 'process_rating' );
+		//PROCESS FEEDBACK AJAX PRIV
+		$this->loader->add_action( 'wp_ajax_process_feedback', $plugin_public, 'process_feedback' );
+		//PROCESS FEEDBACK AJAX NOPRIV
+		$this->loader->add_action( 'wp_ajax_nopriv_process_feedback', $plugin_public, 'process_feedback' );
 	}
 
 	// Run the loader to execute all hooks

@@ -21,13 +21,13 @@ jQuery( document ).ready( function( $ ) {
     //update post meta via ajax
     $.ajax({
       type: 'POST',
-      url: update_rating.admin_ajax,
+      url: rmp_backend_update.admin_ajax,
       data: {
           action:'update_results',
           sum : $sum,
           votes : $votes,
           avg : $avg,
-          postID : update_rating.postID
+          postID : rmp_backend_update.postID
       },
       success: function (result) {
         $('#update-result').text(result);
@@ -60,7 +60,7 @@ jQuery( document ).ready( function( $ ) {
 	});
 	//Update settings
 	$('#rmp-save-settings').click(function() {
-		$('#rmp-options-update-alert').text(update_rating.save);
+		$('#rmp-options-update-alert').text(rmp_backend_update.save);
 		//check which checkboxes are checked
 		if ( $('input#rmp-posts').is(':checked') ) {
 			$optionPosts = 2;
@@ -125,6 +125,16 @@ jQuery( document ).ready( function( $ ) {
 		} else {
 			$notShowRating = 1;
 		};
+    if ( $('input#rmp-recalculate').is(':checked') ) {
+			$recalculate = 2;
+		} else {
+			$recalculate = 1;
+		};
+    if ( $('input#rmp-half-stars').is(':checked') ) {
+			$halfStars = 2;
+		} else {
+			$halfStars = 1;
+		};
 
     $icontype = $('select#rmp-icon-type').val();
     $positiveNegative = $('input#rmp-negative-positive').val();
@@ -140,7 +150,7 @@ jQuery( document ).ready( function( $ ) {
 
 		$.ajax({
 			type: 'POST',
-			url: update_rating.admin_ajax,
+			url: rmp_backend_update.admin_ajax,
 			data: {
 					action:              'update_options',
 					posts:               $optionPosts,
@@ -165,6 +175,8 @@ jQuery( document ).ready( function( $ ) {
           icon_type:           $icontype,
           notShowRating:       $notShowRating,
           positiveNegative:    $positiveNegative,
+          recalculate:         $recalculate,
+          halfStars:           $halfStars,
 			},
 			success: function (result) {
 				$('#rmp-options-update-alert').text(result);
@@ -174,10 +186,10 @@ jQuery( document ).ready( function( $ ) {
 	});
 	//Reset settings
 	$('#rmp-reset-settings').click(function() {
-		if ( confirm( update_rating.resetConfirm ) ) {
+		if ( confirm( rmp_backend_update.resetConfirm ) ) {
 			$.ajax({
 				type: 'POST',
-				url: update_rating.admin_ajax,
+				url: rmp_backend_update.admin_ajax,
 				data: {
 						action:         'reset_options',
 				},
@@ -192,7 +204,7 @@ jQuery( document ).ready( function( $ ) {
 	//PLUGIN CUSTOMIZE UPDATE
 	//update customization options
 	$('#rmp-save-customization').click(function() {
-		$('#rmp-customization-update-alert').text(update_rating.save);
+		$('#rmp-customization-update-alert').text(rmp_backend_update.save);
 		//store data in variables
 		$rateTitle = $('input#rmp-rate-title').val();
 		$rateSubtitle = $('input#rmp-rate-subtitle').val();
@@ -225,10 +237,16 @@ jQuery( document ).ready( function( $ ) {
     $iconColorHover = $('input#rmp-icon-color-hover').val();
     $iconColorRated = $('input#rmp-icon-color-rated').val();
     $iconColorAvg = $('input#rmp-icon-color-avg').val();
+    $borderWidth = $('input#rmp-border-width').val();
+    $borderRadius = $('input#rmp-border-radius').val();
+    $borderColor = $('input#rmp-border-color').val();
+    $backgroundColor = $('input#rmp-background-color').val();
+    $iconMargin = $('input#rmp-icon-margin').val();
+    $customResultsText = $('input#rmp-custom-results-text').val();
 
 		$.ajax({
 			type: 'POST',
-			url: update_rating.admin_ajax,
+			url: rmp_backend_update.admin_ajax,
 			data: {
 					action:                'update_customization',
 					rateTitle:             $rateTitle,
@@ -262,6 +280,12 @@ jQuery( document ).ready( function( $ ) {
           iconColorHover:        $iconColorHover,
           iconColorRated:        $iconColorRated,
           iconColorAvg:          $iconColorAvg,
+          borderWidth:           $borderWidth,
+          borderRadius:          $borderRadius,
+          borderColor:           $borderColor,
+          backgroundColor:       $backgroundColor,
+          iconMargin:            $iconMargin,
+          customResultsText:     $customResultsText,
 			},
 			success: function (result) {
         console.log(result);
@@ -272,10 +296,10 @@ jQuery( document ).ready( function( $ ) {
 	});
 	//reset customization options
 	$('#rmp-reset-customization').click(function() {
-		if ( confirm( update_rating.resetConfirm ) ) {
+		if ( confirm( rmp_backend_update.resetConfirm ) ) {
 			$.ajax({
 				type: 'POST',
-				url: update_rating.admin_ajax,
+				url: rmp_backend_update.admin_ajax,
 				data: {
 						action:         'reset_customization',
 				},
