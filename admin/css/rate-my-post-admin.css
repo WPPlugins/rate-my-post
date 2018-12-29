@@ -257,8 +257,9 @@ button.rmp-tablinks.rmp-tabcontent-current {
 }
 
 /* Settings tables */
-#rmp-settings-rating-table tr td, #rmp-settings-feedback-table tr td {
+#rmp-settings-rating-table tr td, #rmp-settings-feedback-table tr td, #rmp-settings-advanced-table tr td, #rmp-settings-first-social-table tr td {
   padding-right: 50px;
+  max-width: 500px;
 }
 
 /* Customization tables */

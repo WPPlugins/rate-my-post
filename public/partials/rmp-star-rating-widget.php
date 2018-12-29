@@ -16,31 +16,38 @@
 <div class="rmp-main">
   <!-- Star rating widget -->
   <div class="rmp-rate-view">
-    <h2 class="rmp-main-title" style="<?php echo Rate_My_Post_Public_Helper::custom_font( 'titleFontSize' ) . Rate_My_Post_Public_Helper::custom_margin( 'titleMarginBottom' ); ?>">
-      <?php echo ( esc_html__( Rate_My_Post_Public_Helper::custom_string( 'rateTitle' ) ) ); ?>
-    </h2>
+    <?php if ( $rmp_options['noHeadings'] !== 2 ): ?>
+      <h2 class="rmp-main-title" style="<?php echo Rate_My_Post_Public_Helper::custom_font( 'titleFontSize' ) . Rate_My_Post_Public_Helper::custom_margin( 'titleMarginBottom' ); ?>">
+        <?php echo ( esc_html__( Rate_My_Post_Public_Helper::custom_string( 'rateTitle' ) ) ); ?>
+      </h2>
+    <?php else: ?>
+      <p class="rmp-main-title" style="<?php echo Rate_My_Post_Public_Helper::custom_font( 'titleFontSize' ) . Rate_My_Post_Public_Helper::custom_margin( 'titleMarginBottom' ); ?>">
+        <?php echo ( esc_html__( Rate_My_Post_Public_Helper::custom_string( 'rateTitle' ) ) ); ?>
+      </p>
+    <?php endif; ?>
     <p class="rmp-main-subtitle" style="<?php echo Rate_My_Post_Public_Helper::custom_font( 'subtitleFontSize' ) . Rate_My_Post_Public_Helper::custom_margin( 'subtitleMarginBottom' ); ?>">
       <?php echo ( esc_html__( Rate_My_Post_Public_Helper::custom_string( 'rateSubtitle' ) ) ); ?>
     </p>
     <div class="rating-stars">
       <ul id="rmp-stars">
-        <li class="star" data-toggle="tooltip" data-placement="top" title="<?php echo ( esc_html__( Rate_My_Post_Public_Helper::custom_string( 'star1' ) ) ); ?>" data-value="1">
+        <li class="star" data-descriptive-rating="<?php echo ( esc_html__( Rate_My_Post_Public_Helper::custom_string( 'star1' ) ) ); ?>" data-value="1">
           <i <?php echo Rate_My_Post_Public_Helper::icon_size(); ?> class="<?php echo Rate_My_Post_Public_Helper::icon_type(); ?>"></i>
         </li>
-        <li class="star" data-toggle="tooltip" data-placement="top" title="<?php echo ( esc_html__( Rate_My_Post_Public_Helper::custom_string( 'star2' ) ) ); ?>" data-value="2">
+        <li class="star" data-descriptive-rating="<?php echo ( esc_html__( Rate_My_Post_Public_Helper::custom_string( 'star2' ) ) ); ?>" data-value="2">
           <i <?php echo Rate_My_Post_Public_Helper::icon_size(); ?> class="<?php echo Rate_My_Post_Public_Helper::icon_type(); ?>"></i>
         </li>
-        <li class="star" data-toggle="tooltip" data-placement="top" title="<?php echo ( esc_html__( Rate_My_Post_Public_Helper::custom_string( 'star3' ) ) ); ?>" data-value="3">
+        <li class="star" data-descriptive-rating="<?php echo ( esc_html__( Rate_My_Post_Public_Helper::custom_string( 'star3' ) ) ); ?>" data-value="3">
           <i <?php echo Rate_My_Post_Public_Helper::icon_size(); ?>  class="<?php echo Rate_My_Post_Public_Helper::icon_type(); ?>"></i>
         </li>
-        <li class="star" data-toggle="tooltip" data-placement="top" title="<?php echo ( esc_html__( Rate_My_Post_Public_Helper::custom_string( 'star4' ) ) ); ?>" data-value="4">
+        <li class="star" data-descriptive-rating="<?php echo ( esc_html__( Rate_My_Post_Public_Helper::custom_string( 'star4' ) ) ); ?>" data-value="4">
           <i <?php echo Rate_My_Post_Public_Helper::icon_size(); ?>  class="<?php echo Rate_My_Post_Public_Helper::icon_type(); ?>"></i>
         </li>
-        <li class="star" data-toggle="tooltip" data-placement="top" title="<?php echo ( esc_html__( Rate_My_Post_Public_Helper::custom_string( 'star5' ) ) ); ?>" data-value="5">
+        <li class="star" data-descriptive-rating="<?php echo ( esc_html__( Rate_My_Post_Public_Helper::custom_string( 'star5' ) ) ); ?>" data-value="5">
           <i <?php echo Rate_My_Post_Public_Helper::icon_size(); ?>  class="<?php echo Rate_My_Post_Public_Helper::icon_type(); ?>"></i>
         </li>
       </ul>
     </div>
+    <p id="descriptive-rating" style="<?php echo Rate_My_Post_Public_Helper::custom_font( 'textFontSize' ); ?>"></p>
     <p id="voting-results" style="<?php echo Rate_My_Post_Public_Helper::custom_font( 'textFontSize' ); ?>">
     <?php if ( $rmp_options['notShowRating'] !== 2 && !Rate_My_Post_Public_Helper::custom_results_text() ): ?>
       <?php echo ( esc_html__( Rate_My_Post_Public_Helper::custom_string( 'rateResult' ) ) ); ?> <span id="rating"></span>
@@ -50,6 +57,7 @@
     <?php endif; ?>
     </p>
     <p id="no-vote" style="<?php echo Rate_My_Post_Public_Helper::custom_font( 'textFontSize' ); ?>"></p>
+    <p id="thank-you-msg" style="<?php echo Rate_My_Post_Public_Helper::custom_font( 'textFontSize' ); ?>"></p>
     <p id="vote-alert" style="<?php echo Rate_My_Post_Public_Helper::custom_font( 'textFontSize' ); ?>"></p>
   </div>
 
@@ -65,17 +73,23 @@
         "ratingCount": "<?php echo intval( get_post_meta( get_the_ID(), 'rmp_vote_count', true ) ); ?>",
         "ratingValue": "<?php echo Rate_My_Post_Public_Helper::average_rating( intval( get_post_meta( get_the_ID(), 'rmp_rating_val_sum', true ) ), intval( get_post_meta( get_the_ID(), 'rmp_vote_count', true ) ) ); ?>"
       },
-    "image": "<?php echo get_the_post_thumbnail_url(); ?>",
-    "name": "<?php echo get_the_title(); ?>"
+      "image": "<?php echo get_the_post_thumbnail_url(); ?>",
+      "name": "<?php echo get_the_title(); ?>"
     }
     </script>
   <?php endif; ?>
 
   <!-- Social follow widget -->
   <div class="rmp-social-view">
-    <h2 class="rmp-main-title" style="<?php echo Rate_My_Post_Public_Helper::custom_font( 'titleFontSize' ) . Rate_My_Post_Public_Helper::custom_margin( 'titleMarginBottom' ); ?>">
+    <?php if ( $rmp_options['noHeadings'] !== 2 ): ?>
+      <h2 class="rmp-main-title" style="<?php echo Rate_My_Post_Public_Helper::custom_font( 'titleFontSize' ) . Rate_My_Post_Public_Helper::custom_margin( 'titleMarginBottom' ); ?>">
       <?php echo ( esc_html__( Rate_My_Post_Public_Helper::custom_string( 'socialTitle' ) ) ); ?>
-    </h2>
+      </h2>
+    <?php else: ?>
+      <p class="rmp-main-title" style="<?php echo Rate_My_Post_Public_Helper::custom_font( 'titleFontSize' ) . Rate_My_Post_Public_Helper::custom_margin( 'titleMarginBottom' ); ?>">
+        <?php echo ( esc_html__( Rate_My_Post_Public_Helper::custom_string( 'socialTitle' ) ) ); ?>
+      </p>
+    <?php endif; ?>
     <p class="rmp-main-subtitle" style="<?php echo Rate_My_Post_Public_Helper::custom_font( 'subtitleFontSize' ) . Rate_My_Post_Public_Helper::custom_margin( 'subtitleMarginBottom' ); ?>">
       <?php echo ( esc_html__( Rate_My_Post_Public_Helper::custom_string( 'socialSubtitle' ) ) ); ?>
     </p>
@@ -113,9 +127,15 @@
 
   <!-- Feedback widget -->
   <div class="rmp-feedback-view">
-    <h2 class="rmp-main-title" style="<?php echo Rate_My_Post_Public_Helper::custom_font( 'titleFontSize' ) . Rate_My_Post_Public_Helper::custom_margin( 'titleMarginBottom' ); ?>">
-      <?php echo ( esc_html__( Rate_My_Post_Public_Helper::custom_string( 'feedbackTitle' ) ) ); ?>
-    </h2>
+    <?php if ( $rmp_options['noHeadings'] !== 2 ): ?>
+      <h2 class="rmp-main-title" style="<?php echo Rate_My_Post_Public_Helper::custom_font( 'titleFontSize' ) . Rate_My_Post_Public_Helper::custom_margin( 'titleMarginBottom' ); ?>">
+        <?php echo ( esc_html__( Rate_My_Post_Public_Helper::custom_string( 'feedbackTitle' ) ) ); ?>
+      </h2>
+    <?php else: ?>
+      <p class="rmp-main-title" style="<?php echo Rate_My_Post_Public_Helper::custom_font( 'titleFontSize' ) . Rate_My_Post_Public_Helper::custom_margin( 'titleMarginBottom' ); ?>">
+        <?php echo ( esc_html__( Rate_My_Post_Public_Helper::custom_string( 'feedbackTitle' ) ) ); ?>
+      </p>
+    <?php endif; ?>
     <p class="rmp-main-subtitle" style="<?php echo Rate_My_Post_Public_Helper::custom_font( 'subtitleFontSize' ) . Rate_My_Post_Public_Helper::custom_margin( 'subtitleMarginBottom' ); ?>">
       <?php echo ( esc_html__( Rate_My_Post_Public_Helper::custom_string( 'feedbackSubtitle' ) ) ); ?>
     </p>

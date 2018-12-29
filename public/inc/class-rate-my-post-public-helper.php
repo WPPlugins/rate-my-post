@@ -12,9 +12,17 @@
 class Rate_My_Post_Public_Helper {
   //sanitize custom strings for widgets
   public static function custom_string( $type ) {
-    $rmpCustomStrings = get_option( 'rmp_customize_strings' );
-    $rmpCustomString = $rmpCustomStrings[$type];
-    return sanitize_text_field( $rmpCustomString );
+    $rmp_options = get_option( 'rmp_options' );
+
+    if ( $rmp_options['multiLingual'] != 2 ) { //multilingual website compatibility mode is disabled
+      $rmpCustomStrings = get_option( 'rmp_customize_strings' );
+      $rmpCustomString = $rmpCustomStrings[$type];
+      return sanitize_text_field( $rmpCustomString );
+    } else { //multilingual website compatibility mode is enabled
+      $translatableStrings = self::multilingual_strings();
+      $rmpCustomString = $translatableStrings[$type];
+      return $rmpCustomString;
+    }
   }
 
   //sanitize custom fonts for widgets - inline css
@@ -157,6 +165,33 @@ class Rate_My_Post_Public_Helper {
     } else {
       return false;
     }
+  }
+
+  //returns an array of localized strings for use in the rating widget template
+  public static function multilingual_strings() {
+    $translatableStrings = array(
+      'rateTitle'             => esc_html__( 'How useful was this post?', 'rate-my-post' ),
+      'rateSubtitle'          => esc_html__( 'Click on a star to rate it!', 'rate-my-post' ),
+      'rateResult'            => esc_html__( 'Average rating', 'rate-my-post' ),
+      'rateResult2'           => esc_html__( 'Vote count:', 'rate-my-post' ),
+      'cookieNotice'          => esc_html__( 'You already voted! This vote will not be counted!', 'rate-my-post' ),
+      'noRating'              => esc_html__( 'No votes so far! Be the first to rate this post.', 'rate-my-post' ),
+      'afterVote'             => esc_html__( 'Thank you for rating this post!', 'rate-my-post' ),
+      'star1'                 => esc_html__( 'Not at all useful', 'rate-my-post' ),
+      'star2'                 => esc_html__( 'Somewhat useful', 'rate-my-post' ),
+      'star3'                 => esc_html__( 'Useful', 'rate-my-post' ),
+      'star4'                 => esc_html__( 'Fairly useful', 'rate-my-post' ),
+      'star5'                 => esc_html__( 'Very useful', 'rate-my-post' ),
+      'socialTitle'           => esc_html__( 'As you found this post useful...', 'rate-my-post' ),
+      'socialSubtitle'        => esc_html__( 'Follow us on social media!', 'rate-my-post' ),
+      'feedbackTitle'         => esc_html__( 'We are sorry that this post was not useful for you!', 'rate-my-post' ),
+      'feedbackSubtitle'      => esc_html__( 'Let us improve this post!', 'rate-my-post' ),
+      'feedbackText'          => esc_html__( 'Tell us how we can improve this post?', 'rate-my-post' ),
+      'feedbackNotice'        => esc_html__( 'Thanks for your feedback!', 'rate-my-post' ),
+      'feedbackButton'        => esc_html__( 'Submit Feedback', 'rate-my-post' ),
+      'feedbackAlert'         => esc_html__( 'Please insert your feedback in the box above!', 'rate-my-post' ),
+    );
+    return $translatableStrings;
   }
 
 } //end of class

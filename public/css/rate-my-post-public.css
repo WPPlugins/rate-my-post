@@ -20,6 +20,14 @@ ul#rmp-stars {
 }
 
 /* Rate view */
+.rmp-main #voting-results, .rmp-main #thank-you-msg, .rmp-main #descriptive-rating {
+  margin-bottom: 10px;
+}
+
+#descriptive-rating {
+  display: none;
+}
+
 .rating-stars ul {
   list-style-type:none;
   padding:0;

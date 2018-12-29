@@ -80,6 +80,7 @@ class Rate_My_Post_Public {
 				 'positiveNegative' => intval( $rmp_options['positiveNegative'] ),
 				 'recalculate' => intval( $rmp_options['recalculate'] ),
 				 'halfStars' => intval( $rmp_options['halfStars'] ),
+				 'hoverTexts' => intval( $rmp_options['hoverTexts'] ),
             )
       );
 			//enqueue scripts

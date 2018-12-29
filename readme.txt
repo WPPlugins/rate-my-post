@@ -3,7 +3,7 @@ Contributors: blazk
 Tags: Rate Post, Rate Page, Star Rating, Post Feedback, Page Feedback, Responsive Star Rating, Lightweight Post Rating, Ajax Post Rating, Post Rating Analytics, Post Rating, Rich Snippet
 Requires at least: 4.0
 Tested up to: 5.0
-Stable tag: 2.1.0
+Stable tag: 2.1.1
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -47,7 +47,11 @@ What sets Rate my Post apart from other WordPress rating plugins is its simplici
 
 14. Option to show half stars
 
-15. You can define what is a negative rating to use the feedback widget and social widget
+15. Option to show descriptive ratings while users hover on stars
+
+16. Option to disable headings for compatibility table of contents plugins
+
+17. You can define what is a negative rating to use the feedback widget and social widget
 
 **Feedback Widget Features:**
 
@@ -87,6 +91,8 @@ What sets Rate my Post apart from other WordPress rating plugins is its simplici
 
 8. It supports structured data for rich snippets
 
+9. It works with multilingual websites
+
 == Installation ==
 
 1. Unzip the plugin file
@@ -101,6 +107,10 @@ What sets Rate my Post apart from other WordPress rating plugins is its simplici
 For support please use the support forum.
 = Can you add an extra feature? =
 Drop me a line in the support forum and we can discuss it.
+= Does it work with multilingual websites? =
+Yes, the plugin is fully compatible with multilingual websites. If you are planning to use the plugin on a multilingual website enable Multilingual website compatibility mode in the settings and then translate strings through your plugin for translations.
+= Do I have to translate the plugin if my website uses langauge other than English? =
+Not necessarily because the plugin allows you to customize all frontend strings in the options. However, backend strings can only be translated by generating PO translations.
 
 == Screenshots ==
 
@@ -113,6 +123,15 @@ Drop me a line in the support forum and we can discuss it.
 7. Manipulate Votes
 
 == Changelog ==
+
+= 2.1.1 =
+* Fix: Added missing POT file for translations
+* Fix: Support for multilingual websites
+* Improvement: Custom thank you text is displayed after vote
+* Improvement: Interaction with the rating widget is not possible after vote
+* Improvement: Stars stay highlighted after vote (only if "color the stars in rating widget" option is disabled)
+* Improvement: Option to disable headings in rating widget
+* Improvement: Option to display descriptive rating under the stars on hover (tooltips have been discontinued)
 
 = 2.1.0 =
 * Improvement: Rewritten frontend ajax

@@ -4,6 +4,9 @@ jQuery( document ).ready( function( $ ) {
     Cookies.remove( 'rmp-rate' + rmp_frontend.postID );
   };
 
+  //interaction is possible on page load
+  $noInteract = false;
+
   //load results for each post via ajax
   $.ajax({
     type: 'POST',
@@ -23,7 +26,10 @@ jQuery( document ).ready( function( $ ) {
     // Highlight hovered stars
     $(this).parent().children('li.star').each(function(e){
       if ( e < onStar ) {
-        $(this).addClass('hover');
+        //highlight the stars on hover unless post has been already rated in this session
+        if( $noInteract === false ) {
+          $(this).addClass('hover');
+        }
       }
       else {
         $(this).removeClass('hover');
@@ -35,85 +41,118 @@ jQuery( document ).ready( function( $ ) {
       $(this).removeClass('hover');
     });
   });
+
+  //descriptive ratings - mouseover injects descriptive rating
+  $('#rmp-stars li').on('mouseover', function(){
+    if( $noInteract === false && rmp_frontend.hoverTexts == 2 ) {
+      $descriptiveRating = $(this).attr('data-descriptive-rating');
+      $('#descriptive-rating').show();
+      $('#descriptive-rating').text($descriptiveRating);
+    }
+  });
+  //mouseleave hides paragraph for descriptive rating
+  $('#rmp-stars').on('mouseleave', function(){
+    if( rmp_frontend.hoverTexts == 2 ) {
+      $('#descriptive-rating').hide();
+    }
+  });
+
   // Action to perform on star click
   $('#rmp-stars li').on('click', function(){
     //check or push cookie
-   $rmpCookie = Cookies.get('rmp-rate' + rmp_frontend.postID);
+    $rmpCookie = Cookies.get('rmp-rate' + rmp_frontend.postID);
 
-   if( $rmpCookie != 1 ) {
-     Cookies.set('rmp-rate' + rmp_frontend.postID, 1, { expires: 60 });
+    if( $rmpCookie != 1 ) {
+      Cookies.set('rmp-rate' + rmp_frontend.postID, 1, { expires: 60 });
+      //don't allow interaction with the widget anymore
+      $noInteract = true; //disables highlighting stars on hover
+      $('.rating-stars ul > li.star > i.fa').css( 'cursor', 'default' );
 
-     var onStar = parseInt($(this).data('value'), 10); // The star currently selected
-     var stars = $(this).parent().children('li.star');
-     //color the stars after clicked
-     for ( i = 0; i < stars.length; i++ ) {
-       $(stars[i]).removeClass('selected');
-     }
-     for ( i = 0; i < onStar; i++ ) {
-       $(stars[i]).addClass('selected');
-     }
-     //remove color of stars after rating
-     setTimeout(function(){ $('.rating-stars #rmp-stars li').removeClass('selected');  }, 2000);
-
-     var ratingValue = parseInt($('#rmp-stars li.selected').last().data('value'), 10);
-      //process vote via ajax
-      $.ajax({
-        type: 'POST',
-        url: rmp_frontend.admin_ajax,
-        data: {
-            action:'process_rating',
-            star_rating : ratingValue,
-            postID : rmp_frontend.postID
-        },
-        success: function (result) {
-          //check if recalculate is enabled
-          if( rmp_frontend.recalculate == 1 ) { //recalculate is not disabled
-            //remove highlight from stars in rating widget since we'll color them again
-            $('#rmp-stars li').parent().children('li.star').each(function(e){
-              if ( e < Math.round( avgRating ) ) {
-                $(this).removeClass('widget-stars-highlight');
-              }
-            });
-            //remove highlight from stars in results widget since we'll color them again
-            $('.rmp-results .star-result').children('.fa').each(function(e){
-              $(this).removeClass('star-highlight');
-            });
-            //remove not rated text and show rated text - important if post is rated for the first time
-            $('.rmp-main .rmp-rate-view #voting-results').show();
-            $('.rmp-main .rmp-rate-view #no-vote').hide();
-            //load new results
-            load_results(result);
-          } //end of recalculate is enabled
-        }
-      });
-      //change view after article is rated
-      if ( ratingValue > rmp_frontend.positiveNegative && rmp_frontend.social == 2 ) {
-        $(".rmp-rate-view").fadeOut(200, function(){
-            $(".rmp-social-view").fadeIn(500);
-        });
-        } else if( ratingValue <= rmp_frontend.positiveNegative && rmp_frontend.feedback == 2 ) {
-          $(".rmp-rate-view").fadeOut(200, function(){
-            $(".rmp-feedback-view").fadeIn(500);
-          });
-        } else if( ratingValue > rmp_frontend.positiveNegative && rmp_frontend.social == 1 ) {
-          //if we are not recalculating we show the thank you msg instead
-          if( rmp_frontend.recalculate != 1 ) {
-            $('.rmp-main .rmp-rate-view #voting-results').text(rmp_frontend.afterVote);
-          }
-        } else if ( ratingValue <= rmp_frontend.positiveNegative && rmp_frontend.feedback == 1 ) {
-          //if we are not recalculating we show the thank you msg instead
-          if( rmp_frontend.recalculate != 1 ) {
-            $('.rmp-main .rmp-rate-view #voting-results').text(rmp_frontend.afterVote);
-          }
-        }
-
-      } else { //cookie he/she already voted
-            $('.rmp-main .rmp-rate-view #vote-alert ').text(rmp_frontend.cookie);
-            setTimeout(function(){ $('.rmp-main .rmp-rate-view #vote-alert').text('');  }, 2000);
+      //hide descriptive rating if Show star hover texts is enabled
+      if( rmp_frontend.hoverTexts == 2 ) {
+        $('#descriptive-rating').hide();
       }
-    }); //end of action to perform on star click
 
-  // Action to perform on send feedback click click
+       var onStar = parseInt($(this).data('value'), 10); // The star currently selected
+       var stars = $(this).parent().children('li.star');
+       //color the stars after clicked
+       for ( i = 0; i < stars.length; i++ ) {
+         $(stars[i]).removeClass('selected');
+       }
+       for ( i = 0; i < onStar; i++ ) {
+         $(stars[i]).addClass('selected');
+       }
+       //remove color of stars after rating only if we are coloring the stars with avg rating
+       if( rmp_frontend.ratingWidgetResult == 2 ) {
+         setTimeout(function(){ $('.rating-stars #rmp-stars li').removeClass('selected');  }, 2000);
+       }
+
+       var ratingValue = parseInt($('#rmp-stars li.selected').last().data('value'), 10);
+        //process vote via ajax
+        $.ajax({
+          type: 'POST',
+          url: rmp_frontend.admin_ajax,
+          data: {
+              action:'process_rating',
+              star_rating : ratingValue,
+              postID : rmp_frontend.postID
+          },
+          success: function (result) {
+            //check if recalculate is enabled
+            if( rmp_frontend.recalculate == 1 ) { //recalculate is enabled
+              //remove highlight from stars in rating widget since we'll color them again
+              $('#rmp-stars li').parent().children('li.star').each(function(e){
+                if ( e < Math.round( avgRating ) ) {
+                  $(this).removeClass('widget-stars-highlight');
+                }
+              });
+              //remove highlight from stars in results widget since we'll color them again
+              $('.rmp-results .star-result').children('.fa').each(function(e){
+                $(this).removeClass('star-highlight');
+              });
+              //remove not rated text and show rated text - important if post is rated for the first time
+              $('.rmp-main .rmp-rate-view #voting-results').show();
+              $('.rmp-main .rmp-rate-view #no-vote').hide();
+              //show thank you msg
+              $('.rmp-main .rmp-rate-view #thank-you-msg').text(rmp_frontend.afterVote);
+              //load new results
+              load_results(result);
+            } //end of recalculate is enabled
+          }
+        });
+        //change view after article is rated
+        if ( ratingValue > rmp_frontend.positiveNegative && rmp_frontend.social == 2 ) {
+          $(".rmp-rate-view").fadeOut(200, function(){
+              $(".rmp-social-view").fadeIn(500);
+          });
+          } else if( ratingValue <= rmp_frontend.positiveNegative && rmp_frontend.feedback == 2 ) {
+            $(".rmp-rate-view").fadeOut(200, function(){
+              $(".rmp-feedback-view").fadeIn(500);
+            });
+          } else if( ratingValue > rmp_frontend.positiveNegative && rmp_frontend.social == 1 ) {
+            //if we are not recalculating we show the thank you msg instead
+            if( rmp_frontend.recalculate != 1 ) {
+              //we inject thank you msg over the rating since it's not being recalculated
+              $('.rmp-main .rmp-rate-view #voting-results').text(rmp_frontend.afterVote);
+            }
+          } else if ( ratingValue <= rmp_frontend.positiveNegative && rmp_frontend.feedback == 1 ) {
+            //if we are not recalculating we show the thank you msg instead
+            if( rmp_frontend.recalculate != 1 ) {
+              //we inject thank you msg over the rating since it's not being recalculated
+              $('.rmp-main .rmp-rate-view #voting-results').text(rmp_frontend.afterVote);
+            }
+          }
+
+    } else { //cookie - he/she already rated this post
+        //if noInteracts is true, user already voted during this session
+        if (  $noInteract !== true  ) {
+          $('.rmp-main .rmp-rate-view #vote-alert ').text(rmp_frontend.cookie);
+          setTimeout(function(){ $('.rmp-main .rmp-rate-view #vote-alert').text('');  }, 2000);
+        }
+    }
+  }); //end of action to perform on star click
+
+  // Action to perform on send feedback click
   $('#feedback-button').click(function() {
     var feedbackText = $('#feedback-text').val();
     if (feedbackText.length) {

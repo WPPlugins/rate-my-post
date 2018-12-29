@@ -135,6 +135,21 @@ jQuery( document ).ready( function( $ ) {
 		} else {
 			$halfStars = 1;
 		};
+    if ( $('input#rmp-hover-texts').is(':checked') ) {
+			$hoverTexts = 2;
+		} else {
+			$hoverTexts = 1;
+		};
+    if ( $('input#rmp-no-headings').is(':checked') ) {
+			$noHeadings = 2;
+		} else {
+			$noHeadings = 1;
+		};
+    if ( $('input#rmp-multilingual').is(':checked') ) {
+			$multiLingual = 2;
+		} else {
+			$multiLingual = 1;
+		};
 
     $icontype = $('select#rmp-icon-type').val();
     $positiveNegative = $('input#rmp-negative-positive').val();
@@ -177,6 +192,9 @@ jQuery( document ).ready( function( $ ) {
           positiveNegative:    $positiveNegative,
           recalculate:         $recalculate,
           halfStars:           $halfStars,
+          hoverTexts:          $hoverTexts,
+          noHeadings:          $noHeadings,
+          multiLingual:        $multiLingual,
 			},
 			success: function (result) {
 				$('#rmp-options-update-alert').text(result);

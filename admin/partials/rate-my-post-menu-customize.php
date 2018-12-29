@@ -127,7 +127,7 @@
           <label for="rmp-custom-results-text"><?php echo ( esc_html__( 'Custom results text', 'rate-my-post' ) ); ?>:</label>
           <input type="text" class="form-control rmp-customize-input" id="rmp-custom-results-text" value="<?php echo sanitize_text_field( $rmp_customization['customResultsText'] ); ?>">
           <p class="rmp-notice" style="max-width:380px;">
-            <?php echo ( esc_html__( 'Replace the generic vote count and average rating text under the stars. Use {{votecount}} for number of votes and {{avgrating}} for average rating. Leave empty for default.', 'rate-my-post' ) ); ?>
+            <?php echo ( esc_html__( 'Replace the generic vote count and average rating text under the stars. Use {{votecount}} for number of votes and {{avgrating}} for average rating. Leave empty for default. This feature does not work in the multilingual website compatibility mode.', 'rate-my-post' ) ); ?>
           </p>
           </div>
         </td>

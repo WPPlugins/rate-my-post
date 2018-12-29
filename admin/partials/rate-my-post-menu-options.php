@@ -135,6 +135,17 @@
       <tr>
         <td>
           <div class="rmp-option-group">
+            <input id="rmp-hover-texts" type="checkbox" <?php echo ($rmp_options['hoverTexts'] === 2) ? 'checked':""; ?>>
+            <label class="rmp-label" for="rmp-hover-texts">
+              <?php echo ( esc_html__( 'Show star hover texts', 'rate-my-post' ) ); ?>
+            </label>
+            <p class="rmp-notice">
+              <?php echo ( esc_html__( 'When user hovers over a star, a descriptive rating will be showed under the stars', 'rate-my-post' ) ); ?>.
+            </p>
+          </div>
+        </td>
+        <td>
+          <div class="rmp-option-group">
             <input id="rmp-recalculate" type="checkbox" <?php echo ($rmp_options['recalculate'] === 2) ? 'checked':""; ?>>
             <label class="rmp-label" for="rmp-recalculate">
               <?php echo ( esc_html__( 'Do not recalculate after vote', 'rate-my-post' ) ); ?>
@@ -144,6 +155,8 @@
             </p>
           </div>
         </td>
+      </tr>
+      <tr>
         <td>
           <div class="rmp-option-group">
             <input id="rmp-not-show-rating" type="checkbox" <?php echo ($rmp_options['notShowRating'] === 2) ? 'checked':""; ?>>
@@ -155,8 +168,6 @@
             </p>
           </div>
         </td>
-      </tr>
-      <tr>
         <td>
           <div class="rmp-option-group">
             <input id="rmp-cookie-disable" type="checkbox" <?php echo ($rmp_options['cookieDisable'] === 2) ? 'checked':""; ?>>
@@ -208,7 +219,7 @@
             <?php echo ( esc_html__( 'Show feedback widget if rating is negative', 'rate-my-post' ) ); ?>
           </label>
           <p class="rmp-notice">
-            <?php echo ( esc_html__( 'Encourage users to help you improve your posts. Only you can see the feedback', 'rate-my-post' ) ); ?>.
+            <?php echo ( esc_html__( 'Encourage users to help you improve your posts. Only you can see the feedback. The feedback widget will be shown in case of a negative rating', 'rate-my-post' ) ); ?>.
           </p>
         </div>
       </td>
@@ -230,16 +241,21 @@
 
   <!-- SOCIAL WIDGET SETTINGS -->
   <h2 class="rmp-admin-title"><?php echo ( esc_html__( 'Social Widget Settings', 'rate-my-post' ) ); ?></h2>
-  <div class="rmp-option-group">
-    <input id="rmp-social" type="checkbox" <?php echo ($rmp_options['social'] === 2) ? 'checked':""; ?>>
-    <label class="rmp-label" for="rmp-social">
-      <?php echo ( esc_html__( 'Show social widget if rating is positive', 'rate-my-post' ) ); ?>
-    </label>
-    <p class="rmp-notice">
-      <?php echo ( esc_html__( 'Encourage users to follow you on social media. Insert links to your social media profiles below.', 'rate-my-post' ) ); ?>.
-    </p>
-  </div>
-
+  <table id="rmp-settings-first-social-table">
+    <tr>
+      <td>
+        <div class="rmp-option-group">
+          <input id="rmp-social" type="checkbox" <?php echo ($rmp_options['social'] === 2) ? 'checked':""; ?>>
+          <label class="rmp-label" for="rmp-social">
+            <?php echo ( esc_html__( 'Show social widget if rating is positive', 'rate-my-post' ) ); ?>
+          </label>
+          <p class="rmp-notice">
+            <?php echo ( esc_html__( 'Encourage users to follow you on social media. Insert links to your social media profiles below. The social widget will be shown in case of a positive rating', 'rate-my-post' ) ); ?>.
+          </p>
+        </div>
+      </td>
+    </tr>
+  </table>
   <!-- SOCIAL WIDGET URLS-->
   <p>
     <i>*<?php echo ( esc_html__( 'If you do not want an icon to be displayed, leave the field below empty!', 'rate-my-post' ) ); ?></i>
@@ -292,6 +308,35 @@
         <div class="form-group rmp-rate-line">
           <label for="rmp-linkedin"><?php echo ( esc_html__( 'Your Linkedin Page URL', 'rate-my-post' ) ); ?>:</label>
           <input type="text" class="form-control rmp-social-input" id="rmp-linkedin" value="<?php echo esc_html( $rmp_options['linkedin'] ); ?>">
+        </div>
+      </td>
+    </tr>
+  </table>
+  <hr class="rmp-divider" />
+  <!-- ADVANCED SETTINGS -->
+  <h2 class="rmp-admin-title"><?php echo ( esc_html__( 'Advanced Settings', 'rate-my-post' ) ); ?></h2>
+  <table id="rmp-settings-advanced-table">
+    <tr>
+      <td>
+        <div class="rmp-option-group">
+          <input id="rmp-no-headings" type="checkbox" <?php echo ($rmp_options['noHeadings'] === 2) ? 'checked':""; ?>>
+          <label class="rmp-label" for="rmp-no-headings">
+            <?php echo ( esc_html__( 'Remove headings in rating widget', 'rate-my-post' ) ); ?>
+          </label>
+          <p class="rmp-notice">
+            <?php echo ( esc_html__( 'Replaces headings in rating widget with paragraphs. A useful feature if you are using a table of contents plugin. You can style titles in the customize section or with custom CSS (.rmp-main-title)', 'rate-my-post' ) ); ?>.
+          </p>
+        </div>
+      </td>
+      <td>
+        <div class="rmp-option-group">
+          <input id="rmp-multilingual" type="checkbox" <?php echo ($rmp_options['multiLingual'] === 2) ? 'checked':""; ?>>
+          <label class="rmp-label" for="rmp-multilingual">
+            <?php echo ( esc_html__( 'Multilingual website compatibility mode', 'rate-my-post' ) ); ?>
+          </label>
+          <p class="rmp-notice">
+            <?php echo ( esc_html__( 'If your website is available in multiple languages enable this option. You will not be able to customize strings in the customize section. Instead customize strings through your plugin for translations' ) ); ?>.
+          </p>
         </div>
       </td>
     </tr>

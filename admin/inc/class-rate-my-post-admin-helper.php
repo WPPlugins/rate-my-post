@@ -189,6 +189,9 @@ class Rate_My_Post_Admin_Helper {
       'positiveNegative'    => 2,
       'recalculate'         => 1,
       'halfStars'           => 1,
+      'hoverTexts'          => 1,
+      'noHeadings'          => 1,
+      'multiLingual'        => 1,
     );
     return $rmp_options;
   }
@@ -210,7 +213,10 @@ class Rate_My_Post_Admin_Helper {
     'notShowRating',
     'positiveNegative',
     'recalculate',
-    'halfStars', 
+    'halfStars',
+    'hoverTexts',
+    'noHeadings',
+    'multiLingual',
   );
 
   //url options
