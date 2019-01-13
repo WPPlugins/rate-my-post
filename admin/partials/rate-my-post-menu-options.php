@@ -170,6 +170,19 @@
         </td>
         <td>
           <div class="rmp-option-group">
+            <input id="rmp-analytics" type="checkbox" <?php echo ($rmp_options['analytics'] === 2) ? 'checked':""; ?>>
+            <label class="rmp-label" for="rmp-analytics">
+              <?php echo ( esc_html__( 'Google Analytics event tracking', 'rate-my-post' ) ); ?>
+            </label>
+            <p class="rmp-notice">
+              <?php echo ( esc_html__( 'Track votes with Google Analytics - see supported plugins in the plugin description.', 'rate-my-post' ) ); ?>.
+            </p>
+          </div>
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <div class="rmp-option-group">
             <input id="rmp-cookie-disable" type="checkbox" <?php echo ($rmp_options['cookieDisable'] === 2) ? 'checked':""; ?>>
             <label class="rmp-label" for="rmp-cookie-disable">
               <?php echo ( esc_html__( 'Delete cookie on page load', 'rate-my-post' ) ); ?>
@@ -336,6 +349,19 @@
           </label>
           <p class="rmp-notice">
             <?php echo ( esc_html__( 'If your website is available in multiple languages enable this option. You will not be able to customize strings in the customize section. Instead customize strings through your plugin for translations' ) ); ?>.
+          </p>
+        </div>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <div class="rmp-option-group">
+          <input id="rmp-no-fontawesome" type="checkbox" <?php echo ($rmp_options['noFontawesome'] === 2) ? 'checked':""; ?>>
+          <label class="rmp-label" for="rmp-no-fontawesome">
+            <?php echo ( esc_html__( 'Do not load FontAwesome', 'rate-my-post' ) ); ?>
+          </label>
+          <p class="rmp-notice">
+            <?php echo ( esc_html__( 'Plugin uses FontAwesome 4 to display icons (stars, thumbs etc.). If your theme or plugins load FontAwesome 4 enable this feature for better performance. Do not enable if you do not know what you are doing', 'rate-my-post' ) ); ?>.
           </p>
         </div>
       </td>

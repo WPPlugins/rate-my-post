@@ -3,7 +3,7 @@ Contributors: blazk
 Tags: Rate Post, Rate Page, Star Rating, Post Feedback, Page Feedback, Responsive Star Rating, Lightweight Post Rating, Ajax Post Rating, Post Rating Analytics, Post Rating, Rich Snippet
 Requires at least: 4.0
 Tested up to: 5.0
-Stable tag: 2.1.1
+Stable tag: 2.1.2
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -49,9 +49,11 @@ What sets Rate my Post apart from other WordPress rating plugins is its simplici
 
 15. Option to show descriptive ratings while users hover on stars
 
-16. Option to disable headings for compatibility table of contents plugins
+16. Option to disable headings for compatibility with table of contents plugins
 
-17. You can define what is a negative rating to use the feedback widget and social widget
+17. Option to track votes with Google Analytics - tested with GA Google Analytics, MonsterInsights and Google Analytics by ShareThis plugins, but might also work with others.
+
+18. You can define what is a negative rating to use the feedback widget and social widget
 
 **Feedback Widget Features:**
 
@@ -93,6 +95,10 @@ What sets Rate my Post apart from other WordPress rating plugins is its simplici
 
 9. It works with multilingual websites
 
+**Translations:**
+
+1. German translations thanks to Stefan (smik2002)
+
 == Installation ==
 
 1. Unzip the plugin file
@@ -123,6 +129,15 @@ Not necessarily because the plugin allows you to customize all frontend strings 
 7. Manipulate Votes
 
 == Changelog ==
+
+= 2.1.2 =
+* Improvement: Vote count and links to posts in emails
+* Improvement: Option to not load FontAwesome
+* Improvement: Compatibility with FontAwesome autoreplace (icons to SVGs)
+* Improvement: Better compatibility with various themes
+* Improvement: Event tracking with Google Analytics (tested with GA Google Analytics, MonsterInsights and Google Analytics by ShareThis plugins)
+* Bug fix: On mobile hover-color of stars does not disappear after vote until user taps somewhere else
+* German translations thanks to Stefan (smik2002)
 
 = 2.1.1 =
 * Fix: Added missing POT file for translations

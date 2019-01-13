@@ -120,6 +120,16 @@ jQuery( document ).ready( function( $ ) {
             } //end of recalculate is enabled
           }
         });
+        //google analytics tracking
+        if( rmp_frontend.analytics == 2 ) {
+          if ( typeof ga !== 'undefined' ) {
+            console.log('Running Analytics - ga');
+            ga('send', 'event', 'Rate my Post', 'Post Rated ' + ratingValue + '/5');
+          } else if ( typeof __gaTracker !== 'undefined' ) { //compatibiltiy with MonsterInsights
+            console.log('Running Analytics - MonsterInsights');
+            __gaTracker('send', 'event', 'Rate my Post', 'Post Rated ' + ratingValue + '/5');
+          };
+        }
         //change view after article is rated
         if ( ratingValue > rmp_frontend.positiveNegative && rmp_frontend.social == 2 ) {
           $(".rmp-rate-view").fadeOut(200, function(){

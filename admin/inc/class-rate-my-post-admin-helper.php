@@ -192,6 +192,8 @@ class Rate_My_Post_Admin_Helper {
       'hoverTexts'          => 1,
       'noHeadings'          => 1,
       'multiLingual'        => 1,
+      'noFontawesome'       => 1,
+      'analytics'           => 1,
     );
     return $rmp_options;
   }
@@ -217,6 +219,8 @@ class Rate_My_Post_Admin_Helper {
     'hoverTexts',
     'noHeadings',
     'multiLingual',
+    'noFontawesome',
+    'analytics',
   );
 
   //url options

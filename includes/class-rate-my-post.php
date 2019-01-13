@@ -114,6 +114,10 @@ class Rate_My_Post {
 		$this->loader->add_action( 'wp_ajax_process_feedback', $plugin_public, 'process_feedback' );
 		//PROCESS FEEDBACK AJAX NOPRIV
 		$this->loader->add_action( 'wp_ajax_nopriv_process_feedback', $plugin_public, 'process_feedback' );
+		//DISABLE FONTAWESOME TRANSLATE
+		$this->loader->add_action( 'admin_head', $plugin_public, 'disable_fontawesome_translate' );
+		//DISABLE FONTAWESOME TRANSLATE 
+		$this->loader->add_action( 'wp_head', $plugin_public, 'disable_fontawesome_translate' );
 	}
 
 	// Run the loader to execute all hooks

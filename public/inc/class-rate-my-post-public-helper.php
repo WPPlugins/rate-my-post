@@ -119,7 +119,7 @@ class Rate_My_Post_Public_Helper {
       $internalStyleArray[] = $iconColorResults;
     }
     if( $iconColorHover !== '' ) {
-      $iconColorHover = '.rating-stars ul > li.star.hover > i.fa {color: ' . $iconColorHover . ';}.rating-stars ul > li.star.widget-stars-highlight.hover > i.fa {color: ' . $iconColorHover . ';}.rating-stars ul > li.star.half-icon-highlight.hover > i.fa {background: ' . $iconColorHover . ';-webkit-background-clip: text;-webkit-text-fill-color: transparent;}';
+      $iconColorHover = '@media (hover: hover) {.rating-stars ul > li.star.hover > i.fa {color: ' . $iconColorHover . ';}}@media (hover: hover) {.rating-stars ul > li.star.widget-stars-highlight.hover > i.fa {color: ' . $iconColorHover . ';}}@media (hover: hover) {.rating-stars ul > li.star.half-icon-highlight.hover > i.fa {background: ' . $iconColorHover . ';-webkit-background-clip: text;-webkit-text-fill-color: transparent;}}';
       $internalStyleArray[] = $iconColorHover;
     }
     if( $iconColorRated !== '' ) {

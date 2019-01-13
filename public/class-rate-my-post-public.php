@@ -41,14 +41,20 @@ class Rate_My_Post_Public {
 		$rmp_options = get_option( 'rmp_options' );
     if( $rmp_options['posts'] === 2 && is_singular('post') ) {
       wp_enqueue_style( $this->rate_my_post );
-      wp_enqueue_style( 'rmp-font-awesome' );
 			wp_add_inline_style( $this->rate_my_post, Rate_My_Post_Public_Helper::internal_css() );
+			//load fontawesome if not disabled
+			if( $rmp_options['noFontawesome'] !== 2 ) {
+				wp_enqueue_style( 'rmp-font-awesome' );
+			}
     }
     //include rmp in every page is on
     if( $rmp_options['pages'] === 2 && is_page() ) {
       wp_enqueue_style( $this->rate_my_post );
-      wp_enqueue_style( 'rmp-font-awesome' );
 			wp_add_inline_style( $this->rate_my_post, Rate_My_Post_Public_Helper::internal_css() );
+			//load fontawesome if not disabled
+			if( $rmp_options['noFontawesome'] !== 2 ) {
+				wp_enqueue_style( 'rmp-font-awesome' );
+			}
     }
 	}
 
@@ -81,6 +87,7 @@ class Rate_My_Post_Public {
 				 'recalculate' => intval( $rmp_options['recalculate'] ),
 				 'halfStars' => intval( $rmp_options['halfStars'] ),
 				 'hoverTexts' => intval( $rmp_options['hoverTexts'] ),
+				 'analytics' => intval( $rmp_options['analytics'] ),
             )
       );
 			//enqueue scripts
@@ -94,6 +101,20 @@ class Rate_My_Post_Public {
         wp_enqueue_script( $this->rate_my_post );
         wp_enqueue_script( 'rmp-cookie-js' );
       }
+	}
+
+	//---------------------------------------------------
+	// PRINT JS IN HEAD - DISABLE FONTAWESOME AUTOREPLACE SVG
+	//---------------------------------------------------
+
+	//if the icons get replaced by svgs, css and js doesn't work well
+	public function disable_fontawesome_translate() {
+		echo '
+			<script type="text/javascript">
+				//Rate my Post compatibility with autoreplace SVG from FontAwesome
+				window.FontAwesomeConfig = { autoReplaceSvg: false };
+			</script>
+		';
 	}
 
 	//---------------------------------------------------
@@ -112,10 +133,14 @@ class Rate_My_Post_Public {
 	public function rating_widget_shortcode(){
 	  //scripts and styles
 	  wp_enqueue_style( $this->rate_my_post );
-	  wp_enqueue_style( 'rmp-font-awesome' );
 	  wp_enqueue_script( $this->rate_my_post );
 	  wp_enqueue_script( 'rmp-cookie-js' );
 		wp_add_inline_style( $this->rate_my_post, Rate_My_Post_Public_Helper::internal_css() );
+		//font awesome if required
+		$rmp_options = get_option( 'rmp_options' );
+		if( $rmp_options['noFontawesome'] !== 2 ) {
+			wp_enqueue_style( 'rmp-font-awesome' );
+		}
 	  //output
 		ob_start();
 		include_once plugin_dir_path( __FILE__ ) . 'partials/rmp-star-rating-widget.php';
@@ -285,7 +310,7 @@ class Rate_My_Post_Public {
 				if( $rmp_options['rate_email'] == 2 ) {
 				$to = get_bloginfo( 'admin_email' );
 				$subject = '[RMP]Somebody rated ' . get_the_title( $postID );
-				$message = get_the_title( $postID ) . ' was rated ' . $rating . ' and now has an average rating of ' . round( (get_post_meta( $postID, 'rmp_rating_val_sum', true ) / get_post_meta( $postID, 'rmp_vote_count', true ) ), 1 ) . '.';
+				$message = get_the_title( $postID ) . ' was rated ' . $rating . ' and now has an average rating of ' . round( (get_post_meta( $postID, 'rmp_rating_val_sum', true ) / get_post_meta( $postID, 'rmp_vote_count', true ) ), 1 ) . ' based on ' . get_post_meta( $postID, 'rmp_vote_count', true ) . ' vote(s). See the post: ' . get_the_permalink( $postID );
 				wp_mail( $to, $subject, $message );
 				}
 				//recalculate rating and echo it

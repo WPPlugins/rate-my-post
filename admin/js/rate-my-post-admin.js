@@ -150,6 +150,16 @@ jQuery( document ).ready( function( $ ) {
 		} else {
 			$multiLingual = 1;
 		};
+    if ( $('input#rmp-no-fontawesome').is(':checked') ) {
+			$noFontawesome = 2;
+		} else {
+			$noFontawesome = 1;
+		};
+    if ( $('input#rmp-analytics').is(':checked') ) {
+			$analytics = 2;
+		} else {
+			$analytics = 1;
+		};
 
     $icontype = $('select#rmp-icon-type').val();
     $positiveNegative = $('input#rmp-negative-positive').val();
@@ -195,6 +205,8 @@ jQuery( document ).ready( function( $ ) {
           hoverTexts:          $hoverTexts,
           noHeadings:          $noHeadings,
           multiLingual:        $multiLingual,
+          noFontawesome:       $noFontawesome,
+          analytics:           $analytics, 
 			},
 			success: function (result) {
 				$('#rmp-options-update-alert').text(result);

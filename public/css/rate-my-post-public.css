@@ -1,4 +1,4 @@
-/* Main Container Style */
+/* Main Container */
 .rmp-main {
   text-align: center;
 }
@@ -19,7 +19,7 @@ ul#rmp-stars {
   font-weight: normal;
 }
 
-/* Rate view */
+/* Rating Widget */
 .rmp-main #voting-results, .rmp-main #thank-you-msg, .rmp-main #descriptive-rating {
   margin-bottom: 10px;
 }
@@ -28,30 +28,77 @@ ul#rmp-stars {
   display: none;
 }
 
+/*Rating stars unordered list*/
 .rating-stars ul {
   list-style-type:none;
   padding:0;
   -moz-user-select:none;
   -webkit-user-select:none;
 }
+
+/*Rating stars list item*/
 .rating-stars ul > li.star {
   display:inline-block;
+  margin-left: 0px;
 }
 
-/* Hover style of the stars */
-.rating-stars ul > li.star.hover > i.fa {
-  color:#FFCC36;
-}
-
+/*Rating stars - fontawesome icons*/
 .rating-stars ul > li.star > i.fa {
   font-size:2.5em;
   color:#ccc;
   cursor: pointer;
 }
 
-/* Selected style of the stars */
+/* Half Star/Icon  */
+.half-icon-highlight i {
+  background: linear-gradient(to right, #ffe699 50%,#ccc 50%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Hover style of the rating stars - media rule of android and iOS */
+@media (hover: hover) {
+  .rating-stars ul > li.star.hover > i.fa {
+    color:#FFCC36;
+  }
+}
+
+/*Results in rating widget - color the stars with average rating*/
+.rating-stars ul > li.star.widget-stars-highlight > i.fa {
+  color:#ffe699;
+}
+
+/* Voted color of stars - on star click */
 .rating-stars ul > li.star.selected > i.fa {
   color:#FF912C;
+}
+
+/*hover color overrides average rating color - media rule of android and iOS */
+@media (hover: hover) {
+  .rating-stars ul > li.star.widget-stars-highlight.hover > i.fa {
+    color:#FFCC36;
+  }
+}
+
+/*hover color overrides half stars/icons as a part of average rating - media rule of android and iOS */
+@media (hover: hover) {
+  .rating-stars ul > li.star.half-icon-highlight.hover > i.fa {
+    background: #FFCC36;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+}
+
+/*voted color overrides average rating color */
+.rating-stars ul > li.star.widget-stars-highlight.selected > i.fa {
+  color:#FF912C;
+}
+
+/*voted color overrides half stars/icons as a part of average rating  */
+.rating-stars ul > li.star.half-icon-highlight.selected > i.fa {
+  background: #FF912C;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
 }
 
 #vote-alert, #feedback-alert {
@@ -62,14 +109,7 @@ ul#rmp-stars {
   display: none;
 }
 
-/* half star - half icon */
-.half-icon-highlight i {
-  background: linear-gradient(to right, #ffe699 50%,#ccc 50%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-/*Social view*/
+/*Social Widget*/
 
 .rmp-social-view {
   display: none;
@@ -156,7 +196,7 @@ ul#rmp-stars {
     color: white;
 }
 
-/*Feedback view*/
+/*Feedback Widget*/
 
 .rmp-feedback-view {
   display: none;
@@ -177,7 +217,7 @@ ul#rmp-stars {
   min-width: 250px;
 }
 
-/*Rating results*/
+/*Results Widget*/
 
 .rmp-results .star-result .fa-star {
   color: #ccc;
@@ -210,30 +250,4 @@ ul#rmp-stars {
 
 .rmp-results .rmp-no-display {
   display: none;
-}
-
-/*Rating results in  rating widget*/
-.rating-stars ul > li.star.widget-stars-highlight > i.fa {
-  color:#ffe699;
-}
-/*hover color overrides */
-.rating-stars ul > li.star.widget-stars-highlight.hover > i.fa {
-  color:#FFCC36;
-}
-/*result color overrides */
-.rating-stars ul > li.star.widget-stars-highlight.selected > i.fa {
-  color:#FF912C;
-}
-
-/*hover color overrides half stars/icons */
-.rating-stars ul > li.star.half-icon-highlight.hover > i.fa {
-  background: #FFCC36;
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-/*result color overrides half stars/icons  */
-.rating-stars ul > li.star.half-icon-highlight.selected > i.fa {
-  background: #FF912C;
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
 }
