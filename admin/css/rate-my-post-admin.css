@@ -147,7 +147,6 @@
 
 #rmp-table {
   border-collapse: collapse;
-  width: 100%;
 }
 
 #rmp-table td, #rmp-table th {
@@ -158,6 +157,10 @@
 
 #rmp-table tr:nth-child(even) {
     background-color: #dddddd;
+}
+
+#rmp-table tbody .odd {
+  background-color: #eaeaea;
 }
 
 .rmp-tab, #rmp-about {

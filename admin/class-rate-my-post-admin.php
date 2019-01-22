@@ -32,7 +32,9 @@ class Rate_My_Post_Admin {
 	// Register and enqueue the admin css
 	public function enqueue_styles() {
 		wp_register_style( $this->rate_my_post, plugin_dir_url( __FILE__ ) . 'css/rate-my-post-admin.css', array(), $this->version, 'all' );
+		wp_register_style( 'rmp-data-tables-css', plugin_dir_url( __FILE__ ) . 'lib/jquery.dataTables.min.css', array(), $this->version, 'all' );
 		wp_enqueue_style( $this->rate_my_post );
+		wp_enqueue_style( 'rmp-data-tables-css' );
 	}
 
 	//---------------------------------------------------
@@ -40,7 +42,9 @@ class Rate_My_Post_Admin {
 	//---------------------------------------------------
 	// Register and enqueue the admin js
 	public function enqueue_scripts() {
+		wp_register_script( 'rmp-data-tables-js', plugin_dir_url( __FILE__ ) . 'lib/jquery.dataTables.min.js', array( 'jquery' ), $this->version, false );
 		wp_register_script( $this->rate_my_post, plugin_dir_url( __FILE__ ) . 'js/rate-my-post-admin.js', array( 'jquery' ), $this->version, false );
+		wp_enqueue_script( 'rmp-data-tables-js' );
 		wp_enqueue_script( $this->rate_my_post );
 		//localize script for ajax
 		wp_localize_script(

@@ -15,13 +15,13 @@
 <h1>Rate my Post</h1>
 <!-- TABS SECTION -->
 <div class="rmp-tab">
-  <button class="rmp-tablinks rmp-tabcontent-current" data-tab="rmp-tab-1">
+  <button id="rmp-options-button" class="rmp-tablinks rmp-tabcontent-current" data-tab="rmp-tab-1">
     <?php echo ( esc_html__( 'Settings', 'rate-my-post' ) ); ?>
   </button>
-  <button class="rmp-tablinks" data-tab="rmp-tab-2">
+  <button id="rmp-customize-button" class="rmp-tablinks" data-tab="rmp-tab-2">
     <?php echo ( esc_html__( 'Customize', 'rate-my-post' ) ); ?>
   </button>
-  <button class="rmp-tablinks" data-tab="rmp-tab-3">
+  <button id="rmp-stats-button" class="rmp-tablinks" data-tab="rmp-tab-3">
     <?php echo ( esc_html__( 'Stats', 'rate-my-post' ) ); ?>
   </button>
 </div>

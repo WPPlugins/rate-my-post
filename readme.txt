@@ -3,7 +3,7 @@ Contributors: blazk
 Tags: Rate Post, Rate Page, Star Rating, Post Feedback, Page Feedback, Responsive Star Rating, Lightweight Post Rating, Ajax Post Rating, Post Rating Analytics, Post Rating, Rich Snippet
 Requires at least: 4.0
 Tested up to: 5.0
-Stable tag: 2.1.2
+Stable tag: 2.1.3
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -129,6 +129,14 @@ Not necessarily because the plugin allows you to customize all frontend strings 
 7. Manipulate Votes
 
 == Changelog ==
+
+= 2.1.3 =
+* Bug fix: iOS requires double tap if hover texts are enabled
+* Bug fix: Custom hover color does not disappear after the click if custom rated color is not inserted
+* User request: Append class to the main div after rating so that the whole widget can be easily hidden after vote
+* Improvement: Stars stay highlighted only until the response from server is sent back (if highlight the stars feature is enabled)
+* Improvement: Improved stats section - search and sorting
+* Minor bug fixes
 
 = 2.1.2 =
 * Improvement: Vote count and links to posts in emails

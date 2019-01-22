@@ -314,7 +314,7 @@ class Rate_My_Post_Public {
 				wp_mail( $to, $subject, $message );
 				}
 				//recalculate rating and echo it
-				if ($newVoteCount && $newRating) { //this post has already been rated before
+				if ( isset($newVoteCount) && isset($newRating) ) { //this post has already been rated before
 					$avgRating = round( ($newRating / $newVoteCount), 1 );
 					//echo number of votes and average rating
 					echo $newVoteCount . '||' . $avgRating;

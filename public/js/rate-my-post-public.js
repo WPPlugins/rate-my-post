@@ -44,7 +44,9 @@ jQuery( document ).ready( function( $ ) {
 
   //descriptive ratings - mouseover injects descriptive rating
   $('#rmp-stars li').on('mouseover', function(){
-    if( $noInteract === false && rmp_frontend.hoverTexts == 2 ) {
+    //check if device supports hover - to avoid double tap on ios
+    var supportsHover = window.matchMedia('(hover: hover)');
+    if( $noInteract === false && rmp_frontend.hoverTexts == 2 && supportsHover.matches ) { //not already voted within this session, hover texts enabled and device supports hover
       $descriptiveRating = $(this).attr('data-descriptive-rating');
       $('#descriptive-rating').show();
       $('#descriptive-rating').text($descriptiveRating);
@@ -82,12 +84,10 @@ jQuery( document ).ready( function( $ ) {
        for ( i = 0; i < onStar; i++ ) {
          $(stars[i]).addClass('selected');
        }
-       //remove color of stars after rating only if we are coloring the stars with avg rating
-       if( rmp_frontend.ratingWidgetResult == 2 ) {
-         setTimeout(function(){ $('.rating-stars #rmp-stars li').removeClass('selected');  }, 2000);
-       }
 
        var ratingValue = parseInt($('#rmp-stars li.selected').last().data('value'), 10);
+       //add class to the main div if user wants to hide it after rating
+       $(".rmp-main").addClass("rmp-rated");
         //process vote via ajax
         $.ajax({
           type: 'POST',
@@ -118,8 +118,12 @@ jQuery( document ).ready( function( $ ) {
               //load new results
               load_results(result);
             } //end of recalculate is enabled
-          }
-        });
+            //remove rated color of stars only if we are coloring the stars with avg rating
+            if( rmp_frontend.ratingWidgetResult == 2 ) {
+              $('.rating-stars #rmp-stars li').removeClass('selected');
+            }
+          } //end of ajax success
+        }); //end of ajax
         //google analytics tracking
         if( rmp_frontend.analytics == 2 ) {
           if ( typeof ga !== 'undefined' ) {

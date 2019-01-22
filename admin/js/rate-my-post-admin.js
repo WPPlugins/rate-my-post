@@ -47,6 +47,10 @@ jQuery( document ).ready( function( $ ) {
 		$(this).addClass('rmp-tabcontent-current');
 		$("#"+tab_id).addClass('rmp-tabcontent-current');
 	})
+  //datatables - sorting in stats
+  $( "#rmp-stats-button" ).click(function() {
+    $('#rmp-table').DataTable();
+  });
 	//Show notice in settings
 	$('#show-rmp-notice').click(function() {
 		$('#rmp-notice-hidden').toggle();
@@ -206,7 +210,7 @@ jQuery( document ).ready( function( $ ) {
           noHeadings:          $noHeadings,
           multiLingual:        $multiLingual,
           noFontawesome:       $noFontawesome,
-          analytics:           $analytics, 
+          analytics:           $analytics,
 			},
 			success: function (result) {
 				$('#rmp-options-update-alert').text(result);
