@@ -124,6 +124,14 @@
       <tr>
         <td>
           <div class="form-group rmp-rate-line">
+            <label for="rmp-submit-rating-button"><?php echo ( esc_html__( 'Submit rating button text', 'rate-my-post' ) ); ?>:</label>
+            <input type="text" class="form-control rmp-customize-input" id="rmp-submit-rating-button" value="<?php echo sanitize_text_field( $rmp_customization['submitButtonText'] ); ?>">
+          </div>
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <div class="form-group rmp-rate-line">
           <label for="rmp-custom-results-text"><?php echo ( esc_html__( 'Custom results text', 'rate-my-post' ) ); ?>:</label>
           <input type="text" class="form-control rmp-customize-input" id="rmp-custom-results-text" value="<?php echo sanitize_text_field( $rmp_customization['customResultsText'] ); ?>">
           <p class="rmp-notice" style="max-width:380px;">

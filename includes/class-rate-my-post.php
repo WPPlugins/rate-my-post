@@ -76,6 +76,8 @@ class Rate_My_Post {
 		$this->loader->add_action( 'add_meta_boxes', $plugin_admin, 'manipulate_rating_meta_box' );
 		//UPDATE RESULTS AJAX
 		$this->loader->add_action( 'wp_ajax_update_results', $plugin_admin, 'backend_results_update' );
+		//DELETE FEEDBACK AJAX
+		$this->loader->add_action( 'wp_ajax_delete_feedback', $plugin_admin, 'delete_feedback' );
 		//MENU SECTION
 		$this->loader->add_action( 'admin_menu', $plugin_admin, 'menu_section' );
 		//OPTIONS UPDATE AJAX
@@ -116,7 +118,7 @@ class Rate_My_Post {
 		$this->loader->add_action( 'wp_ajax_nopriv_process_feedback', $plugin_public, 'process_feedback' );
 		//DISABLE FONTAWESOME TRANSLATE
 		$this->loader->add_action( 'admin_head', $plugin_public, 'disable_fontawesome_translate' );
-		//DISABLE FONTAWESOME TRANSLATE 
+		//DISABLE FONTAWESOME TRANSLATE
 		$this->loader->add_action( 'wp_head', $plugin_public, 'disable_fontawesome_translate' );
 	}
 

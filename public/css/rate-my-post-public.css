@@ -109,6 +109,20 @@ ul#rmp-stars {
   display: none;
 }
 
+/*Submit rating button for touch devices*/
+#prevent-accidental-button {
+  background-color: #f3b90f;
+  border: none;
+  color: white;
+  padding: 5px 5px;
+  text-align: center;
+  text-decoration: none;
+  display: inline-block;
+  font-size: 15px;
+  margin-bottom: 10px;
+  display: none;
+}
+
 /*Social Widget*/
 
 .rmp-social-view {

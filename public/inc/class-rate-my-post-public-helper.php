@@ -126,7 +126,7 @@ class Rate_My_Post_Public_Helper {
       $iconColorRated = '.rating-stars ul > li.star.selected > i.fa {color: ' . $iconColorRated . ';}.rating-stars ul > li.star.widget-stars-highlight.selected > i.fa {color: '. $iconColorRated . ';}.rating-stars ul > li.star.half-icon-highlight.selected > i.fa {background: ' . $iconColorRated . ';-webkit-background-clip: text;-webkit-text-fill-color: transparent;}';
       $internalStyleArray[] = $iconColorRated;
       //fix for hover color exists but rated does not
-    } elseif ($iconColorRated === '' && $iconColorHover !== '') { //custom hover color is inserted but not custom rated color 
+    } elseif ($iconColorRated === '' && $iconColorHover !== '') { //custom hover color is inserted but not custom rated color
         $iconColorRated = '.rating-stars ul > li.star.selected > i.fa {color: #FF912C;}.rating-stars ul > li.star.widget-stars-highlight.selected > i.fa {color: #FF912C;}.rating-stars ul > li.star.half-icon-highlight.selected > i.fa {background: #FF912C;-webkit-background-clip: text;-webkit-text-fill-color: transparent;}';
         $internalStyleArray[] = $iconColorRated;
     } else {
@@ -196,6 +196,7 @@ class Rate_My_Post_Public_Helper {
       'feedbackNotice'        => esc_html__( 'Thanks for your feedback!', 'rate-my-post' ),
       'feedbackButton'        => esc_html__( 'Submit Feedback', 'rate-my-post' ),
       'feedbackAlert'         => esc_html__( 'Please insert your feedback in the box above!', 'rate-my-post' ),
+      'submitButtonText'      => esc_html__( 'Submit Rating', 'rate-my-post' ),
     );
     return $translatableStrings;
   }

@@ -47,6 +47,15 @@ class Rate_My_Post_Public {
 				wp_enqueue_style( 'rmp-font-awesome' );
 			}
     }
+		//include rmp in custom post types is on
+		if( !empty( $rmp_options['cptRating'] ) && is_singular( $rmp_options['cptRating'] ) ) {
+      wp_enqueue_style( $this->rate_my_post );
+			wp_add_inline_style( $this->rate_my_post, Rate_My_Post_Public_Helper::internal_css() );
+			//load fontawesome if not disabled
+			if( $rmp_options['noFontawesome'] !== 2 ) {
+				wp_enqueue_style( 'rmp-font-awesome' );
+			}
+    }
     //include rmp in every page is on
     if( $rmp_options['pages'] === 2 && is_page() ) {
       wp_enqueue_style( $this->rate_my_post );
@@ -65,6 +74,7 @@ class Rate_My_Post_Public {
 	public function enqueue_scripts() {
 		wp_register_script( $this->rate_my_post, plugin_dir_url( __FILE__ ) . 'js/rate-my-post-public.js', array( 'jquery' ), $this->version, true );
 		wp_register_script( 'rmp-cookie-js', plugin_dir_url( __FILE__ ) . 'lib/js.cookie.js', array( 'jquery' ), $this->version, true );
+		wp_register_script( 'rmp-modernizr-js', plugin_dir_url( __FILE__ ) . 'lib/modernizr-custom.min.js', array( 'jquery' ), $this->version, true );
 
 		//get plugin options
     $rmp_options = get_option( 'rmp_options' );
@@ -88,6 +98,8 @@ class Rate_My_Post_Public {
 				 'halfStars' => intval( $rmp_options['halfStars'] ),
 				 'hoverTexts' => intval( $rmp_options['hoverTexts'] ),
 				 'analytics' => intval( $rmp_options['analytics'] ),
+				 'limitedNegCount' => intval( $rmp_options['limitedNegCount'] ),
+				 'preventAccidental' => intval( $rmp_options['preventAccidental'] ),
             )
       );
 			//enqueue scripts
@@ -95,11 +107,19 @@ class Rate_My_Post_Public {
       if( $rmp_options['posts'] === 2 && is_singular('post') ) {
         wp_enqueue_script( $this->rate_my_post );
         wp_enqueue_script( 'rmp-cookie-js' );
+				wp_enqueue_script( 'rmp-modernizr-js' );
+      }
+			//include rmp in custom post types is on
+      if( !empty( $rmp_options['cptRating'] ) && is_singular( $rmp_options['cptRating'] ) ) {
+        wp_enqueue_script( $this->rate_my_post );
+        wp_enqueue_script( 'rmp-cookie-js' );
+				wp_enqueue_script( 'rmp-modernizr-js' );
       }
       //include rmp in every page is on
       if( $rmp_options['pages'] === 2 && is_page() ) {
         wp_enqueue_script( $this->rate_my_post );
         wp_enqueue_script( 'rmp-cookie-js' );
+				wp_enqueue_script( 'rmp-modernizr-js' );
       }
 	}
 
@@ -135,6 +155,7 @@ class Rate_My_Post_Public {
 	  wp_enqueue_style( $this->rate_my_post );
 	  wp_enqueue_script( $this->rate_my_post );
 	  wp_enqueue_script( 'rmp-cookie-js' );
+		wp_enqueue_script( 'rmp-modernizr-js' );
 		wp_add_inline_style( $this->rate_my_post, Rate_My_Post_Public_Helper::internal_css() );
 		//font awesome if required
 		$rmp_options = get_option( 'rmp_options' );
@@ -155,7 +176,7 @@ class Rate_My_Post_Public {
 	}
 
 	//---------------------------------------------------
-	// ADD RATING WIDGET TO EVERY POST OR PAGE
+	// ADD RATING WIDGET TO EVERY POST OR PAGE + CUSTOM POST TYPES SINCE 2.2.0
 	//---------------------------------------------------
 
 	public function rating_widget_every_post_page( $content ) {
@@ -177,7 +198,15 @@ class Rate_My_Post_Public {
 				$rmp_content = ob_get_clean();
 	      $content .= $rmp_content;
 	      return $content;
-	    } else {
+
+	    } elseif ( !empty( $rmp_options['cptRating'] ) && is_singular( $rmp_options['cptRating'] ) && !is_single( $rmp_options['exclude'] ) ) { //custom post types
+				ob_start();
+				include plugin_dir_path( __FILE__ ) . 'partials/rmp-star-rating-widget.php';
+				$rmp_content = ob_get_clean();
+	      $content .= $rmp_content;
+	      return $content;
+
+			} else {
 	      //just return the content
 	      return $content;
 	    }
@@ -198,7 +227,15 @@ class Rate_My_Post_Public {
 				$rmp_content = ob_get_clean();
 	      $content .= $rmp_content;
 	      return $content;
-	    } else {
+
+	    } elseif ( !empty( $rmp_options['cptRating'] ) && is_singular( $rmp_options['cptRating'] ) ) { //custom post types
+				ob_start();
+				include plugin_dir_path( __FILE__ ) . 'partials/rmp-star-rating-widget.php';
+				$rmp_content = ob_get_clean();
+	      $content .= $rmp_content;
+	      return $content;
+
+			} else {
 	      //just return the content
 	      return $content;
 	    }
@@ -228,7 +265,15 @@ class Rate_My_Post_Public {
 				$rmp_result_content = ob_get_clean();
 	      $fullContent = $rmp_result_content . $content;
 	      return $fullContent;
-	    } else {
+
+	    } elseif ( !empty( $rmp_options['cptResult'] ) && is_singular( $rmp_options['cptResult'] ) && !is_single( $rmp_options['exclude'] ) ) { //custom post types
+				ob_start();
+				include plugin_dir_path( __FILE__ ) . 'partials/rmp-result-widget.php';
+				$rmp_result_content = ob_get_clean();
+	      $fullContent = $rmp_result_content . $content;
+	      return $fullContent;
+
+			} else {
 	      //just return the content
 	      return $content;
 	    }
@@ -249,7 +294,14 @@ class Rate_My_Post_Public {
 				$rmp_result_content = ob_get_clean();
 	      $fullContent = $rmp_result_content . $content;
 	      return $fullContent;
-	    } else {
+	    } elseif ( !empty( $rmp_options['cptResult'] ) && is_singular( $rmp_options['cptResult'] ) ) { //custom post types
+				ob_start();
+				include plugin_dir_path( __FILE__ ) . 'partials/rmp-result-widget.php';
+				$rmp_result_content = ob_get_clean();
+	      $fullContent = $rmp_result_content . $content;
+	      return $fullContent;
+
+			} else {
 	      //just return the content
 	      return $content;
 	    }

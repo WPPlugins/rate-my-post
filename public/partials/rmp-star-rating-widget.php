@@ -48,6 +48,7 @@
       </ul>
     </div>
     <p id="descriptive-rating" style="<?php echo Rate_My_Post_Public_Helper::custom_font( 'textFontSize' ); ?>"></p>
+    <button id="prevent-accidental-button"><?php echo ( esc_html__( Rate_My_Post_Public_Helper::custom_string( 'submitButtonText' ) ) ); ?></button>
     <p id="voting-results" style="<?php echo Rate_My_Post_Public_Helper::custom_font( 'textFontSize' ); ?>">
     <?php if ( $rmp_options['notShowRating'] !== 2 && !Rate_My_Post_Public_Helper::custom_results_text() ): ?>
       <?php echo ( esc_html__( Rate_My_Post_Public_Helper::custom_string( 'rateResult' ) ) ); ?> <span id="rating"></span>

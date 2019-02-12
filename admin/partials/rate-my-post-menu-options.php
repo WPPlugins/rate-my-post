@@ -146,12 +146,12 @@
         </td>
         <td>
           <div class="rmp-option-group">
-            <input id="rmp-recalculate" type="checkbox" <?php echo ($rmp_options['recalculate'] === 2) ? 'checked':""; ?>>
-            <label class="rmp-label" for="rmp-recalculate">
-              <?php echo ( esc_html__( 'Do not recalculate after vote', 'rate-my-post' ) ); ?>
+            <input id="rmp-prevent-accidental" type="checkbox" <?php echo ($rmp_options['preventAccidental'] === 2) ? 'checked':""; ?>>
+            <label class="rmp-label" for="rmp-prevent-accidental">
+              <?php echo ( esc_html__( 'Prevent accidental votes', 'rate-my-post' ) ); ?>
             </label>
             <p class="rmp-notice">
-              <?php echo ( esc_html__( 'Disable recalculating average rating and vote count for visitors after vote', 'rate-my-post' ) ); ?>.
+              <?php echo ( esc_html__( 'On touch devices vote has to be confirmed by clicking the rate button', 'rate-my-post' ) ); ?>.
             </p>
           </div>
         </td>
@@ -170,6 +170,19 @@
         </td>
         <td>
           <div class="rmp-option-group">
+            <input id="rmp-recalculate" type="checkbox" <?php echo ($rmp_options['recalculate'] === 2) ? 'checked':""; ?>>
+            <label class="rmp-label" for="rmp-recalculate">
+              <?php echo ( esc_html__( 'Do not recalculate after vote', 'rate-my-post' ) ); ?>
+            </label>
+            <p class="rmp-notice">
+              <?php echo ( esc_html__( 'Disable recalculating average rating and vote count for visitors after vote', 'rate-my-post' ) ); ?>.
+            </p>
+          </div>
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <div class="rmp-option-group">
             <input id="rmp-analytics" type="checkbox" <?php echo ($rmp_options['analytics'] === 2) ? 'checked':""; ?>>
             <label class="rmp-label" for="rmp-analytics">
               <?php echo ( esc_html__( 'Google Analytics event tracking', 'rate-my-post' ) ); ?>
@@ -179,8 +192,6 @@
             </p>
           </div>
         </td>
-      </tr>
-      <tr>
         <td>
           <div class="rmp-option-group">
             <input id="rmp-cookie-disable" type="checkbox" <?php echo ($rmp_options['cookieDisable'] === 2) ? 'checked':""; ?>>
@@ -244,6 +255,19 @@
           </label>
           <p class="rmp-notice">
             <?php echo ( esc_html__( 'You will get an email whenever somebody leaves you private feedback', 'rate-my-post' ) ); ?>.
+          </p>
+        </div>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <div class="rmp-option-group">
+          <input id="rmp-limited-negative-count" type="checkbox" <?php echo ($rmp_options['limitedNegCount'] === 2) ? 'checked':""; ?>>
+          <label class="rmp-label" for="rmp-limited-negative-count">
+            <?php echo ( esc_html__( 'Count negative ratings only if feedback is left', 'rate-my-post' ) ); ?>
+          </label>
+          <p class="rmp-notice">
+            <?php echo ( esc_html__( 'If enabled negative ratings will be counted only if user leaves a feedback.', 'rate-my-post' ) ); ?>.
           </p>
         </div>
       </td>
@@ -326,6 +350,37 @@
     </tr>
   </table>
   <hr class="rmp-divider" />
+  <!-- CPT Settings -->
+  <h2 class="rmp-admin-title"><?php echo ( esc_html__( 'Custom Post Types', 'rate-my-post' ) ); ?></h2>
+  <div class="rmp-option-group">
+    <label class="rmp-label" for="rmp-custom-post-types-rating">
+      <?php echo ( esc_html__( 'Add rating widget automatically to custom post types', 'rate-my-post' ) ); ?>:
+    </label>
+    <input type="text" class="form-control rmp-settings-input" id="rmp-custom-post-types-rating" value="<?php echo esc_html( implode(',', $rmp_options['cptRating'] ) ); ?>">
+    <p class="rmp-notice">
+      <?php echo ( esc_html__( 'Insert comma separated post types. Registered custom post types', 'rate-my-post' ) ); ?>:
+      <?php if ( Rate_My_Post_Admin_Helper::custom_post_types() !== false ): ?>
+        <span class="rmp-cpt-detect" id="rmp-cpt-rating"><?php echo Rate_My_Post_Admin_Helper::custom_post_types(); ?></span>
+      <?php else: ?>
+        <span>/</span>
+      <?php endif; ?>
+    </p>
+  </div>
+  <div class="rmp-option-group">
+    <label class="rmp-label" for="rmp-custom-post-types-result">
+      <?php echo ( esc_html__( 'Add result widget automatically to custom post types', 'rate-my-post' ) ); ?>:
+    </label>
+    <input type="text" class="form-control rmp-settings-input" id="rmp-custom-post-types-result" value="<?php echo esc_html( implode(',', $rmp_options['cptResult'] ) ); ?>">
+    <p class="rmp-notice">
+      <?php echo ( esc_html__( 'Insert comma separated post types. Registered custom post types', 'rate-my-post' ) ); ?>:
+      <?php if ( Rate_My_Post_Admin_Helper::custom_post_types() !== false ): ?>
+        <span class="rmp-cpt-detect" id="rmp-cpt-result"><?php echo Rate_My_Post_Admin_Helper::custom_post_types(); ?></span>
+      <?php else: ?>
+        <span>/</span>
+      <?php endif; ?>
+    </p>
+  </div>
+  <hr class="rmp-divider" />
   <!-- ADVANCED SETTINGS -->
   <h2 class="rmp-admin-title"><?php echo ( esc_html__( 'Advanced Settings', 'rate-my-post' ) ); ?></h2>
   <table id="rmp-settings-advanced-table">
@@ -362,6 +417,17 @@
           </label>
           <p class="rmp-notice">
             <?php echo ( esc_html__( 'Plugin uses FontAwesome 4 to display icons (stars, thumbs etc.). If your theme or plugins load FontAwesome 4 enable this feature for better performance. Do not enable if you do not know what you are doing', 'rate-my-post' ) ); ?>.
+          </p>
+        </div>
+      </td>
+      <td>
+        <div class="rmp-option-group">
+          <input id="rmp-uninstall-wipe" type="checkbox" <?php echo ($rmp_options['wipeOnUninstall'] === 2) ? 'checked':""; ?>>
+          <label class="rmp-label" for="rmp-uninstall-wipe">
+            <?php echo ( esc_html__( 'Delete all plugin data on uninstall', 'rate-my-post' ) ); ?>
+          </label>
+          <p class="rmp-notice">
+            <?php echo ( esc_html__( 'If enabled all plugin data (settings, customization, vote count, rating and feedback) will be deleted when you uninstall the plugin', 'rate-my-post' ) ); ?>.
           </p>
         </div>
       </td>

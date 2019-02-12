@@ -98,6 +98,19 @@ class Rate_My_Post_Admin {
 	  die();
 	}
 
+	//---------------------------------------------------
+	// DELETE FEEDBACK - AJAX
+	//---------------------------------------------------
+	public function delete_feedback() {
+	  if ( wp_doing_ajax() && current_user_can('edit_posts') ) {
+	    $postID = intval( $_POST['postID'] );
+	    //delete feedback
+			delete_post_meta( $postID, 'rmp_feedback_val' );
+	    echo esc_html__( 'Feedback successfully deleted!');
+	  };
+	  die();
+	}
+
   //---------------------------------------------------
   // MENU SECTION
   //---------------------------------------------------

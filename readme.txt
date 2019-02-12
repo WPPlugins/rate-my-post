@@ -3,7 +3,7 @@ Contributors: blazk
 Tags: Rate Post, Rate Page, Star Rating, Post Feedback, Page Feedback, Responsive Star Rating, Lightweight Post Rating, Ajax Post Rating, Post Rating Analytics, Post Rating, Rich Snippet
 Requires at least: 4.0
 Tested up to: 5.0
-Stable tag: 2.1.3
+Stable tag: 2.2.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -27,33 +27,39 @@ What sets Rate my Post apart from other WordPress rating plugins is its simplici
 
 4. Option to show results above post/page content or add results manually with shortcode: [ratemypost-result]
 
-5. Exclude ratings from certain pages and posts - such as About Us page etc.
+5. Option to automatically include rating and result widget to custom post types
 
-6. All texts and colors can be easily changed in plugin settings
+6. Exclude ratings from certain pages and posts - such as About Us page etc.
 
-7. Option to add structured data for Rich Snippets to be displayed in search engines
+7. All texts and colors can be easily changed in plugin settings
 
-8. Option to get email when a post is rated
+8. Option to add structured data for Rich Snippets to be displayed in search engines
 
-9. Prevent double votes with cookies
+9. Option to get email when a post is rated
 
-10. Analytics section with data about votes, average ratings and feedbacks
+10. Option to prevent accidental votes on mobile
 
-11. Enables you to manipulate votes from backend
+11. Prevent double votes with cookies
 
-12. Option to hide average rating
+12. Analytics section with data about votes, average ratings and feedbacks
 
-13. Option to color the stars in rating widget with average rating
+13. Enables you to manipulate votes from backend
 
-14. Option to show half stars
+14. Option to hide average rating
 
-15. Option to show descriptive ratings while users hover on stars
+15. Option to color the stars in rating widget with average rating
 
-16. Option to disable headings for compatibility with table of contents plugins
+16. Option to show half stars
 
-17. Option to track votes with Google Analytics - tested with GA Google Analytics, MonsterInsights and Google Analytics by ShareThis plugins, but might also work with others.
+17. Option to show descriptive ratings while users hover on stars
 
-18. You can define what is a negative rating to use the feedback widget and social widget
+18. Option to disable headings for compatibility with table of contents plugins
+
+19. Option to track votes with Google Analytics - tested with GA Google Analytics, MonsterInsights and Google Analytics by ShareThis plugins, but might also work with others.
+
+20. Option  to track votes with Matomo
+
+21. You can define what is a negative rating to use the feedback widget and social widget
 
 **Feedback Widget Features:**
 
@@ -66,6 +72,8 @@ What sets Rate my Post apart from other WordPress rating plugins is its simplici
 4. Feedback is not posted publicly - it is available only to you
 
 5. Option to get an email if somebody leaves you feedback
+
+6. Option to only count negative votes if feedback is left
 
 **Social Widget Features:**
 
@@ -99,6 +107,8 @@ What sets Rate my Post apart from other WordPress rating plugins is its simplici
 
 1. German translations thanks to Stefan (smik2002)
 
+2. Portuguese (Brazil) translations thanks to Douglas (douglasferraz89)
+
 == Installation ==
 
 1. Unzip the plugin file
@@ -115,7 +125,7 @@ For support please use the support forum.
 Drop me a line in the support forum and we can discuss it.
 = Does it work with multilingual websites? =
 Yes, the plugin is fully compatible with multilingual websites. If you are planning to use the plugin on a multilingual website enable Multilingual website compatibility mode in the settings and then translate strings through your plugin for translations.
-= Do I have to translate the plugin if my website uses langauge other than English? =
+= Do I have to translate the plugin if my website uses language other than English? =
 Not necessarily because the plugin allows you to customize all frontend strings in the options. However, backend strings can only be translated by generating PO translations.
 
 == Screenshots ==
@@ -129,6 +139,18 @@ Not necessarily because the plugin allows you to customize all frontend strings 
 7. Manipulate Votes
 
 == Changelog ==
+
+= 2.2.0 =
+* New feature: Automatically add rating and/or result widget to custom post types
+* New feature: Option to only count negative votes if feedback is left
+* New feature: Option to prevent accidental votes on mobile (button to confirm rating)
+* New feature: Event tracking via Matomo thanks to smik2002
+* Improvement: Feedback can be easily deleted by clicking a button in meta box
+* Improvement: Better compatibility with older browsers such as IE
+* New feature: Option to delete all plugin data on uninstall
+* Improvement: Added non-minified js and css for developers - not used by the plugin
+* User request: Add class to rating widget if cookie is present
+* Portuguese (Brazil) translations thanks to douglasferraz89
 
 = 2.1.3 =
 * Bug fix: iOS requires double tap if hover texts are enabled

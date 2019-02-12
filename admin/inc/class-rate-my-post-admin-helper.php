@@ -27,6 +27,33 @@ class Rate_My_Post_Admin_Helper {
     return $queriablePostTypes;
    }
 
+   //returns a string of custom post types or false if none - used in plugin options
+   public static function custom_post_types() {
+     $args = array(
+       'public'       => true,
+     );
+     $registeredPostTypes = get_post_types( $args );
+     //remove default wordpress post types
+     if ( array_search('attachment', $registeredPostTypes ) !== false ) {
+       unset($registeredPostTypes['attachment']);
+     }
+     if ( array_search('page', $registeredPostTypes ) !== false ) {
+       unset($registeredPostTypes['page']);
+     }
+     if ( array_search('post', $registeredPostTypes ) !== false ) {
+       unset($registeredPostTypes['post']);
+     }
+
+     //array of custom post types
+     $customPostTypes = array_values($registeredPostTypes);
+     if ( !empty( $customPostTypes ) ) {
+       //return a string of custom post types, shorten it before just in case somebody has million custom post types registered
+       return substr( implode(', ', $customPostTypes), 0, 100 );
+     } else { //array is empty - no custom post types
+       return false;
+     }
+   }
+
    //feedback for meta boxes
    public static function feedbacks() {
      $feedback = get_post_meta( get_the_id(), 'rmp_feedback_val', true );
@@ -138,7 +165,7 @@ class Rate_My_Post_Admin_Helper {
       return intval($value);
     } elseif ( in_array( $key,self::$optionsUrl ) ) {
         return esc_url( str_replace(' ', '', $value ) );
-    } elseif ( $key === 'exclude' ) {
+    } elseif ( $key === 'exclude' ) { //exclude is an array
         $new_array = array();
         $input_numbers = explode( ',',( $value ) );
         foreach ( $input_numbers as $input_number ) {
@@ -148,6 +175,16 @@ class Rate_My_Post_Admin_Helper {
           }
         }
         return $new_array;
+    } elseif( $key === 'cptRating' || $key === 'cptResult' ) { //cpt rating and cpt result are arrays
+      $sanitized_array = array();
+      $cptArray = explode( ',',( $value ) );
+      foreach ( $cptArray as $cpt ) {
+        $cpt = sanitize_text_field( $cpt );
+        if ( $cpt !== '' ) {
+          $sanitized_array[] = $cpt;
+        }
+      }
+      return $sanitized_array;
     } else {
       return '';
     }
@@ -194,6 +231,11 @@ class Rate_My_Post_Admin_Helper {
       'multiLingual'        => 1,
       'noFontawesome'       => 1,
       'analytics'           => 1,
+      'cptRating'           => array(),
+      'cptResult'           => array(),
+      'limitedNegCount'     => 1,
+      'preventAccidental'   => 1,
+      'wipeOnUninstall'     => 1,
     );
     return $rmp_options;
   }
@@ -221,6 +263,9 @@ class Rate_My_Post_Admin_Helper {
     'multiLingual',
     'noFontawesome',
     'analytics',
+    'limitedNegCount',
+    'preventAccidental',
+    'wipeOnUninstall',
   );
 
   //url options
@@ -274,6 +319,7 @@ class Rate_My_Post_Admin_Helper {
       'backgroundColor'       => '',
       'iconMargin'            => '',
       'customResultsText'     => '',
+      'submitButtonText'      => 'Submit Rating',
 
     );
     return $rmp_customize_strings;

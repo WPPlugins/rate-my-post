@@ -16,6 +16,16 @@
   margin-bottom: 0px;
 }
 
+#rmp-feedback-title-meta-box {
+  font-size: 18px;
+}
+
+.rmp-cpt-detect {
+  color: #3399ff;
+  cursor: pointer;
+  font-weight: bold;
+}
+
 /*Save and reset buttons*/
 
 #update-rating, #rmp-save-settings, #rmp-save-customization {
@@ -53,7 +63,7 @@
   margin-top: 10px;
 }
 
-#rmp-reset-settings, #rmp-reset-customization {
+#rmp-reset-settings, #rmp-reset-customization, #delete-feedback {
   background: #eb092b;
   background-image: -webkit-linear-gradient(top, #eb092b, #d90f3e);
   background-image: -moz-linear-gradient(top, #eb092b, #d90f3e);
@@ -69,7 +79,7 @@
   text-decoration: none;
 }
 
-#rmp-reset-settings:hover, #rmp-reset-customization:hover {
+#rmp-reset-settings:hover, #rmp-reset-customization:hover, #delete-feedback:hover {
   background: #f6092c;
   background-image: -webkit-linear-gradient(top, #f6092c, #ee1144);
   background-image: -moz-linear-gradient(top, #f6092c, #ee1144);
