@@ -403,7 +403,7 @@
             <?php echo ( esc_html__( 'Multilingual website compatibility mode', 'rate-my-post' ) ); ?>
           </label>
           <p class="rmp-notice">
-            <?php echo ( esc_html__( 'If your website is available in multiple languages enable this option. You will not be able to customize strings in the customize section. Instead customize strings through your plugin for translations' ) ); ?>.
+            <?php echo ( esc_html__( 'If your website is available in multiple languages enable this option. You will not be able to customize strings in the customize section. Instead customize strings through your plugin for translations', 'rate-my-post' ) ); ?>.
           </p>
         </div>
       </td>
@@ -420,6 +420,19 @@
           </p>
         </div>
       </td>
+      <td>
+        <div class="rmp-option-group">
+          <input id="rmp-load-modernizr" type="checkbox" <?php echo ($rmp_options['loadModernizr'] === 2) ? 'checked':""; ?>>
+          <label class="rmp-label" for="rmp-load-modernizr">
+            <?php echo ( esc_html__( 'Load Modernizr', 'rate-my-post' ) ); ?>
+          </label>
+          <p class="rmp-notice">
+            <?php echo ( esc_html__( 'Modernizr is used for better compatibility with very old browsers. If your theme or plugins load Modernizr, this feature in rare cases causes conflicts. It is recommended that you test your website after enabling', 'rate-my-post' ) ); ?>.
+          </p>
+        </div>
+      </td>
+    </tr>
+    <tr>
       <td>
         <div class="rmp-option-group">
           <input id="rmp-uninstall-wipe" type="checkbox" <?php echo ($rmp_options['wipeOnUninstall'] === 2) ? 'checked':""; ?>>

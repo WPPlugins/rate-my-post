@@ -205,6 +205,12 @@ jQuery( document ).ready( function( $ ) {
 			$wipeOnUninstall = 1;
 		};
 
+    if ( $('input#rmp-load-modernizr').is(':checked') ) {
+			$loadModernizr = 2;
+		} else {
+			$loadModernizr = 1;
+		};
+
     $icontype = $('select#rmp-icon-type').val();
     $positiveNegative = $('input#rmp-negative-positive').val();
 		//get values of text fields
@@ -258,6 +264,7 @@ jQuery( document ).ready( function( $ ) {
           limitedNegCount:     $limitedNegCount,
           preventAccidental:   $preventAccidental,
           wipeOnUninstall:     $wipeOnUninstall,
+          loadModernizr:       $loadModernizr,
 			},
 			success: function (result) {
 				$('#rmp-options-update-alert').text(result);

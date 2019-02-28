@@ -107,19 +107,25 @@ class Rate_My_Post_Public {
       if( $rmp_options['posts'] === 2 && is_singular('post') ) {
         wp_enqueue_script( $this->rate_my_post );
         wp_enqueue_script( 'rmp-cookie-js' );
-				wp_enqueue_script( 'rmp-modernizr-js' );
+				if ( $rmp_options['loadModernizr'] === 2 ) {
+					wp_enqueue_script( 'rmp-modernizr-js' );
+				}
       }
 			//include rmp in custom post types is on
       if( !empty( $rmp_options['cptRating'] ) && is_singular( $rmp_options['cptRating'] ) ) {
         wp_enqueue_script( $this->rate_my_post );
         wp_enqueue_script( 'rmp-cookie-js' );
-				wp_enqueue_script( 'rmp-modernizr-js' );
+				if ( $rmp_options['loadModernizr'] === 2 ) {
+					wp_enqueue_script( 'rmp-modernizr-js' );
+				}
       }
       //include rmp in every page is on
       if( $rmp_options['pages'] === 2 && is_page() ) {
         wp_enqueue_script( $this->rate_my_post );
         wp_enqueue_script( 'rmp-cookie-js' );
-				wp_enqueue_script( 'rmp-modernizr-js' );
+				if ( $rmp_options['loadModernizr'] === 2 ) {
+					wp_enqueue_script( 'rmp-modernizr-js' );
+				}
       }
 	}
 
@@ -155,12 +161,15 @@ class Rate_My_Post_Public {
 	  wp_enqueue_style( $this->rate_my_post );
 	  wp_enqueue_script( $this->rate_my_post );
 	  wp_enqueue_script( 'rmp-cookie-js' );
-		wp_enqueue_script( 'rmp-modernizr-js' );
 		wp_add_inline_style( $this->rate_my_post, Rate_My_Post_Public_Helper::internal_css() );
 		//font awesome if required
 		$rmp_options = get_option( 'rmp_options' );
 		if( $rmp_options['noFontawesome'] !== 2 ) {
 			wp_enqueue_style( 'rmp-font-awesome' );
+		}
+		//modernizr if enabled 
+		if ( $rmp_options['loadModernizr'] === 2 ) {
+			wp_enqueue_script( 'rmp-modernizr-js' );
 		}
 	  //output
 		ob_start();

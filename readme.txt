@@ -1,9 +1,9 @@
 === Rate my Post - WP Post Rating ===
 Contributors: blazk
 Tags: Rate Post, Rate Page, Star Rating, Post Feedback, Page Feedback, Responsive Star Rating, Lightweight Post Rating, Ajax Post Rating, Post Rating Analytics, Post Rating, Rich Snippet
-Requires at least: 4.0
-Tested up to: 5.0
-Stable tag: 2.2.0
+Requires at least: 4.7.0
+Tested up to: 5.1
+Stable tag: 2.2.1
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -139,6 +139,11 @@ Not necessarily because the plugin allows you to customize all frontend strings 
 7. Manipulate Votes
 
 == Changelog ==
+
+= 2.2.1 =
+* Bug fix: Different handling of cookies as current implementation in rare cases (server configurations) caused errors in case that too many cookies were present in user's browser
+* Bug fix: Modernizr library is optional as it conflicts with some themes
+* Other minor bug fixes
 
 = 2.2.0 =
 * New feature: Automatically add rating and/or result widget to custom post types

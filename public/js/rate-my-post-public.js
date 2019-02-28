@@ -1,18 +1,33 @@
 jQuery( document ).ready( function( $ ) {
   //remove cookies depending on the settings
   if( rmp_frontend.cookieDisable == 2 ) {
-    Cookies.remove( 'rmp-rate' + rmp_frontend.postID );
+    Cookies.remove( 'rmp-rate' );
   };
 
   //check for cookie on page load and append class
-  $rmpCookie = Cookies.get('rmp-rate' + rmp_frontend.postID);
-  if( $rmpCookie == 1 ) {
+  if( !rmp_can_vote() ) {
     //add class to the main div if user wants to hide it - here we could also disable interaction with the widget?
     $(".rmp-main").addClass("rmp-rated");
   }
 
   //interaction is possible on page load
   $noInteract = false;
+
+  //Browser support for backgroundcliptext
+  //check if modernizr library exists
+  if ( typeof Modernizr === 'undefined' ) {
+    //no modernizr library - we proceed as that backgroundcliptext is supported in browser
+    $allowBackgroundClipText = true;
+  } else {
+    //modernizr library is present but we don't know if it supports backgroundcliptext
+    if ( typeof Modernizr.backgroundcliptext === 'undefined' ) {
+      //library does not support backgroundcliptext - proceed as that it's supported in browser
+      $allowBackgroundClipText = true;
+    } else {
+      //background cliptext support is retrieved from modernizr library
+      $allowBackgroundClipText = Modernizr.backgroundcliptext;
+    }
+  }
 
   //load results for each post via ajax
   $.ajax({
@@ -95,8 +110,7 @@ jQuery( document ).ready( function( $ ) {
        } else { //not a touch device, save rating
          //check for limited negative count
          if (rmp_frontend.limitedNegCount == 2 && ratingValue <= rmp_frontend.positiveNegative && rmp_frontend.feedback == 2 ) {
-           $rmpCookie = Cookies.get('rmp-rate' + rmp_frontend.postID);
-           if( $rmpCookie != 1 ) {
+           if( rmp_can_vote() ) {
              feedback_social_view();
            } else {
              cookie_prevent_interaction();
@@ -108,8 +122,7 @@ jQuery( document ).ready( function( $ ) {
      } else if ( rmp_frontend.limitedNegCount == 2 &&  rmp_frontend.preventAccidental != 2 ) { //only count negative if feedback is left - prevent accidental votes must be disabled
        if ( ratingValue <= rmp_frontend.positiveNegative && rmp_frontend.feedback == 2 ) { //don't save rating just yet
          //check for cookies
-         $rmpCookie = Cookies.get('rmp-rate' + rmp_frontend.postID);
-         if( $rmpCookie != 1 ) {
+         if( rmp_can_vote() ) {
            feedback_social_view();
          } else {
            cookie_prevent_interaction();
@@ -125,8 +138,7 @@ jQuery( document ).ready( function( $ ) {
     $('#prevent-accidental-button').hide();
     //check for limited negative count
     if (rmp_frontend.limitedNegCount == 2 && ratingValue <= rmp_frontend.positiveNegative && rmp_frontend.feedback == 2 ) {
-      $rmpCookie = Cookies.get('rmp-rate' + rmp_frontend.postID);
-      if( $rmpCookie != 1 ) {
+      if( rmp_can_vote() ) {
         feedback_social_view();
       } else {
         cookie_prevent_interaction();
@@ -181,7 +193,7 @@ jQuery( document ).ready( function( $ ) {
       $('.rmp-main .rmp-rate-view #voting-results #votes ').text(votesNumber);
       $('.rmp-main .rmp-rate-view #voting-results #rating').text(avgRating);
       //color the rating widget according to the rating with disabled half stars
-      if( ( rmp_frontend.ratingWidgetResult == 2 && rmp_frontend.halfStars != 2 ) || ( !Modernizr.backgroundcliptext &&  rmp_frontend.ratingWidgetResult == 2 ) ) {
+      if( ( rmp_frontend.ratingWidgetResult == 2 && rmp_frontend.halfStars != 2 ) || ( !$allowBackgroundClipText &&  rmp_frontend.ratingWidgetResult == 2 ) ) {
         $('#rmp-stars li').parent().children('li.star').each(function(e){
           if ( e < Math.round( avgRating ) ) {
             $(this).addClass('widget-stars-highlight');
@@ -189,7 +201,7 @@ jQuery( document ).ready( function( $ ) {
         });
       };
       //color the rating widget according to the rating with enabled half stars
-      if( rmp_frontend.ratingWidgetResult == 2 && rmp_frontend.halfStars == 2 && Modernizr.backgroundcliptext ) {
+      if( rmp_frontend.ratingWidgetResult == 2 && rmp_frontend.halfStars == 2 && $allowBackgroundClipText ) {
           //check if half star is required
           $halfstar = halfstar_required(avgRating);
 
@@ -217,7 +229,7 @@ jQuery( document ).ready( function( $ ) {
         //show stars in results widget
         $('.rmp-results .star-result').removeClass('rmp-no-display');
         //color the stars in results widget - half stars enabled
-        if ( rmp_frontend.halfStars == 2 && Modernizr.backgroundcliptext ) {
+        if ( rmp_frontend.halfStars == 2 && $allowBackgroundClipText ) {
           $halfstar = halfstar_required(avgRating);
           $('.rmp-results .star-result').children('.fa').each(function(e){
             //remove star highlight - maybe we are updating live and star is not required anymore
@@ -264,10 +276,8 @@ jQuery( document ).ready( function( $ ) {
     //don't allow interaction with the widget anymore
     $('.rating-stars ul > li.star > i.fa').css( 'cursor', 'default' );
     //check or push cookie
-    $rmpCookie = Cookies.get('rmp-rate' + rmp_frontend.postID);
-
-    if( $rmpCookie != 1 ) {
-      Cookies.set('rmp-rate' + rmp_frontend.postID, 1, { expires: 60 });
+    if( rmp_can_vote() ) {
+      rmp_set_cookie();
       $noInteract = true;
       //hide descriptive rating if Show star hover texts is enabled
       if( rmp_frontend.hoverTexts == 2 ) {
@@ -382,6 +392,51 @@ jQuery( document ).ready( function( $ ) {
       }
     } else { //half star is not required since there are no decimals
       return false;
+    }
+  }
+
+  //function to set cookie
+  function rmp_set_cookie() {
+    //check for existing cookie
+    $rmpCookie = Cookies.get('rmp-rate');
+    if(typeof $rmpCookie === 'undefined') {
+      //set a cookie
+      Cookies.set('rmp-rate', rmp_frontend.postID, { expires: 20 });
+    } else {
+      //remove cookie
+      Cookies.remove('rmp-rate');
+      //cookie is already present
+      $postIds = $rmpCookie.split(',');
+      //check length of array and remove if necessary
+      if ($postIds.length >= 20){
+        //don't allow more than 20 ids in array that goes in cookie
+        $postIds.shift();
+      }
+      $postIds.push(rmp_frontend.postID);
+      $postIds = $postIds.toString();
+      Cookies.set('rmp-rate', $postIds, { expires: 20 });
+    }
+  }
+
+  //function to detect if user already voted
+  function rmp_can_vote() {
+    $rmpCookie = Cookies.get('rmp-rate');
+    if(typeof $rmpCookie === 'undefined') {
+      return true;
+    } else {
+      //let's check if user voted this post
+      $canVote = true; //set to true
+      $postIds = $rmpCookie.split(',');
+      for (var rmpCount = 0; rmpCount < $postIds.length; rmpCount++) {
+        if( $postIds[rmpCount] === rmp_frontend.postID ) {
+          $canVote = false;
+          break;
+        }
+        if(rmpCount === 25) { //shouldn't be possible but just in case to avoid some very long loops
+          break;
+        }
+      }
+      return $canVote;
     }
   }
 

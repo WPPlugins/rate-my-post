@@ -236,6 +236,7 @@ class Rate_My_Post_Admin_Helper {
       'limitedNegCount'     => 1,
       'preventAccidental'   => 1,
       'wipeOnUninstall'     => 1,
+      'loadModernizr'       => 1,
     );
     return $rmp_options;
   }
@@ -266,6 +267,7 @@ class Rate_My_Post_Admin_Helper {
     'limitedNegCount',
     'preventAccidental',
     'wipeOnUninstall',
+    'loadModernizr',
   );
 
   //url options
