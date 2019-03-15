@@ -167,21 +167,17 @@ class Rate_My_Post_Public {
 		if( $rmp_options['noFontawesome'] !== 2 ) {
 			wp_enqueue_style( 'rmp-font-awesome' );
 		}
-		//modernizr if enabled 
+		//modernizr if enabled
 		if ( $rmp_options['loadModernizr'] === 2 ) {
 			wp_enqueue_script( 'rmp-modernizr-js' );
 		}
 	  //output
-		ob_start();
-		include_once plugin_dir_path( __FILE__ ) . 'partials/rmp-star-rating-widget.php';
-		return ob_get_clean();
+		return $this->shortcode_get_the_rating_widget();
 	}
 
 	//result widget output
 	public function result_widget_shortcode() {
-		ob_start();
-		include_once plugin_dir_path( __FILE__ ) . 'partials/rmp-result-widget.php';
-		return ob_get_clean();
+		return $this->shortcode_get_the_results_widget();
 	}
 
 	//---------------------------------------------------
@@ -190,65 +186,23 @@ class Rate_My_Post_Public {
 
 	public function rating_widget_every_post_page( $content ) {
 	  $rmp_options = get_option( 'rmp_options' );
-	  //some posts/pages have to be exluded
-	  if ( !empty( $rmp_options['exclude'] ) ) {
-	    //add to every post but not to excluded ones
-	    if ( $rmp_options['posts'] === 2 && is_singular('post') && !is_single( $rmp_options['exclude'] ) ) {
-				ob_start();
-				include plugin_dir_path( __FILE__ ) . 'partials/rmp-star-rating-widget.php';
-				$rmp_content = ob_get_clean();
-	      $content .= $rmp_content;
-	      return $content;
-
-	    } elseif ( $rmp_options['pages'] === 2 && is_page() && !is_page( $rmp_options['exclude'] ) ) {
-	      //add to every page but not to excluded ones
-				ob_start();
-				include plugin_dir_path( __FILE__ ) . 'partials/rmp-star-rating-widget.php';
-				$rmp_content = ob_get_clean();
-	      $content .= $rmp_content;
-	      return $content;
-
-	    } elseif ( !empty( $rmp_options['cptRating'] ) && is_singular( $rmp_options['cptRating'] ) && !is_single( $rmp_options['exclude'] ) ) { //custom post types
-				ob_start();
-				include plugin_dir_path( __FILE__ ) . 'partials/rmp-star-rating-widget.php';
-				$rmp_content = ob_get_clean();
-	      $content .= $rmp_content;
-	      return $content;
-
-			} else {
-	      //just return the content
-	      return $content;
-	    }
-	  //nothing to exclude - the excluded array is empty
-	  } else {
-	    //add to every post
-	    if ( $rmp_options['posts'] === 2 && is_singular('post') ) {
-				ob_start();
-				include plugin_dir_path( __FILE__ ) . 'partials/rmp-star-rating-widget.php';
-				$rmp_content = ob_get_clean();
-	      $content .= $rmp_content;
-	      return $content;
-
-	    } elseif ( $rmp_options['pages'] === 2 && is_page() ) {
-	      //add to every page
-				ob_start();
-				include plugin_dir_path( __FILE__ ) . 'partials/rmp-star-rating-widget.php';
-				$rmp_content = ob_get_clean();
-	      $content .= $rmp_content;
-	      return $content;
-
-	    } elseif ( !empty( $rmp_options['cptRating'] ) && is_singular( $rmp_options['cptRating'] ) ) { //custom post types
-				ob_start();
-				include plugin_dir_path( __FILE__ ) . 'partials/rmp-star-rating-widget.php';
-				$rmp_content = ob_get_clean();
-	      $content .= $rmp_content;
-	      return $content;
-
-			} else {
-	      //just return the content
-	      return $content;
-	    }
-	  }
+		//if we pass an empty array all posts of certain type will be excluded - there must some better way of doing this?
+		if ( empty( $rmp_options['exclude'] ) ) {
+			$rmp_options['exclude'] = 'rmp-dummy-post';
+		}
+    //add to every post but not to excluded ones
+    if ( $rmp_options['posts'] === 2 && is_singular('post') && !is_single( $rmp_options['exclude'] ) ) {
+      $content .= $this->get_the_rating_widget();
+      return $content;
+    } elseif ( $rmp_options['pages'] === 2 && is_page() && !is_page( $rmp_options['exclude'] ) ) { //add to every page but not to excluded ones
+      $content .= $this->get_the_rating_widget();
+      return $content;
+    } elseif ( !empty( $rmp_options['cptRating'] ) && is_singular( $rmp_options['cptRating'] ) && !is_single( $rmp_options['exclude'] ) ) { //custom post types except excluded ones
+      $content .= $this->get_the_rating_widget();
+      return $content;
+		} else { //just return the content
+      return $content;
+    }
 	}
 
 	//---------------------------------------------------
@@ -257,64 +211,26 @@ class Rate_My_Post_Public {
 
 	public function result_widget_every_post_page( $content ) {
 	  $rmp_options = get_option( 'rmp_options' );
-	  //some posts/pages have to be exluded
-	  if ( !empty( $rmp_options['exclude'] ) ) {
-	    //add to every post but not to excluded ones
-	    if ( $rmp_options['resultPost'] === 2 && is_singular('post') && !is_single( $rmp_options['exclude'] ) ) {
-				ob_start();
-				include plugin_dir_path( __FILE__ ) . 'partials/rmp-result-widget.php';
-				$rmp_result_content = ob_get_clean();
-	      $fullContent = $rmp_result_content . $content;
-	      return $fullContent;
-
-	    } elseif ( $rmp_options['resultPages'] === 2 && is_page() && !is_page( $rmp_options['exclude'] ) ) {
-	      //add to every page but not to excluded ones
-				ob_start();
-				include plugin_dir_path( __FILE__ ) . 'partials/rmp-result-widget.php';
-				$rmp_result_content = ob_get_clean();
-	      $fullContent = $rmp_result_content . $content;
-	      return $fullContent;
-
-	    } elseif ( !empty( $rmp_options['cptResult'] ) && is_singular( $rmp_options['cptResult'] ) && !is_single( $rmp_options['exclude'] ) ) { //custom post types
-				ob_start();
-				include plugin_dir_path( __FILE__ ) . 'partials/rmp-result-widget.php';
-				$rmp_result_content = ob_get_clean();
-	      $fullContent = $rmp_result_content . $content;
-	      return $fullContent;
-
-			} else {
-	      //just return the content
-	      return $content;
-	    }
-	  //nothing to exclude - the excluded array is empty
-	  } else {
-	    //add to every post
-	    if ( $rmp_options['resultPost'] === 2 && is_singular('post') ) {
-				ob_start();
-				include plugin_dir_path( __FILE__ ) . 'partials/rmp-result-widget.php';
-				$rmp_result_content = ob_get_clean();
-	      $fullContent = $rmp_result_content . $content;
-	      return $fullContent;
-
-	    } elseif ( $rmp_options['resultPages'] === 2 && is_page() ) {
-	      //add to every page
-				ob_start();
-				include plugin_dir_path( __FILE__ ) . 'partials/rmp-result-widget.php';
-				$rmp_result_content = ob_get_clean();
-	      $fullContent = $rmp_result_content . $content;
-	      return $fullContent;
-	    } elseif ( !empty( $rmp_options['cptResult'] ) && is_singular( $rmp_options['cptResult'] ) ) { //custom post types
-				ob_start();
-				include plugin_dir_path( __FILE__ ) . 'partials/rmp-result-widget.php';
-				$rmp_result_content = ob_get_clean();
-	      $fullContent = $rmp_result_content . $content;
-	      return $fullContent;
-
-			} else {
-	      //just return the content
-	      return $content;
-	    }
-	  }
+		//if we pass an empty array all posts of certain type will be excluded - there must some better way of doing this?
+		if ( empty( $rmp_options['exclude'] ) ) {
+			$rmp_options['exclude'] = 'rmp-dummy-post';
+		}
+	  //add to every post but not to excluded ones
+    if ( $rmp_options['resultPost'] === 2 && is_singular('post') && !is_single( $rmp_options['exclude'] ) ) {
+			$rmp_result_content = $this->get_the_results_widget();
+      $fullContent = $rmp_result_content . $content;
+      return $fullContent;
+    } elseif ( $rmp_options['resultPages'] === 2 && is_page() && !is_page( $rmp_options['exclude'] ) ) { //add to every page but not to excluded ones
+			$rmp_result_content = $this->get_the_results_widget();
+      $fullContent = $rmp_result_content . $content;
+      return $fullContent;
+    } elseif ( !empty( $rmp_options['cptResult'] ) && is_singular( $rmp_options['cptResult'] ) && !is_single( $rmp_options['exclude'] ) ) { //custom post types except the excluded ones
+			$rmp_result_content = $this->get_the_results_widget();
+      $fullContent = $rmp_result_content . $content;
+      return $fullContent;
+		} else { //just return the content
+      return $content;
+    }
 	}
 
 	//---------------------------------------------------
@@ -356,34 +272,69 @@ class Rate_My_Post_Public {
 				//do nothing
 			} else {
 				//insert vote count to the database as post meta
-				if ( ! add_post_meta( $postID, 'rmp_vote_count', 1, true ) ) {
-					$currentVoteCount = intval( get_post_meta( $postID, 'rmp_vote_count', true ) );
-					$newVoteCount = intval( $currentVoteCount + 1 );
-					update_post_meta( $postID, 'rmp_vote_count', $newVoteCount );
-				}
+				$newVoteCount = $this->save_vote_count( $postID );
 				//insert rating sum to the database as post meta
-				if ( ! add_post_meta( $postID, 'rmp_rating_val_sum', $rating, true ) ) {
-					$currentRating = intval( get_post_meta( $postID, 'rmp_rating_val_sum', true ) );
-					$newRating = intval( $currentRating + $rating );
-					update_post_meta( $postID, 'rmp_rating_val_sum', $newRating );
-				}
+				$newRating = $this->save_rating( $postID, $rating );
 				//send email if enabled
-				if( $rmp_options['rate_email'] == 2 ) {
-				$to = get_bloginfo( 'admin_email' );
-				$subject = '[RMP]Somebody rated ' . get_the_title( $postID );
-				$message = get_the_title( $postID ) . ' was rated ' . $rating . ' and now has an average rating of ' . round( (get_post_meta( $postID, 'rmp_rating_val_sum', true ) / get_post_meta( $postID, 'rmp_vote_count', true ) ), 1 ) . ' based on ' . get_post_meta( $postID, 'rmp_vote_count', true ) . ' vote(s). See the post: ' . get_the_permalink( $postID );
-				wp_mail( $to, $subject, $message );
+				if ( $rmp_options['rate_email'] == 2 ) {
+					$this->send_email( $postID, $rating );
 				}
 				//recalculate rating and echo it
-				if ( isset($newVoteCount) && isset($newRating) ) { //this post has already been rated before
-					$avgRating = round( ($newRating / $newVoteCount), 1 );
+				if ( $newVoteCount && $newRating ) { //this post has already been rated before
+					$avgRating = round( ( $newRating / $newVoteCount ), 1 );
 					//echo number of votes and average rating
 					echo $newVoteCount . '||' . $avgRating;
-				} else { //this post is rated for the first time
+				} else { //this post is rated for the first time, just return 1 and actual rating
 					echo '1||' . $rating;
 				}
 			} //end of rating submited
 		};
+		die();
+	}
+
+	//---------------------------------------------------
+	// AMP PROCESS POST RATING
+	//---------------------------------------------------
+
+	public function process_rating_amp() {
+		$domain_url = ( isset( $_SERVER['HTTPS'] ) ? "https":"http" ) . "://$_SERVER[HTTP_HOST]";
+    header("Content-type: application/json");
+    header("Access-Control-Allow-Credentials: true");
+    header("Access-Control-Allow-Origin: *.ampproject.org");
+    header("AMP-Access-Control-Allow-Source-Origin: " . $domain_url );
+		if ( wp_doing_ajax() ) {
+			$rmp_options = get_option( 'rmp_options' );
+			if ( $rmp_options['ampCompatibility'] == 2 ) {
+				//get id of the actual post
+		    $postID = intval( $_POST['postID'] );
+				//post rating
+				$rating = intval( $_POST['star_rating'] );
+
+				if ( ! $rating ) {
+					//do nothing
+				} else {
+					//insert vote count to the database as post meta
+					$newVoteCount = $this->save_vote_count( $postID );
+					//insert rating sum to the database as post meta
+					$newRating = $this->save_rating( $postID, $rating );
+					//send email if enabled
+					if ( $rmp_options['rate_email'] == 2 ) {
+						$this->send_email( $postID, $rating );
+					}
+					//recalculate rating and echo it
+					if ( $newVoteCount && $newRating ) { //this post has already been rated before
+						$avgRating = round( ( $newRating / $newVoteCount ), 1 );
+						$postInfo = array( 'votes' =>  $newVoteCount, 'rating' => $avgRating );
+						echo json_encode( $postInfo );
+						//echo number of votes and average rating
+						//echo $newVoteCount . '||' . $avgRating;
+					} else { //this post is rated for the first time just return 1 as vote count and actual rating
+						 	$postInfo = array( 'votes' =>  1, 'rating' => $rating );
+	 						echo json_encode( $postInfo );
+				 	}
+				} //end of rating submited
+			}
+		}
 		die();
 	}
 
@@ -393,30 +344,125 @@ class Rate_My_Post_Public {
 
 	public function process_feedback() {
 		if ( wp_doing_ajax() ) {
-			//get id of the actual post
-	    $postID = intval( $_POST['postID'] );
-	    //get plugin options
+			//get plugin options
 	    $rmp_options = get_option( 'rmp_options' );
-			//sanitize feedback for security
-			$feedback = sanitize_text_field( $_POST['feedback'] );
-			//check that feedback is not empty
-			if ( str_replace(' ', '', $feedback) ) {
-			//insert feedback to database
-				if ( ! add_post_meta( $postID, 'rmp_feedback_val', '<b>Feedback:</b> ' . $feedback . '<br />', true ) ) {
-					$currentFeedback = get_post_meta( $postID, 'rmp_feedback_val', true );
-					$newFeedback = $currentFeedback . ' ' . '<b>Feedback:</b> ' . $feedback;
-					update_post_meta( $postID, 'rmp_feedback_val', $newFeedback . '<br />' );
-				}
-				//send email on feedback if enabled
-				if( $rmp_options['feedback_email'] == 2 ) {
-				$to = get_bloginfo( 'admin_email' );
-				$subject = '[RMP]Somebody left feedback on ' . get_the_title( $postID );
-				$message = 'Feedback on ' . get_the_title( $postID ) . ': ' . $feedback;
-				wp_mail( $to, $subject, $message);
+			//check that the feedback widget is actually enabled
+			if( $rmp_options['feedback'] === 2 ) {
+				//get id of the actual post
+		    $postID = intval( $_POST['postID'] );
+				//sanitize feedback for security
+				$feedback = sanitize_text_field( $_POST['feedback'] );
+				//check that feedback is not empty
+				if ( str_replace(' ', '', $feedback) ) {
+				//insert feedback to database
+					if ( ! add_post_meta( $postID, 'rmp_feedback_val', '<b>Feedback:</b> ' . $feedback . '<br />', true ) ) {
+						$currentFeedback = get_post_meta( $postID, 'rmp_feedback_val', true );
+						$newFeedback = $currentFeedback . ' ' . '<b>Feedback:</b> ' . $feedback;
+						update_post_meta( $postID, 'rmp_feedback_val', $newFeedback . '<br />' );
+					}
+					//send email on feedback if enabled
+					if( $rmp_options['feedback_email'] == 2 ) {
+						$to = get_bloginfo( 'admin_email' );
+						$subject = '[RMP]Somebody left feedback on ' . get_the_title( $postID );
+						$message = 'Feedback on ' . get_the_title( $postID ) . ': ' . $feedback;
+						wp_mail( $to, $subject, $message);
+					}
 				}
 			}
 		};
 		die();
+	}
+
+	//---------------------------------------------------
+	// METHODS FOR PROCESSING NEW VOTES
+	//---------------------------------------------------
+
+	//saves vote count to post meta
+	private function save_vote_count( $postID ) {
+		if ( ! add_post_meta( $postID, 'rmp_vote_count', 1, true ) ) {
+			$currentVoteCount = intval( get_post_meta( $postID, 'rmp_vote_count', true ) );
+			$newVoteCount = intval( $currentVoteCount + 1 );
+			update_post_meta( $postID, 'rmp_vote_count', $newVoteCount );
+			return $newVoteCount;
+		} else {
+			return false;
+		}
+	}
+
+	//saves rating to post meta
+	private function save_rating( $postID, $rating ) {
+		if ( ! add_post_meta( $postID, 'rmp_rating_val_sum', $rating, true ) ) {
+			$currentRating = intval( get_post_meta( $postID, 'rmp_rating_val_sum', true ) );
+			$newRating = intval( $currentRating + $rating );
+			update_post_meta( $postID, 'rmp_rating_val_sum', $newRating );
+			return $newRating;
+		} else {
+			return false;
+		}
+	}
+
+	//sends email on post rate
+	private function send_email( $postID, $rating ) {
+		$to = get_bloginfo( 'admin_email' );
+		$subject = '[RMP]Somebody rated ' . get_the_title( $postID );
+		$message = get_the_title( $postID ) . ' was rated ' . $rating . ' and now has an average rating of ' . round( (get_post_meta( $postID, 'rmp_rating_val_sum', true ) / get_post_meta( $postID, 'rmp_vote_count', true ) ), 1 ) . ' based on ' . get_post_meta( $postID, 'rmp_vote_count', true ) . ' vote(s). See the post: ' . get_the_permalink( $postID );
+		wp_mail( $to, $subject, $message );
+	}
+
+	//---------------------------------------------------
+	// METHODS FOR RETRIEVEING TEMPLATES
+	//---------------------------------------------------
+
+	//retrieves the rating widget template
+	private function get_the_rating_widget() {
+		if ( Rate_My_Post_Public_Helper::is_amp() ) { //amp detected and amp page served
+			ob_start();
+			include plugin_dir_path( __FILE__ ) . 'partials/rmp-star-rating-widget-amp.php';
+			return ob_get_clean();
+		} else { //amp not detected
+			ob_start();
+			include plugin_dir_path( __FILE__ ) . 'partials/rmp-star-rating-widget.php';
+			return ob_get_clean();
+		}
+	}
+
+	//retrieves the results widget template
+	private function get_the_results_widget() { //amp detected and amp page served
+		if ( Rate_My_Post_Public_Helper::is_amp() ) {
+			ob_start();
+			include plugin_dir_path( __FILE__ ) . 'partials/rmp-result-widget-amp.php';
+			return ob_get_clean();
+		} else { //amp not detected
+			ob_start();
+			include plugin_dir_path( __FILE__ ) . 'partials/rmp-result-widget.php';
+			return ob_get_clean();
+		}
+	}
+
+	//retrieves the rating widget template for shortcode
+	private function shortcode_get_the_rating_widget() {
+		if ( Rate_My_Post_Public_Helper::is_amp() ) { //amp detected and amp page served
+			ob_start();
+			include_once plugin_dir_path( __FILE__ ) . 'partials/rmp-star-rating-widget-amp.php';
+			return ob_get_clean();
+		} else { //amp not detected
+			ob_start();
+			include_once plugin_dir_path( __FILE__ ) . 'partials/rmp-star-rating-widget.php';
+			return ob_get_clean();
+		}
+	}
+
+	//retrieves the result widget template for shortcode
+	private function shortcode_get_the_results_widget() {
+		if ( Rate_My_Post_Public_Helper::is_amp() ) { //amp detected and amp page served
+			ob_start();
+			include_once plugin_dir_path( __FILE__ ) . 'partials/rmp-result-widget-amp.php';
+			return ob_get_clean();
+		} else { //amp not detected
+			ob_start();
+			include_once plugin_dir_path( __FILE__ ) . 'partials/rmp-result-widget.php';
+			return ob_get_clean();
+		}
 	}
 
 } //end of class

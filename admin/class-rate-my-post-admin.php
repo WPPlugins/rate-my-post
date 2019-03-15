@@ -51,11 +51,12 @@ class Rate_My_Post_Admin {
       $this->rate_my_post,
       'rmp_backend_update',
        array(
-         'admin_ajax' => admin_url( 'admin-ajax.php' ),
-         'postID'     => get_the_id(),
-				 'save'       => ( esc_html__( 'Saving', 'rate-my-post' ) ),
+         'admin_ajax' 				=> admin_url( 'admin-ajax.php' ),
+         'postID'     				=> get_the_id(),
+				 'save'       				=> ( esc_html__( 'Saving', 'rate-my-post' ) ),
          'resetConfirm'       => ( esc_html__( 'Are your sure you want to reset the settings?', 'rate-my-post' ) ),
 				 'resetConfirm'       => ( esc_html__( 'Are your sure you want to reset the customization options?', 'rate-my-post' ) ),
+				 'nonce'       				=> wp_create_nonce( 'rmp_admin_save' ),
         )
       );
 	}
@@ -77,7 +78,7 @@ class Rate_My_Post_Admin {
 	// ADMIN OR AUTHOR UPDATE RESULTS - AJAX
 	//---------------------------------------------------
 	public function backend_results_update() {
-	  if ( wp_doing_ajax() && current_user_can('edit_posts') ) {
+	  if ( wp_doing_ajax() && current_user_can('edit_posts') && wp_verify_nonce( $_POST['nonce'], 'rmp_admin_save' ) ) {
 	    $newVotes = intval( $_POST['votes'] );
 	    $newSum = intval( $_POST['sum'] );
 	    $newAvg = intval( ceil( $_POST['avg'] ) );
@@ -102,7 +103,7 @@ class Rate_My_Post_Admin {
 	// DELETE FEEDBACK - AJAX
 	//---------------------------------------------------
 	public function delete_feedback() {
-	  if ( wp_doing_ajax() && current_user_can('edit_posts') ) {
+	  if ( wp_doing_ajax() && current_user_can('edit_posts') && wp_verify_nonce( $_POST['nonce'], 'rmp_admin_save' ) ) {
 	    $postID = intval( $_POST['postID'] );
 	    //delete feedback
 			delete_post_meta( $postID, 'rmp_feedback_val' );
@@ -129,15 +130,20 @@ class Rate_My_Post_Admin {
   //---------------------------------------------------
   public function options_update() {
     //only admin can update options
-    if ( wp_doing_ajax() && current_user_can( 'manage_options' ) ) {
+    if ( wp_doing_ajax() && current_user_can( 'manage_options' ) && wp_verify_nonce( $_POST['nonce'], 'rmp_admin_save' ) ) {
       //default options
       $deafult_options = Rate_My_Post_Admin_Helper::default_options();
+			//check if POST array and default_options array have the same number of elements to avoid cache issues on update
+			if ( count( $deafult_options ) !== count( $_POST ) - 2 ) { //action and nonce in post request do not count
+				echo esc_html__( 'Error saving settings! Try clearing all caches, including your browser cache!', 'rate-my-post' );
+				die(); //do not proceed
+			}
       //we store new options in array
       $updated_options = array();
       //compare sent options via ajax to default options and generate an array if they match
       //IMPORTANT - AJAX KEYS MUST MATCH KEYS IN DATABASE
       foreach( $_POST as $key => $value ) {
-        if ( array_key_exists( $key,$deafult_options ) ) {
+        if ( array_key_exists( $key, $deafult_options ) ) {
           //sanitize options before saving them
           $value = Rate_My_Post_Admin_Helper::sanitize_options($key, $value);
           //push new options to array
@@ -159,7 +165,7 @@ class Rate_My_Post_Admin {
   //---------------------------------------------------
   public function options_reset() {
     //only admin can update options
-    if ( wp_doing_ajax() && current_user_can( 'manage_options' ) ) {
+    if ( wp_doing_ajax() && current_user_can( 'manage_options' && wp_verify_nonce( $_POST['nonce'], 'rmp_admin_save' ) ) ) {
       delete_option( 'rmp_options' );
       $default_options = Rate_My_Post_Admin_Helper::default_options();
       add_option( 'rmp_options', $default_options );
@@ -175,9 +181,14 @@ class Rate_My_Post_Admin {
   //---------------------------------------------------
   public function customization_update() {
     //only admin can update customization options
-      if ( wp_doing_ajax() && current_user_can( 'manage_options' ) ) {
+      if ( wp_doing_ajax() && current_user_can( 'manage_options' ) && wp_verify_nonce( $_POST['nonce'], 'rmp_admin_save' ) ) {
         //default customization
         $default_customization = Rate_My_Post_Admin_Helper::default_customization();
+				//check if POST array and $default_customization array have the same number of elements to avoid cache issues on update
+				if ( count( $default_customization ) !== count( $_POST ) - 2 ) { //action and nonce in post request do not count
+					echo esc_html__( 'Error saving settings! Try clearing all caches, including your browser cache!', 'rate-my-post' );
+					die(); //do not proceed
+				}
         //we store new customization in array
         $updated_customization = array();
         //compare sent customization via ajax to default customization and generate an array if they match
@@ -204,7 +215,7 @@ class Rate_My_Post_Admin {
   //---------------------------------------------------
   public function customization_reset() {
     //only admin can update customization options
-    if ( wp_doing_ajax() && current_user_can( 'manage_options' ) ) {
+    if ( wp_doing_ajax() && current_user_can( 'manage_options' ) && wp_verify_nonce( $_POST['nonce'], 'rmp_admin_save' ) ) {
       delete_option('rmp_customize_strings');
       $default_customization = Rate_My_Post_Admin_Helper::default_customization();
       add_option( 'rmp_customize_strings', $default_customization );

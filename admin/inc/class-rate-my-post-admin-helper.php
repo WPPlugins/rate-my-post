@@ -237,6 +237,7 @@ class Rate_My_Post_Admin_Helper {
       'preventAccidental'   => 1,
       'wipeOnUninstall'     => 1,
       'loadModernizr'       => 1,
+      'ampCompatibility'    => 1,
     );
     return $rmp_options;
   }
@@ -268,6 +269,7 @@ class Rate_My_Post_Admin_Helper {
     'preventAccidental',
     'wipeOnUninstall',
     'loadModernizr',
+    'ampCompatibility',
   );
 
   //url options

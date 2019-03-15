@@ -24,6 +24,8 @@
       <option value="1" <?php echo ($rmp_options['icon_type'] === 1) ? 'selected="selected"':""; ?>>Stars</option>
       <option value="2" <?php echo ($rmp_options['icon_type'] === 2) ? 'selected="selected"':""; ?>>Thumbs</option>
       <option value="3" <?php echo ($rmp_options['icon_type'] === 3) ? 'selected="selected"':""; ?>>Hearts</option>
+      <option value="4" <?php echo ($rmp_options['icon_type'] === 4) ? 'selected="selected"':""; ?>>Smileys</option>
+      <option value="5" <?php echo ($rmp_options['icon_type'] === 5) ? 'selected="selected"':""; ?>>Trophies</option>
     </select>
     <p class="rmp-notice">
       <?php echo ( esc_html__( 'Rate my Post supports the following icons: Stars, thumbs and hearts', 'rate-my-post' ) ); ?>.
@@ -441,6 +443,19 @@
           </label>
           <p class="rmp-notice">
             <?php echo ( esc_html__( 'If enabled all plugin data (settings, customization, vote count, rating and feedback) will be deleted when you uninstall the plugin', 'rate-my-post' ) ); ?>.
+          </p>
+        </div>
+      </td>
+      <td>
+        <div class="rmp-option-group">
+          <input id="rmp-amp-compatibility" type="checkbox" <?php echo ($rmp_options['ampCompatibility'] === 2) ? 'checked':""; ?>>
+          <label class="rmp-label" for="rmp-amp-compatibility">
+            <?php echo ( esc_html__( 'AMP compatibility mode (BETA)', 'rate-my-post' ) ); ?>
+          </label>
+          <p class="rmp-notice">
+            <?php echo ( esc_html__( 'Adds a minimalistic rating and result widget on AMP pages. This is a beta feature - check the', 'rate-my-post' ) ); ?>
+            <a href="https://wordpress.org/support/plugin/rate-my-post/" target="_blank">support forum</a>
+            <?php echo ( esc_html__( 'before enabling', 'rate-my-post' ) ); ?>.
           </p>
         </div>
       </td>

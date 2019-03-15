@@ -1,5 +1,45 @@
 jQuery( document ).ready( function( $ ) {
-  //BACKEND RATING UPDATE
+
+  //OPTIONS PAGE - BASIC JS
+  //tabs
+  $('.rmp-tablinks').click(function(){
+		var tab_id = $(this).attr('data-tab');
+
+		$('.rmp-tablinks').removeClass('rmp-tabcontent-current');
+		$('.rmp-tabcontent').removeClass('rmp-tabcontent-current');
+
+		$(this).addClass('rmp-tabcontent-current');
+		$("#"+tab_id).addClass('rmp-tabcontent-current');
+	})
+
+  //datatables - sorting in stats
+  $( "#rmp-stats-button" ).click(function() {
+    $('#rmp-table').DataTable();
+  });
+
+	//Show notice in settings
+	$('#show-rmp-notice').click(function() {
+		$('#rmp-notice-hidden').toggle();
+	});
+	$('#show-rmp-checkbox-notice').click(function() {
+		$('#rmp-checkbox-notice-hidden').toggle();
+	});
+
+	//About plugin section
+	$('#rmp-about-show').click(function() {
+		$('#rmp-about').toggle();
+	});
+
+  //CPT auto-insert
+  $('#rmp-cpt-rating').click(function() {
+    $('#rmp-custom-post-types-rating').val( $(this).text() );
+  });
+  $('#rmp-cpt-result').click(function() {
+    $('#rmp-custom-post-types-result').val( $(this).text() );
+  });
+
+
+  //BACKEND METABOX
   //keep the average rating updated
   $( ".rmp-rate-line #votes" ).keyup(function() {
     $votes = $(this).val();
@@ -13,7 +53,8 @@ jQuery( document ).ready( function( $ ) {
     $avg = Math.round($sum / $votes * 10) / 10;
     $( "#avg" ).val($avg);
   });
-  //update via AJAX
+
+  //AJAX update rating
   $( ".rmp-rate-box #update-rating" ).click(function() {
     $sum = $( "#sum" ).val();
     $votes = $( "#votes" ).val();
@@ -24,6 +65,7 @@ jQuery( document ).ready( function( $ ) {
       url: rmp_backend_update.admin_ajax,
       data: {
           action:'update_results',
+          nonce:  rmp_backend_update.nonce,
           sum : $sum,
           votes : $votes,
           avg : $avg,
@@ -36,7 +78,7 @@ jQuery( document ).ready( function( $ ) {
     });
   });
 
-  //DELETE FEEDBACK LEFT BY USERS
+  //AJAX delete feedback
   $( ".rmp-rate-box #delete-feedback" ).click(function() {
     //delete feedback via ajax
     $.ajax({
@@ -44,6 +86,7 @@ jQuery( document ).ready( function( $ ) {
       url: rmp_backend_update.admin_ajax,
       data: {
           action:'delete_feedback',
+          nonce: rmp_backend_update.nonce,
           postID : rmp_backend_update.postID
       },
       success: function (result) {
@@ -54,166 +97,38 @@ jQuery( document ).ready( function( $ ) {
     });
   });
 
-	//PLUGIN OPTIONS UPDATE
-	//tabs in option page
-	$('.rmp-tablinks').click(function(){
-		var tab_id = $(this).attr('data-tab');
-
-		$('.rmp-tablinks').removeClass('rmp-tabcontent-current');
-		$('.rmp-tabcontent').removeClass('rmp-tabcontent-current');
-
-		$(this).addClass('rmp-tabcontent-current');
-		$("#"+tab_id).addClass('rmp-tabcontent-current');
-	})
-  //datatables - sorting in stats
-  $( "#rmp-stats-button" ).click(function() {
-    $('#rmp-table').DataTable();
-  });
-	//Show notice in settings
-	$('#show-rmp-notice').click(function() {
-		$('#rmp-notice-hidden').toggle();
-	});
-	$('#show-rmp-checkbox-notice').click(function() {
-		$('#rmp-checkbox-notice-hidden').toggle();
-	});
-	//About plugin section
-	$('#rmp-about-show').click(function() {
-		$('#rmp-about').toggle();
-	});
-  //CPT auto-insert
-  $('#rmp-cpt-rating').click(function() {
-    $('#rmp-custom-post-types-rating').val( $(this).text() );
-  });
-  $('#rmp-cpt-result').click(function() {
-    $('#rmp-custom-post-types-result').val( $(this).text() );
-  });
-	//Update settings
+	//AJAX SAVE SETTINGS
 	$('#rmp-save-settings').click(function() {
 		$('#rmp-options-update-alert').text(rmp_backend_update.save);
-		//check which checkboxes are checked
-		if ( $('input#rmp-posts').is(':checked') ) {
-			$optionPosts = 2;
-		} else {
-			$optionPosts = 1;
-		};
-		if ( $('input#rmp-pages').is(':checked') ) {
-			$optionPages = 2;
-		} else {
-			$optionPages = 1;
-		};
+		//get checkbox settings
+    $optionPosts = rmp_is_checked( 'input#rmp-posts' );
+    $optionPages = rmp_is_checked( 'input#rmp-pages' );
+    $optionPostsResult = rmp_is_checked( 'input#rmp-post-results' );
+    $optionPagesResult = rmp_is_checked( 'input#rmp-page-results' );
+    $optionRateEmail = rmp_is_checked( 'input#rmp-rate-email' );
+    $optionFeedbackEmail = rmp_is_checked( 'input#rmp-feedback-email' );
+    $optionFeedback = rmp_is_checked( 'input#rmp-feedback' );
+    $optionSocial = rmp_is_checked( 'input#rmp-social' );
+    $optionCookieDisabled = rmp_is_checked( 'input#rmp-cookie-disable' );
+    $optionRichSnippet = rmp_is_checked( 'input#rmp-rich-snippet' );
+    $ratingWidgetResult = rmp_is_checked( 'input#rmp-rating-widget-result' );
+    $notShowRating = rmp_is_checked( 'input#rmp-not-show-rating' );
+    $recalculate = rmp_is_checked( 'input#rmp-recalculate' );
+		$halfStars = rmp_is_checked( 'input#rmp-half-stars' );
+    $hoverTexts = rmp_is_checked( 'input#rmp-hover-texts' );
+    $noHeadings = rmp_is_checked( 'input#rmp-no-headings' );
+    $multiLingual = rmp_is_checked( 'input#rmp-multilingual' );
+    $noFontawesome = rmp_is_checked( 'input#rmp-no-fontawesome' );
+    $analytics = rmp_is_checked( 'input#rmp-analytics' );
+    $limitedNegCount = rmp_is_checked( 'input#rmp-limited-negative-count' );
+    $preventAccidental = rmp_is_checked( 'input#rmp-prevent-accidental' );
+    $wipeOnUninstall = rmp_is_checked( 'input#rmp-uninstall-wipe' );
+    $loadModernizr = rmp_is_checked( 'input#rmp-load-modernizr' );
+    $ampCompatibility = rmp_is_checked( 'input#rmp-amp-compatibility' );
 
-		if ( $('input#rmp-post-results').is(':checked') ) {
-			$optionPostsResult = 2;
-		} else {
-			$optionPostsResult = 1;
-		};
-
-		if ( $('input#rmp-page-results').is(':checked') ) {
-			$optionPagesResult = 2;
-		} else {
-			$optionPagesResult = 1;
-		};
-
-		if ( $('input#rmp-rate-email').is(':checked') ) {
-			$optionRateEmail = 2;
-		} else {
-			$optionRateEmail = 1;
-		};
-		if ( $('input#rmp-feedback-email').is(':checked') ) {
-			$optionFeedbackEmail = 2;
-		} else {
-			$optionFeedbackEmail = 1;
-		};
-		if ( $('input#rmp-feedback').is(':checked') ) {
-			$optionFeedback = 2;
-		} else {
-			$optionFeedback = 1;
-		};
-		if ( $('input#rmp-social').is(':checked') ) {
-			$optionSocial = 2;
-		} else {
-			$optionSocial = 1;
-		};
-		if ( $('input#rmp-cookie-disable').is(':checked') ) {
-			$optionCookieDisabled = 2;
-		} else {
-			$optionCookieDisabled = 1;
-		};
-		if ( $('input#rmp-rich-snippet').is(':checked') ) {
-			$optionRichSnippet = 2;
-		} else {
-			$optionRichSnippet = 1;
-		};
-    if ( $('input#rmp-rating-widget-result').is(':checked') ) {
-			$ratingWidgetResult = 2;
-		} else {
-			$ratingWidgetResult = 1;
-		};
-    if ( $('input#rmp-not-show-rating').is(':checked') ) {
-			$notShowRating = 2;
-		} else {
-			$notShowRating = 1;
-		};
-    if ( $('input#rmp-recalculate').is(':checked') ) {
-			$recalculate = 2;
-		} else {
-			$recalculate = 1;
-		};
-    if ( $('input#rmp-half-stars').is(':checked') ) {
-			$halfStars = 2;
-		} else {
-			$halfStars = 1;
-		};
-    if ( $('input#rmp-hover-texts').is(':checked') ) {
-			$hoverTexts = 2;
-		} else {
-			$hoverTexts = 1;
-		};
-    if ( $('input#rmp-no-headings').is(':checked') ) {
-			$noHeadings = 2;
-		} else {
-			$noHeadings = 1;
-		};
-    if ( $('input#rmp-multilingual').is(':checked') ) {
-			$multiLingual = 2;
-		} else {
-			$multiLingual = 1;
-		};
-    if ( $('input#rmp-no-fontawesome').is(':checked') ) {
-			$noFontawesome = 2;
-		} else {
-			$noFontawesome = 1;
-		};
-    if ( $('input#rmp-analytics').is(':checked') ) {
-			$analytics = 2;
-		} else {
-			$analytics = 1;
-		};
-    if ( $('input#rmp-limited-negative-count').is(':checked') ) {
-			$limitedNegCount = 2;
-		} else {
-			$limitedNegCount = 1;
-		};
-    if ( $('input#rmp-prevent-accidental').is(':checked') ) {
-			$preventAccidental = 2;
-		} else {
-			$preventAccidental = 1;
-		};
-    if ( $('input#rmp-uninstall-wipe').is(':checked') ) {
-			$wipeOnUninstall = 2;
-		} else {
-			$wipeOnUninstall = 1;
-		};
-
-    if ( $('input#rmp-load-modernizr').is(':checked') ) {
-			$loadModernizr = 2;
-		} else {
-			$loadModernizr = 1;
-		};
-
+    //get value settings
     $icontype = $('select#rmp-icon-type').val();
     $positiveNegative = $('input#rmp-negative-positive').val();
-		//get values of text fields
 		$exclude = $('input#rmp-exclude').val();
     $cptRating = $('input#rmp-custom-post-types-rating').val();
     $cptResult = $('input#rmp-custom-post-types-result').val();
@@ -229,7 +144,8 @@ jQuery( document ).ready( function( $ ) {
 			type: 'POST',
 			url: rmp_backend_update.admin_ajax,
 			data: {
-					action:              'update_options',
+					action:             'update_options',
+          nonce:               rmp_backend_update.nonce,
 					posts:               $optionPosts,
 					pages:               $optionPages,
 					rate_email:          $optionRateEmail,
@@ -265,6 +181,7 @@ jQuery( document ).ready( function( $ ) {
           preventAccidental:   $preventAccidental,
           wipeOnUninstall:     $wipeOnUninstall,
           loadModernizr:       $loadModernizr,
+          ampCompatibility:    $ampCompatibility,
 			},
 			success: function (result) {
 				$('#rmp-options-update-alert').text(result);
@@ -272,7 +189,8 @@ jQuery( document ).ready( function( $ ) {
 			}
 		});
 	});
-	//Reset settings
+
+	//AJAX RESET SETTINGS
 	$('#rmp-reset-settings').click(function() {
 		if ( confirm( rmp_backend_update.resetConfirm ) ) {
 			$.ajax({
@@ -280,6 +198,7 @@ jQuery( document ).ready( function( $ ) {
 				url: rmp_backend_update.admin_ajax,
 				data: {
 						action:         'reset_options',
+            nonce: rmp_backend_update.nonce,
 				},
 				success: function (result) {
 					$('#rmp-options-update-alert').text(result);
@@ -289,11 +208,10 @@ jQuery( document ).ready( function( $ ) {
 	}
 	});
 
-	//PLUGIN CUSTOMIZE UPDATE
-	//update customization options
+	//AJAX SAVE CUSTOMIZATION
 	$('#rmp-save-customization').click(function() {
 		$('#rmp-customization-update-alert').text(rmp_backend_update.save);
-		//store data in variables
+		//get customization
 		$rateTitle = $('input#rmp-rate-title').val();
 		$rateSubtitle = $('input#rmp-rate-subtitle').val();
 		$rateResultText = $('input#rmp-rate-result').val();
@@ -333,11 +251,13 @@ jQuery( document ).ready( function( $ ) {
     $customResultsText = $('input#rmp-custom-results-text').val();
     $submitButtonText = $('input#rmp-submit-rating-button').val();
 
+    //send customization
 		$.ajax({
 			type: 'POST',
 			url: rmp_backend_update.admin_ajax,
 			data: {
 					action:                'update_customization',
+          nonce:                 rmp_backend_update.nonce,
 					rateTitle:             $rateTitle,
 					rateSubtitle:          $rateSubtitle,
 					rateResult:            $rateResultText,
@@ -384,14 +304,16 @@ jQuery( document ).ready( function( $ ) {
 			}
 		});
 	});
-	//reset customization options
+
+	//AJAX RESET CUSTOMIZATION
 	$('#rmp-reset-customization').click(function() {
 		if ( confirm( rmp_backend_update.resetConfirm ) ) {
 			$.ajax({
 				type: 'POST',
 				url: rmp_backend_update.admin_ajax,
 				data: {
-						action:         'reset_customization',
+						action: 'reset_customization',
+            nonce: rmp_backend_update.nonce,
 				},
 				success: function (result) {
 					$('#rmp-customization-update-alert').text(result);
@@ -400,5 +322,16 @@ jQuery( document ).ready( function( $ ) {
 			});
 	}
 	});
+
+  //FUNCTIONS
+  //check if field is checked or not
+  function rmp_is_checked ( $selector ) {
+    if ( $( $selector ).is(':checked') ) {
+      return 2;
+    } else {
+      return 1;
+    };
+  }
+
 
 });

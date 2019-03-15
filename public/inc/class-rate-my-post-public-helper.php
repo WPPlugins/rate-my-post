@@ -16,10 +16,18 @@ class Rate_My_Post_Public_Helper {
 
     if ( $rmp_options['multiLingual'] != 2 ) { //multilingual website compatibility mode is disabled
       $rmpCustomStrings = get_option( 'rmp_customize_strings' );
+      //Apply filters
+      if( has_filter('rmp_custom_strings') ) {
+        $rmpCustomStrings = apply_filters( 'rmp_custom_strings', $rmpCustomStrings );
+      }
       $rmpCustomString = $rmpCustomStrings[$type];
       return sanitize_text_field( $rmpCustomString );
     } else { //multilingual website compatibility mode is enabled
       $translatableStrings = self::multilingual_strings();
+      //Apply filters
+      if( has_filter('rmp_custom_strings') ) {
+        $translatableStrings = apply_filters( 'rmp_custom_strings', $translatableStrings );
+      }
       $rmpCustomString = $translatableStrings[$type];
       return $rmpCustomString;
     }
@@ -49,7 +57,7 @@ class Rate_My_Post_Public_Helper {
 
   //calculate average rating
   public static function average_rating($sum, $votes) {
-    if( $sum !== 0 && $votes !== 0 ) {
+    if( $sum != 0 && $votes != 0 ) {
       return round( ($sum / $votes), 1 );
     } else {
       return 0;
@@ -79,6 +87,12 @@ class Rate_My_Post_Public_Helper {
     } elseif ( $rmp_options['icon_type'] == 2 ) {
       //thumbs
       return 'fa fa-thumbs-up';
+    } elseif ( $rmp_options['icon_type'] == 4 ) {
+      //thumbs
+      return 'fa fa-smile-o';
+    } elseif ( $rmp_options['icon_type'] == 5 ) {
+      //thumbs
+      return 'fa fa-trophy';
     } else {
       //stars default
       return 'fa fa-star fa-fw';
@@ -170,6 +184,48 @@ class Rate_My_Post_Public_Helper {
       return $rmpCustomResultsText;
     } else {
       return false;
+    }
+  }
+
+  //check if amp page is served
+  public static function is_amp() {
+    $rmp_options = get_option( 'rmp_options' );
+    if ( $rmp_options['ampCompatibility'] == 2 && function_exists( 'ampforwp_is_amp_endpoint' ) && ampforwp_is_amp_endpoint() ) {
+      return true;
+    }
+    if ( $rmp_options['ampCompatibility'] == 2 && function_exists( 'is_amp_endpoint' ) && is_amp_endpoint() ) {
+      return true;
+    }
+    return false;
+  }
+
+  //generate results text for amp version
+  public static function amp_results_output($widgetType) {
+    $postID = get_the_id();
+    $ratingSum = get_post_meta( get_the_id(), 'rmp_rating_val_sum', true );
+    $votesNumber = get_post_meta( get_the_id(), 'rmp_vote_count', true );
+    $averageRating = self::average_rating($ratingSum, $votesNumber);
+    //check if the post has been rated yet
+    if ( $widgetType == 'amp-rating' ) { //rating template
+      if ( $averageRating != 0 ) { //return current ratings
+        return self::custom_string( 'rateResult' ) . ' ' . $averageRating . ' / 5. ' . self::custom_string( 'rateResult2' ) . ' ' . $votesNumber;
+      } else { //return generic text
+        return self::custom_string( 'noRating' );
+      }
+    } else { //results template
+      if ( $averageRating != 0 ) { //return current ratings
+        $ampResultsArray = array();
+        $ampResultsArray['rating'] = $averageRating;
+        $ampResultsArray['votes'] = '(' . $votesNumber . ')';
+        //generate the stars
+        $highlightedStars = round($averageRating);
+        $notHighlightedStars = 5 - $highlightedStars;
+        $starsContent = str_repeat( '<span class="rmp-amp-star rmp-amp-star-highlighted"></span>', $highlightedStars ) . str_repeat( '<span class="rmp-amp-star"></span>', $notHighlightedStars );
+        $ampResultsArray['stars'] = $starsContent;
+        return $ampResultsArray;
+      } else { //return an empty array
+        return array( 'rating' => '', 'votes' => '', 'stars' => '' );
+      }
     }
   }
 

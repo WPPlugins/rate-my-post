@@ -3,7 +3,7 @@ Contributors: blazk
 Tags: Rate Post, Rate Page, Star Rating, Post Feedback, Page Feedback, Responsive Star Rating, Lightweight Post Rating, Ajax Post Rating, Post Rating Analytics, Post Rating, Rich Snippet
 Requires at least: 4.7.0
 Tested up to: 5.1
-Stable tag: 2.2.1
+Stable tag: 2.3.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -19,7 +19,7 @@ What sets Rate my Post apart from other WordPress rating plugins is its simplici
 
 **Rating Widget Features:**
 
-1. Choose between different types of rating widget: Stars, Thumbs and Hearts
+1. Choose between different types of rating widget: Stars, Thumbs, Hearts, Smileys and Trophies
 
 2. Add rating widget to any page/post with shortcode: [ratemypost]
 
@@ -103,6 +103,8 @@ What sets Rate my Post apart from other WordPress rating plugins is its simplici
 
 9. It works with multilingual websites
 
+10. AMP compatibility (BETA)
+
 **Translations:**
 
 1. German translations thanks to Stefan (smik2002)
@@ -139,6 +141,14 @@ Not necessarily because the plugin allows you to customize all frontend strings 
 7. Manipulate Votes
 
 == Changelog ==
+
+= 2.3.0 =
+* New feature: AMP compatibility (BETA)
+* New feature: New types of rating widget (smileys and trophies)
+* New feature: Filters for strings in all widgets
+* Improvement: Enhanced security
+* Improvement: Prevent cache issues on save settings
+* Other minor improvements and bug fixes
 
 = 2.2.1 =
 * Bug fix: Different handling of cookies as current implementation in rare cases (server configurations) caused errors in case that too many cookies were present in user's browser
