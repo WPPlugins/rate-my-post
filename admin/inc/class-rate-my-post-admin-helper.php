@@ -199,6 +199,36 @@ class Rate_My_Post_Admin_Helper {
     }
   }
 
+  //sanitize security inputs
+  public static function sanitize_security($key, $value) {
+    if ( in_array( $key,self::$security_numeric ) ) {
+      return intval($value);
+    } else {
+      return sanitize_text_field($value);
+    }
+  }
+
+  //return who can manipulate votes
+  public static function required_manipulate_capability() {
+    $rmp_security = get_option( 'rmp_security' );
+    if ( $rmp_security['privileges'] == 1 ) {
+      return 'publish_posts';
+    } elseif ( $rmp_security['privileges'] == 2 ) {
+      return 'edit_others_posts';
+    } else {
+      return 'manage_options';
+    }
+  }
+
+  //check for existing rating plugin
+  public static function existing_rating_plugin() {
+    if ( class_exists( 'BhittaniPlugin_kkStarRatings' ) ) {
+      return 'KK StarRatings';
+    } else {
+      return false; 
+    }
+  }
+
   //default options
   public static function default_options() {
     $rmp_options = array(
@@ -341,6 +371,23 @@ class Rate_My_Post_Admin_Helper {
     'borderWidth',
     'borderRadius',
     'iconMargin',
+  );
+
+  //default security
+  public static function security_options() {
+    $rmp_security = array(
+      'privileges'          => 1,
+      'recaptcha'           => 1,
+      'siteKey'             => '',
+      'secretKey'           => '',
+    );
+    return $rmp_security;
+  }
+
+  //numeric security
+  public static $security_numeric = array(
+    'privileges',
+    'recaptcha',
   );
 
 } //end of class

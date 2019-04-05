@@ -13,6 +13,7 @@
 
 <!-- Rate my Post AMP template -->
 <!-- This template was biilt on top of AMP by Example showcase -  https://ampbyexample.com/advanced/star_rating/ -->
+<?php $rmp_options = get_option( 'rmp_options' ); ?>
 
 <div class="rmp-amp-rating-widget">
   <h2 id="rmp-amp-rating-widget-title">
@@ -119,5 +120,22 @@
     </div>
 
   </form>
+
+  <?php if ($rmp_options['richSnippet'] === 2 && intval( get_post_meta( get_the_ID(), 'rmp_vote_count', true ) )): ?>
+    <script type="application/ld+json">
+    {
+      "@context": "http://schema.org",
+      "@type": "CreativeWork",
+      "aggregateRating": {
+        "@type": "AggregateRating",
+        "bestRating": "5",
+        "ratingCount": "<?php echo intval( get_post_meta( get_the_ID(), 'rmp_vote_count', true ) ); ?>",
+        "ratingValue": "<?php echo Rate_My_Post_Public_Helper::average_rating( intval( get_post_meta( get_the_ID(), 'rmp_rating_val_sum', true ) ), intval( get_post_meta( get_the_ID(), 'rmp_vote_count', true ) ) ); ?>"
+      },
+      "image": "<?php echo get_the_post_thumbnail_url(); ?>",
+      "name": "<?php echo get_the_title(); ?>"
+    }
+    </script>
+  <?php endif; ?>
 
 </div>

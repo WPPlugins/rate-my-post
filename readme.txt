@@ -3,7 +3,7 @@ Contributors: blazk
 Tags: Rate Post, Rate Page, Star Rating, Post Feedback, Page Feedback, Responsive Star Rating, Lightweight Post Rating, Ajax Post Rating, Post Rating Analytics, Post Rating, Rich Snippet
 Requires at least: 4.7.0
 Tested up to: 5.1
-Stable tag: 2.3.0
+Stable tag: 2.4.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -43,7 +43,7 @@ What sets Rate my Post apart from other WordPress rating plugins is its simplici
 
 12. Analytics section with data about votes, average ratings and feedbacks
 
-13. Enables you to manipulate votes from backend
+13. Enables you to manipulate votes from backend - you can set what role is required to manipulate votes in the backend
 
 14. Option to hide average rating
 
@@ -60,6 +60,8 @@ What sets Rate my Post apart from other WordPress rating plugins is its simplici
 20. Option  to track votes with Matomo
 
 21. You can define what is a negative rating to use the feedback widget and social widget
+
+22. Option to enable reCAPTCHA v3 protection
 
 **Feedback Widget Features:**
 
@@ -105,6 +107,10 @@ What sets Rate my Post apart from other WordPress rating plugins is its simplici
 
 10. AMP compatibility (BETA)
 
+11. reCAPTCHA v3 protection
+
+12. Migration tools
+
 **Translations:**
 
 1. German translations thanks to Stefan (smik2002)
@@ -141,6 +147,14 @@ Not necessarily because the plugin allows you to customize all frontend strings 
 7. Manipulate Votes
 
 == Changelog ==
+
+= 2.4.0 =
+* New feature: Set who can manipulate votes
+* New feature: Option to enable reCAPTCHA v3 protection
+* New feature: Migration tool for kk StarRatings
+* Bug Fix: Do not revert ratings on post update
+* Bug fix: Rich snippet was added to AMP
+* Other minor bug fixes
 
 = 2.3.0 =
 * New feature: AMP compatibility (BETA)

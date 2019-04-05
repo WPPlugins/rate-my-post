@@ -28,7 +28,7 @@
 
 /*Save and reset buttons*/
 
-#update-rating, #rmp-save-settings, #rmp-save-customization {
+#update-rating, #rmp-save-settings, #rmp-save-customization, #rmp-save-security, #rmp-migrate {
   background: #3498db;
   background-image: -webkit-linear-gradient(top, #3498db, #2980b9);
   background-image: -moz-linear-gradient(top, #3498db, #2980b9);
@@ -44,7 +44,7 @@
   text-decoration: none;
 }
 
-#update-rating:hover,  #rmp-save-settings:hover, #rmp-save-customization:hover {
+#update-rating:hover,  #rmp-save-settings:hover, #rmp-save-customization:hover, #rmp-save-security:hover, #rmp-migrate:hover {
   background: #3cb0fd;
   background-image: -webkit-linear-gradient(top, #3cb0fd, #3498db);
   background-image: -moz-linear-gradient(top, #3cb0fd, #3498db);
@@ -55,7 +55,7 @@
   cursor: pointer;
 }
 
-#rmp-save-settings, #rmp-save-customization {
+#rmp-save-settings, #rmp-save-customization, #rmp-save-security, #rmp-migrate {
   margin-bottom: 10px;
 }
 
@@ -139,6 +139,16 @@
 }
 
 #rmp-customization-update-alert {
+  font-weight: bold;
+  margin-top: -5px;
+}
+
+#rmp-security-update-alert {
+  font-weight: bold;
+  margin-top: -5px;
+}
+
+#rmp-migration-update-alert {
   font-weight: bold;
   margin-top: -5px;
 }

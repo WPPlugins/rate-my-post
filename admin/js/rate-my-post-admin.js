@@ -323,6 +323,52 @@ jQuery( document ).ready( function( $ ) {
 	}
 	});
 
+  //AJAX SAVE SECURITY OPTIONS
+  $('#rmp-save-security').click(function() {
+    $('#rmp-security-update-alert').text(rmp_backend_update.save);
+    //get checkbox settings
+    $recaptcha = rmp_is_checked( 'input#rmp-recaptcha' );
+    //get value settings
+    $privileges = $('select#rmp-privileges').val();
+    $siteKey = $('input#rmp-site-key').val();
+    $secretKey = $('input#rmp-secret-key').val();
+
+    $.ajax({
+      type: 'POST',
+      url: rmp_backend_update.admin_ajax,
+      data: {
+          action:             'update_security',
+          nonce:               rmp_backend_update.nonce,
+          recaptcha:           $recaptcha,
+          privileges:          $privileges,
+          siteKey:             $siteKey,
+          secretKey:           $secretKey,
+      },
+      success: function (result) {
+        $('#rmp-security-update-alert').text(result);
+        setTimeout(function(){ $('#rmp-security-update-alert').text('');  }, 3000);
+      }
+    });
+  });
+
+  //AJAX MIGRATE
+  $('#rmp-migrate').click(function() {
+    $('#rmp-migration-update-alert').text('Migration in process...');
+
+    $.ajax({
+      type: 'POST',
+      url: rmp_backend_update.admin_ajax,
+      data: {
+          action:             'migrate_data',
+          nonce:               rmp_backend_update.nonce,
+      },
+      success: function (result) {
+        $('#rmp-migration-update-alert').text(result);
+        //setTimeout(function(){ $('#rmp-security-update-alert').text('');  }, 3000);
+      }
+    });
+  });
+
   //FUNCTIONS
   //check if field is checked or not
   function rmp_is_checked ( $selector ) {

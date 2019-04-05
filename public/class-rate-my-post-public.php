@@ -72,12 +72,16 @@ class Rate_My_Post_Public {
 	//---------------------------------------------------
 
 	public function enqueue_scripts() {
+		//get plugin options
+    $rmp_options = get_option( 'rmp_options' );
+		$rmp_security = get_option( 'rmp_security' );
+
+		//register scripts
 		wp_register_script( $this->rate_my_post, plugin_dir_url( __FILE__ ) . 'js/rate-my-post-public.js', array( 'jquery' ), $this->version, true );
 		wp_register_script( 'rmp-cookie-js', plugin_dir_url( __FILE__ ) . 'lib/js.cookie.js', array( 'jquery' ), $this->version, true );
 		wp_register_script( 'rmp-modernizr-js', plugin_dir_url( __FILE__ ) . 'lib/modernizr-custom.min.js', array( 'jquery' ), $this->version, true );
+		wp_register_script( 'rmp-recaptcha', 'https://www.google.com/recaptcha/api.js?render=' . $rmp_security['siteKey'], array(), null, false );
 
-		//get plugin options
-    $rmp_options = get_option( 'rmp_options' );
     //localize script
     wp_localize_script(
       $this->rate_my_post,
@@ -100,6 +104,8 @@ class Rate_My_Post_Public {
 				 'analytics' => intval( $rmp_options['analytics'] ),
 				 'limitedNegCount' => intval( $rmp_options['limitedNegCount'] ),
 				 'preventAccidental' => intval( $rmp_options['preventAccidental'] ),
+				 'grecaptcha' => Rate_My_Post_Public_Helper::do_recaptcha(),
+				 'siteKey'					 => $rmp_security['siteKey'],
             )
       );
 			//enqueue scripts
@@ -110,6 +116,9 @@ class Rate_My_Post_Public {
 				if ( $rmp_options['loadModernizr'] === 2 ) {
 					wp_enqueue_script( 'rmp-modernizr-js' );
 				}
+				if ( Rate_My_Post_Public_Helper::do_recaptcha() === 2 ) {
+					wp_enqueue_script( 'rmp-recaptcha' );
+				}
       }
 			//include rmp in custom post types is on
       if( !empty( $rmp_options['cptRating'] ) && is_singular( $rmp_options['cptRating'] ) ) {
@@ -117,6 +126,9 @@ class Rate_My_Post_Public {
         wp_enqueue_script( 'rmp-cookie-js' );
 				if ( $rmp_options['loadModernizr'] === 2 ) {
 					wp_enqueue_script( 'rmp-modernizr-js' );
+				}
+				if ( Rate_My_Post_Public_Helper::do_recaptcha() === 2 ) {
+					wp_enqueue_script( 'rmp-recaptcha' );
 				}
       }
       //include rmp in every page is on
@@ -126,7 +138,11 @@ class Rate_My_Post_Public {
 				if ( $rmp_options['loadModernizr'] === 2 ) {
 					wp_enqueue_script( 'rmp-modernizr-js' );
 				}
+				if ( Rate_My_Post_Public_Helper::do_recaptcha() === 2 ) {
+					wp_enqueue_script( 'rmp-recaptcha' );
+				}
       }
+
 	}
 
 	//---------------------------------------------------
@@ -170,6 +186,10 @@ class Rate_My_Post_Public {
 		//modernizr if enabled
 		if ( $rmp_options['loadModernizr'] === 2 ) {
 			wp_enqueue_script( 'rmp-modernizr-js' );
+		}
+		//recaptcha if enabled
+		if ( Rate_My_Post_Public_Helper::do_recaptcha() === 2 ) {
+			wp_enqueue_script( 'rmp-recaptcha' );
 		}
 	  //output
 		return $this->shortcode_get_the_rating_widget();
@@ -262,6 +282,22 @@ class Rate_My_Post_Public {
 
 	public function process_rating() {
 		if ( wp_doing_ajax() ) {
+			//check for grecaptha
+			if ( Rate_My_Post_Public_Helper::do_recaptcha() === 2 ) {
+				if( isset( $_POST['token'] ) ) {
+					$score = $this->get_recaptcha_score( $_POST['token'] );
+					if ( $score === 'checkKeys' ) { //keys don't match
+						echo 'Wrong recaptcha key!';
+						die();
+					}
+					if ( $score < 0.5 ) { //unnatural interaction detected
+						echo 'Low score!';
+						die();
+					}
+				} else {
+					die();
+				}
+			}
 			//get id of the actual post
 	    $postID = intval( $_POST['postID'] );
 	    //get plugin options
@@ -344,6 +380,17 @@ class Rate_My_Post_Public {
 
 	public function process_feedback() {
 		if ( wp_doing_ajax() ) {
+			//recaptcha check
+			if ( Rate_My_Post_Public_Helper::do_recaptcha() === 2 ) {
+				if( isset( $_POST['token'] ) ) {
+					if ( $this->get_recaptcha_score( $_POST['token'] ) < 0.5 ) {
+						//unnatural interaction detected
+						die();
+					}
+				} else {
+					die();
+				}
+			}
 			//get plugin options
 	    $rmp_options = get_option( 'rmp_options' );
 			//check that the feedback widget is actually enabled
@@ -462,6 +509,28 @@ class Rate_My_Post_Public {
 			ob_start();
 			include_once plugin_dir_path( __FILE__ ) . 'partials/rmp-result-widget.php';
 			return ob_get_clean();
+		}
+	}
+
+	//retrieve recaptcha score
+	private function get_recaptcha_score( $token ) {
+		$response = $token;
+		$rmp_security = get_option( 'rmp_security' );
+		$secret = $rmp_security['secretKey'];
+		$recaptchaUrl = 'https://www.google.com/recaptcha/api/siteverify';
+		//final url
+		$url = $recaptchaUrl . '?secret=' . $secret . '&response=' . $response;
+		//get the response
+		$request = wp_remote_post( $url );
+		$recaptcha = wp_remote_retrieve_body( $request );
+		$recaptcha = json_decode( $recaptcha );
+		//return recaptcha score - 1.0 is very likely a good interaction, 0.0 is very likely a bot
+		if ( property_exists( $recaptcha, 'score' ) ) {
+			//error_log($recaptcha->score, 0);
+			return $recaptcha->score;
+		} else {
+			//key is probably incorrect
+			return 'checkKeys';
 		}
 	}
 

@@ -21,7 +21,7 @@ class Rate_My_Post_Public_Helper {
         $rmpCustomStrings = apply_filters( 'rmp_custom_strings', $rmpCustomStrings );
       }
       $rmpCustomString = $rmpCustomStrings[$type];
-      return sanitize_text_field( $rmpCustomString );
+      return esc_html( $rmpCustomString );
     } else { //multilingual website compatibility mode is enabled
       $translatableStrings = self::multilingual_strings();
       //Apply filters
@@ -226,6 +226,19 @@ class Rate_My_Post_Public_Helper {
       } else { //return an empty array
         return array( 'rating' => '', 'votes' => '', 'stars' => '' );
       }
+    }
+  }
+
+  //check if recaptcha is enabled
+  public static function do_recaptcha() {
+    $security = get_option( 'rmp_security' );
+    $recaptcha = intval( $security['recaptcha'] );
+    $siteKey = str_replace( ' ', '', $security['siteKey'] );
+    $secretKey = str_replace( ' ', '', $security['secretKey'] );
+    if ( $recaptcha === 2 && $siteKey !== '' && $secretKey !== '' ) { //recaptcha is on
+      return 2;
+    } else { //recaptcha is off
+      return 1;
     }
   }
 

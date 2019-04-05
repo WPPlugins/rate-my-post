@@ -78,24 +78,26 @@ class Rate_My_Post_Admin {
 	// ADMIN OR AUTHOR UPDATE RESULTS - AJAX
 	//---------------------------------------------------
 	public function backend_results_update() {
-	  if ( wp_doing_ajax() && current_user_can('edit_posts') && wp_verify_nonce( $_POST['nonce'], 'rmp_admin_save' ) ) {
+	  if ( wp_doing_ajax() && current_user_can( Rate_My_Post_Admin_Helper::required_manipulate_capability() ) && wp_verify_nonce( $_POST['nonce'], 'rmp_admin_save' ) ) {
 	    $newVotes = intval( $_POST['votes'] );
 	    $newSum = intval( $_POST['sum'] );
 	    $newAvg = intval( ceil( $_POST['avg'] ) );
 	    $postID = intval( $_POST['postID'] );
 	    //update votes
-	    if( $newAvg > 0 && $newAvg < 6 || $newAvg === 0 && $newVotes === 0 && $newSum === 0) {
+	    if( $newAvg > 1 && $newAvg < 6 || $newAvg === 0 && $newVotes === 0 && $newSum === 0) {
 	      if ( ! add_post_meta( $postID, 'rmp_vote_count', $newVotes, true ) ) {
 	        update_post_meta( $postID, 'rmp_vote_count', $newVotes );
 	      }
 	      if ( ! add_post_meta( $postID, 'rmp_rating_val_sum', $newSum, true ) ) {
 	        update_post_meta( $postID, 'rmp_rating_val_sum', $newSum );
 	      }
-	      echo esc_html__( 'Number of votes and sum of ratings successfully updated!');
+	      echo esc_html__( 'Number of votes and sum of ratings successfully updated!', 'rate-my-post');
 	    } else {
-	      echo esc_html__( 'Update failed - please try again!');
+	      echo esc_html__( 'Update failed - please try again!', 'rate-my-post');
 	    }
-	  };
+	  } else { //no permission to update
+			echo esc_html__( 'You do not have permission to manipulate ratings!', 'rate-my-post' );
+		}
 	  die();
 	}
 
@@ -103,12 +105,14 @@ class Rate_My_Post_Admin {
 	// DELETE FEEDBACK - AJAX
 	//---------------------------------------------------
 	public function delete_feedback() {
-	  if ( wp_doing_ajax() && current_user_can('edit_posts') && wp_verify_nonce( $_POST['nonce'], 'rmp_admin_save' ) ) {
+	  if ( wp_doing_ajax() && current_user_can( Rate_My_Post_Admin_Helper::required_manipulate_capability() ) && wp_verify_nonce( $_POST['nonce'], 'rmp_admin_save' ) ) {
 	    $postID = intval( $_POST['postID'] );
 	    //delete feedback
 			delete_post_meta( $postID, 'rmp_feedback_val' );
-	    echo esc_html__( 'Feedback successfully deleted!');
-	  };
+	    echo esc_html__( 'Feedback successfully deleted!', 'rate-my-post');
+	  } else { //no permission to delete
+			echo esc_html__( 'You do not have permission to delete feedback!', 'rate-my-post' );
+		}
 	  die();
 	}
 
@@ -225,5 +229,117 @@ class Rate_My_Post_Admin {
     }
     die();
   }
+
+	//---------------------------------------------------
+  // UPDATE SECURITY OPTIONS
+  //---------------------------------------------------
+	public function security_update() {
+		//only admin can update options
+		if ( wp_doing_ajax() && current_user_can( 'manage_options' ) && wp_verify_nonce( $_POST['nonce'], 'rmp_admin_save' ) ) {
+			//default security
+			$default_security = Rate_My_Post_Admin_Helper::security_options();
+			//check if POST array and default_options array have the same number of elements to avoid cache issues on update
+			if ( count( $default_security ) !== count( $_POST ) - 2 ) { //action and nonce in post request do not count
+				echo esc_html__( 'Error saving security settings! Try clearing all caches, including your browser cache!', 'rate-my-post' );
+				die(); //do not proceed
+			}
+			//we store new options in array
+			$updated_security = array();
+			//compare sent options via ajax to default options and generate an array if they match
+			//IMPORTANT - AJAX KEYS MUST MATCH KEYS IN DATABASE
+			foreach( $_POST as $key => $value ) {
+				if ( array_key_exists( $key, $default_security ) ) {
+					//sanitize options before saving them
+					$value = Rate_My_Post_Admin_Helper::sanitize_security($key, $value);
+					//push new options to array
+					$updated_security[$key] = $value;
+				}
+			}
+			//update options
+			update_option( 'rmp_security', $updated_security );
+			//successfully updated
+			echo esc_html__( 'Security Settings Saved', 'rate-my-post' );
+		} else { //user does not have permission or not oding ajax
+			echo esc_html__( 'You do not have permission to update security settings for this plugin!', 'rate-my-post' );
+			}
+		die();
+	}
+
+	//---------------------------------------------------
+  // HIDE RATE MY POST CUSTOM FIELDS IN EDIT POST SECTION
+  //---------------------------------------------------
+	//this is necessary otherwise ratings get reverted on post uupdate
+	public function hide_custom_fields( $protected, $meta_key ) {
+		if ( $meta_key === 'rmp_feedback_val' || $meta_key === 'rmp_rating_val_sum' || $meta_key === 'rmp_vote_count' ) {
+			return true;
+		} else {
+			return $protected;
+		}
+	}
+
+	//---------------------------------------------------
+  // MIGRATION TOOLS - AJAX
+  //---------------------------------------------------
+
+	public function migration_tools() {
+		if ( wp_doing_ajax() && current_user_can( 'manage_options' ) && wp_verify_nonce( $_POST['nonce'], 'rmp_admin_save' ) ) {
+			//run migration
+			if ( class_exists( 'BhittaniPlugin_kkStarRatings' ) ) { //kk star ratings exist
+				//migrate get number of affected posts
+				$migratedPosts = $this->kk_star_rating_migrate();
+				//verify migration
+				echo $this->verify_migration($migratedPosts);
+
+			} else { //no ratings plugin found
+				echo esc_html__( 'No rating plugin found! Migration is not possible!', 'rate-my-post' );
+			}
+		}
+		die();
+	}
+
+	//verify migration
+	private function verify_migration($migratedPosts) {
+		if( $migratedPosts ) {
+			return esc_html__( 'Migration successful! Number of posts affected', 'rate-my-post' ) . ': ' . $migratedPosts;
+		} else {
+			return esc_html__( 'No existing ratings found! Nothing to migrate!', 'rate-my-post' );
+		}
+	}
+
+	//migrate from kk star ratings
+	private function kk_star_rating_migrate() {
+		//count how many posts were affected
+	  $count = 0;
+
+	  $args = array(
+	    'post_type' => array(
+	            'post',
+	            'page',
+	            ),
+	    'posts_per_page' => -1,
+	  );
+
+	  $the_query = new WP_Query( $args );
+	  // The Loop
+	  if ( $the_query->have_posts() ) {
+	  	while ( $the_query->have_posts() ) {
+	      $the_query->the_post();
+	      //get relevant data
+	      $postID = get_the_id();
+	      $kkRatingsSum = intval( get_post_meta( $postID, '_kksr_ratings', true ) );
+	      $kkVotesNumber = intval( get_post_meta( $postID, '_kksr_casts', true ) );
+
+	      if ($kkRatingsSum && $kkVotesNumber) { //post is rated in kk star ratings plugin
+	        $count++;
+	        update_post_meta( $postID, 'rmp_rating_val_sum', $kkRatingsSum );
+	        update_post_meta( $postID, 'rmp_vote_count', $kkVotesNumber );
+	      }
+	  	} // end while
+	  } // endif
+	  // Reset Post Data
+	  wp_reset_postdata();
+
+	  return $count;
+	}
 
 } //end of class

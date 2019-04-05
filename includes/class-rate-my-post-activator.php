@@ -17,6 +17,8 @@ class Rate_My_Post_Activator {
     add_option( 'rmp_options', Rate_My_Post_Admin_Helper::default_options() );
     //save customization for the plugin
     add_option( 'rmp_customize_strings', Rate_My_Post_Admin_Helper::default_customization() );
+		//save security option for the plugin
+    add_option( 'rmp_security', Rate_My_Post_Admin_Helper::security_options() );
 	}
 
 }

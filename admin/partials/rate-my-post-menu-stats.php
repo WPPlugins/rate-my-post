@@ -11,7 +11,7 @@
  */
 ?>
 
-<div class="rmp-stats rmp-tabcontent" id="rmp-tab-3">
+<div class="rmp-stats rmp-tabcontent" id="rmp-tab-5">
   <h2 class="rmp-admin-title"><?php echo ( esc_html__( 'Rate my Post Stats', 'rate-my-post' ) ); ?></h2>
   <p>
     <i>*<?php echo ( esc_html__( 'Displaying only rated posts and pages! To see feedback or change ratings click on a post/page title below and find the Rate my Post meta box at the bottom.', 'rate-my-post' ) ); ?></i>

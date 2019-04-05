@@ -31,6 +31,7 @@ class Rate_My_Post_Upgrader {
         //add new options
         update_option( 'rmp_options', $database_options );
       }
+
       //CUSTOMIZATION
       //required customization
       $default_customization = Rate_My_Post_Admin_Helper::default_customization();
@@ -47,6 +48,24 @@ class Rate_My_Post_Upgrader {
         //add new customization
         update_option( 'rmp_customize_strings', $database_customization );
       }
+
+			//SECURITY OPTIONS
+			//required security options
+			$default_security_options = Rate_My_Post_Admin_Helper::security_options();
+			//database security options
+			$database_security_options = get_option( 'rmp_security' );
+			//compare default and database security options
+			if( is_array( $default_security_options ) && is_array( $database_security_options ) ) { //security options already exist - updating to version higher than 2.4.0
+        foreach ($default_security_options as $key => $value) {
+          if( !array_key_exists( $key,$database_security_options ) ) {
+            $database_security_options[$key] = $default_security_options[$key];
+          }
+        }
+        //add new security options
+        update_option( 'rmp_security', $database_security_options );
+      } else { //no security options present - adding them for the first time
+				update_option( 'rmp_security', $default_security_options );
+			}
 
       //UPDATE VERSION
       update_option( 'rmp_version', RATE_MY_POST_VERSION );

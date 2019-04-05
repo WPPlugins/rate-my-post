@@ -28,7 +28,7 @@ class Rate_My_Post {
 		if ( defined( 'RATE_MY_POST_VERSION' ) ) {
 			$this->version = RATE_MY_POST_VERSION;
 		} else {
-			$this->version = '2.0.2';
+			$this->version = '2.4.0';
 		}
 		$this->rate_my_post = 'rate-my-post';
 
@@ -88,6 +88,12 @@ class Rate_My_Post {
 		$this->loader->add_action( 'wp_ajax_update_customization', $plugin_admin, 'customization_update' );
 		//CUSTOMIZATION RESET AJAX
 		$this->loader->add_action( 'wp_ajax_reset_customization', $plugin_admin, 'customization_reset' );
+		//SECURITY UPDATE AJAX
+		$this->loader->add_action( 'wp_ajax_update_security', $plugin_admin, 'security_update' );
+		//HIDE RMP FIELDS IN EDIT POST
+		$this->loader->add_filter( 'is_protected_meta', $plugin_admin, 'hide_custom_fields', 10, 2 );
+		//MIGRATION TOOLS
+		$this->loader->add_action( 'wp_ajax_migrate_data', $plugin_admin, 'migration_tools' );
 	}
 
 	// Register public hooks

@@ -161,18 +161,38 @@ jQuery( document ).ready( function( $ ) {
         save_rating(ratingValue);
       }
       //send feedback via ajax
-      $.ajax({
-        type: 'POST',
-        url: rmp_frontend.admin_ajax,
-        data: {
-            action:'process_feedback',
-            feedback : feedbackText,
-            postID : rmp_frontend.postID
-        },
-        success: function (result) {
-          //alert(result); here goes rating success msg at some point
-        }
-      });
+      if(rmp_frontend.grecaptcha == 2) { //grecaptha is enabled
+        grecaptcha.ready(function() {
+            grecaptcha.execute(rmp_frontend.siteKey, {action: 'ratemypostFeedback'}).then(function(token) {
+              $.ajax({
+                type: 'POST',
+                url: rmp_frontend.admin_ajax,
+                data: {
+                    action:'process_feedback',
+                    feedback : feedbackText,
+                    postID : rmp_frontend.postID,
+                    token : token,
+                },
+                success: function (result) {
+                  //alert(result); here goes rating success msg at some point
+                }
+              });
+            }); //end of grecaptcha execute
+        });
+      } else {
+        $.ajax({
+          type: 'POST',
+          url: rmp_frontend.admin_ajax,
+          data: {
+              action:'process_feedback',
+              feedback : feedbackText,
+              postID : rmp_frontend.postID
+          },
+          success: function (result) {
+            //alert(result); here goes rating success msg at some point
+          }
+        });
+      }
       //hide subtitle
       $('.rmp-main-subtitle').hide();
     } else {
@@ -184,6 +204,14 @@ jQuery( document ).ready( function( $ ) {
   //FUNCTIONS
   //loads results function
   function load_results(result) {
+    //check if results are returned
+    if ( result.indexOf('||') === -1 ) {
+      console.log(result);
+      $('.rmp-results').hide();
+      $('.rating-stars').html('<b>Blocked by reCAPTCHA! Unnatural interaction detected!</b>');
+      return;
+    }
+
     $ratingResponse = result.split("||");
     votesNumber = $ratingResponse[0];
     avgRating = $ratingResponse[1];
@@ -284,42 +312,7 @@ jQuery( document ).ready( function( $ ) {
         $('#descriptive-rating').hide();
       }
       //ajax save votes
-      $.ajax({
-        type: 'POST',
-        url: rmp_frontend.admin_ajax,
-        data: {
-            action:'process_rating',
-            star_rating : ratingValue,
-            postID : rmp_frontend.postID
-        },
-        success: function (result) {
-          $noInteract = true; //disables interaction with widget
-          //check if recalculate is enabled
-          if( rmp_frontend.recalculate == 1 ) { //recalculate is enabled
-            //remove highlight from stars in rating widget since we'll color them again
-            $('#rmp-stars li').parent().children('li.star').each(function(e){
-              if ( e < Math.round( avgRating ) ) {
-                $(this).removeClass('widget-stars-highlight');
-              }
-            });
-            //remove highlight from stars in results widget since we'll color them again
-            $('.rmp-results .star-result').children('.fa').each(function(e){
-              $(this).removeClass('star-highlight');
-            });
-            //remove not rated text and show rated text - important if post is rated for the first time
-            $('.rmp-main .rmp-rate-view #voting-results').show();
-            $('.rmp-main .rmp-rate-view #no-vote').hide();
-            //show thank you msg
-            $('.rmp-main .rmp-rate-view #thank-you-msg').text(rmp_frontend.afterVote);
-            //load new results
-            load_results(result);
-          } //end of recalculate is enabled
-          //remove rated color of stars only if we are coloring the stars with avg rating
-          if( rmp_frontend.ratingWidgetResult == 2 ) {
-            $('.rating-stars #rmp-stars li').removeClass('selected');
-          }
-        } //end of ajax success
-      }); //end of ajax
+      rmp_send_rating_ajax(ratingValue);
       //google analytics and matomo tracking
       if( rmp_frontend.analytics == 2 ) {
         if ( typeof _paq !== 'undefined' ) {
@@ -335,7 +328,7 @@ jQuery( document ).ready( function( $ ) {
         };
       }
       //change view after article is rated
-      feedback_social_view()
+      feedback_social_view();
     } else { //cookie - he/she already rated this post
         //if noInteracts is true, user already voted during this session
         if (  $noInteract !== true  ) {
@@ -437,6 +430,73 @@ jQuery( document ).ready( function( $ ) {
         }
       }
       return $canVote;
+    }
+  }
+
+  //do stuff after post has ben successfully rated
+  function rmp_successfully_rated(result) {
+    $noInteract = true; //disables interaction with widget
+    //check if recalculate is enabled
+    if( rmp_frontend.recalculate == 1 ) { //recalculate is enabled
+      //remove highlight from stars in rating widget since we'll color them again
+      $('#rmp-stars li').parent().children('li.star').each(function(e){
+        if ( e < Math.round( avgRating ) ) {
+          $(this).removeClass('widget-stars-highlight');
+        }
+      });
+      //remove highlight from stars in results widget since we'll color them again
+      $('.rmp-results .star-result').children('.fa').each(function(e){
+        $(this).removeClass('star-highlight');
+      });
+      //remove not rated text and show rated text - important if post is rated for the first time
+      $('.rmp-main .rmp-rate-view #voting-results').show();
+      $('.rmp-main .rmp-rate-view #no-vote').hide();
+      //show thank you msg
+      $('.rmp-main .rmp-rate-view #thank-you-msg').text(rmp_frontend.afterVote);
+      //load new results
+      load_results(result);
+    } //end of recalculate is enabled
+    //remove rated color of stars only if we are coloring the stars with avg rating
+    if( rmp_frontend.ratingWidgetResult == 2 ) {
+      $('.rating-stars #rmp-stars li').removeClass('selected');
+    }
+  }
+
+  //ajax send the rating
+  function rmp_send_rating_ajax(ratingValue) {
+    if(rmp_frontend.grecaptcha == 2) { //grecaptha is enabled
+      grecaptcha.ready(function() {
+          grecaptcha.execute(rmp_frontend.siteKey, {action: 'ratemypost'}).then(function(token) {
+            //ajax save votes
+              $.ajax({
+                type: 'POST',
+                url: rmp_frontend.admin_ajax,
+                data: {
+                    action:'process_rating',
+                    star_rating : ratingValue,
+                    postID : rmp_frontend.postID,
+                    token: token,
+                },
+                success: function (result) {
+                  rmp_successfully_rated(result);
+                }
+              }); //end of ajax
+          }); //end of grecaptcha execute
+      });
+    } else { //grecaptcha is disabled
+    //ajax save votes
+      $.ajax({
+        type: 'POST',
+        url: rmp_frontend.admin_ajax,
+        data: {
+            action:'process_rating',
+            star_rating : ratingValue,
+            postID : rmp_frontend.postID
+        },
+        success: function (result) {
+          rmp_successfully_rated(result);
+        }
+      }); //end of ajax
     }
   }
 
