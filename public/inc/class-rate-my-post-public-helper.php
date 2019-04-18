@@ -10,53 +10,54 @@
  * @subpackage Rate_My_Post/public/inc
  */
 class Rate_My_Post_Public_Helper {
-  //sanitize custom strings for widgets
-  public static function custom_string( $type ) {
-    $rmp_options = get_option( 'rmp_options' );
 
-    if ( $rmp_options['multiLingual'] != 2 ) { //multilingual website compatibility mode is disabled
-      $rmpCustomStrings = get_option( 'rmp_customize_strings' );
+  //output an array of custom strings for use in templates and such
+  public static function custom_strings() {
+    $options = get_option( 'rmp_options' );
+
+    if ( $options['multiLingual'] != 2 ) { //multilingual website compatibility mode is disabled
+      $customStrings = get_option( 'rmp_customize_strings' );
       //Apply filters
       if( has_filter('rmp_custom_strings') ) {
-        $rmpCustomStrings = apply_filters( 'rmp_custom_strings', $rmpCustomStrings );
+        $customStrings = apply_filters( 'rmp_custom_strings', $customStrings );
       }
-      $rmpCustomString = $rmpCustomStrings[$type];
-      return esc_html( $rmpCustomString );
+      //strip backslashes and escape html
+      foreach( $customStrings as $key => $value ) {
+        $customStrings[$key] = stripslashes( esc_html( $value ) );
+      }
+      return $customStrings;
     } else { //multilingual website compatibility mode is enabled
-      $translatableStrings = self::multilingual_strings();
+      $customStrings = self::multilingual_strings();
       //Apply filters
       if( has_filter('rmp_custom_strings') ) {
-        $translatableStrings = apply_filters( 'rmp_custom_strings', $translatableStrings );
+        $customStrings = apply_filters( 'rmp_custom_strings', $customStrings );
       }
-      $rmpCustomString = $translatableStrings[$type];
-      return $rmpCustomString;
+      //strip backslashes and escape html
+      foreach( $customStrings as $key => $value ) {
+        $customStrings[$key] = stripslashes( esc_html( $value ) );
+      }
+      return $customStrings;
     }
   }
 
-  //sanitize custom fonts for widgets - inline css
-  public static function custom_font( $type ) {
-    $rmpCustomFont = get_option( 'rmp_customize_strings' );
-    $rmpCustomFont = intval( $rmpCustomFont[$type] );
-    if ( $rmpCustomFont !== 0 ) {
-      return 'font-size:' . $rmpCustomFont . 'px;';
-    } else {
-      return '';
+  //custom font sizes for templates - inline css
+  public static function custom_inline_css( $property ) {
+    $rmpCustomFonts = get_option( 'rmp_customize_strings' );
+    foreach( $rmpCustomFonts as $key => $value ) {
+      $value = intval( $value );
+      if( $value ) {
+        $rmpCustomFonts[$key] = $property . ':' . $value . 'px;';
+      } else {
+        $rmpCustomFonts[$key] = '';
+      }
     }
-  }
-
-  //sanitize custom margin for widgets - incline css
-  public static function custom_margin( $type ) {
-    $rmpCustomMargin = get_option( 'rmp_customize_strings' );
-    $rmpCustomMargin = intval( $rmpCustomMargin[$type] );
-    if ( $rmpCustomMargin !== 0 ) {
-      return 'margin-bottom:' . $rmpCustomMargin . 'px;';
-    } else {
-      return '';
-    }
+    return $rmpCustomFonts;
   }
 
   //calculate average rating
-  public static function average_rating($sum, $votes) {
+  public static function average_rating() {
+    $sum = intval( get_post_meta( get_the_ID(), 'rmp_rating_val_sum', true ) );
+    $votes = intval( get_post_meta( get_the_ID(), 'rmp_vote_count', true ) );
     if( $sum != 0 && $votes != 0 ) {
       return round( ($sum / $votes), 1 );
     } else {
@@ -129,7 +130,7 @@ class Rate_My_Post_Public_Helper {
     $internalStyleArray = array();
     //check if values are inserted and create css if they are
     if( $iconColorResults !== '' ) {
-      $iconColorResults = '.rmp-results .star-result .fa.star-highlight {color: ' . $iconColorResults . ';}.rmp-results .star-result .fa.star-half-highlight {background: linear-gradient(to right, ' . $iconColorResults . ' 50%,#ccc 50%);-webkit-background-clip: text;-webkit-text-fill-color: transparent;}';
+      $iconColorResults = '.rmp-results .star-result .fa.star-highlight {color: ' . $iconColorResults . ';}.rmp-results .star-result .fa.star-half-highlight {background: linear-gradient(to right, ' . $iconColorResults . ' 50%,#ccc 50%);-webkit-background-clip: text;-webkit-text-fill-color: transparent;}.rmp-archive-results .star-highlight{color: '. $iconColorResults . ';}';
       $internalStyleArray[] = $iconColorResults;
     }
     if( $iconColorHover !== '' ) {
@@ -177,7 +178,7 @@ class Rate_My_Post_Public_Helper {
   //returns custom results text or false if not inserted
   public static function custom_results_text() {
     $rmpCustomization = get_option( 'rmp_customize_strings' );
-    $rmpCustomResultsText = esc_html( $rmpCustomization['customResultsText'] );
+    $rmpCustomResultsText = stripslashes (esc_html( $rmpCustomization['customResultsText'] ) );
     if ( str_replace( ' ', '',$rmpCustomResultsText ) !== '' ) {
       $rmpCustomResultsText = str_replace( '{{votecount}}','<span id="votes"></span>',$rmpCustomResultsText );
       $rmpCustomResultsText = str_replace( '{{avgrating}}','<span id="rating"></span>', $rmpCustomResultsText );
@@ -201,16 +202,17 @@ class Rate_My_Post_Public_Helper {
 
   //generate results text for amp version
   public static function amp_results_output($widgetType) {
+    $customStrings = self::custom_strings();
     $postID = get_the_id();
     $ratingSum = get_post_meta( get_the_id(), 'rmp_rating_val_sum', true );
     $votesNumber = get_post_meta( get_the_id(), 'rmp_vote_count', true );
-    $averageRating = self::average_rating($ratingSum, $votesNumber);
+    $averageRating = self::average_rating();
     //check if the post has been rated yet
     if ( $widgetType == 'amp-rating' ) { //rating template
       if ( $averageRating != 0 ) { //return current ratings
-        return self::custom_string( 'rateResult' ) . ' ' . $averageRating . ' / 5. ' . self::custom_string( 'rateResult2' ) . ' ' . $votesNumber;
+        return $customStrings['rateResult'] . ' ' . $averageRating . ' / 5. ' . $customStrings['rateResult2'] . ' ' . $votesNumber;
       } else { //return generic text
-        return self::custom_string( 'noRating' );
+        return $customStrings['noRating'];
       }
     } else { //results template
       if ( $averageRating != 0 ) { //return current ratings
@@ -240,6 +242,30 @@ class Rate_My_Post_Public_Helper {
     } else { //recaptcha is off
       return 1;
     }
+  }
+
+  //generate share links
+  public static function social_share_links() {
+    $socialLinks = array();
+    $title = '';
+    $url = '';
+    $image = '';
+    //get the necessary data
+    $title = urlencode( get_the_title() );
+    $url = urlencode( get_the_permalink() );
+    $image = urlencode( get_the_post_thumbnail_url( get_the_id(), 'full' ) );
+
+    //create social share links
+    $socialLinks['facebook'] = 'https://www.facebook.com/sharer/sharer.php?u=' . $url;
+    $socialLinks['pinterest'] = 'https://pinterest.com/pin/create/bookmarklet/?media=' . $image . '&url=' . $url . '&description=' . $title;
+    $socialLinks['twitter'] = 'http://twitter.com/share?url=' . $url . '&text=' . $title;
+    $socialLinks['reddit'] = 'http://www.reddit.com/submit?url=' . $url . '&title=' . $title;
+
+    if( has_filter('rmp_social_links') ) {
+      $socialLinks = apply_filters( 'rmp_social_links', $socialLinks );
+    }
+
+    return $socialLinks;
   }
 
   //returns an array of localized strings for use in the rating widget template

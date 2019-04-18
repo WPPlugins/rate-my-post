@@ -293,6 +293,17 @@
           </p>
         </div>
       </td>
+      <td>
+        <div class="rmp-option-group">
+          <input id="rmp-social-share" type="checkbox" <?php echo ($rmp_options['socialShare'] === 2) ? 'checked':""; ?>>
+          <label class="rmp-label" for="rmp-social-share">
+            <?php echo ( esc_html__( 'Show social share links', 'rate-my-post' ) ); ?>
+          </label>
+          <p class="rmp-notice">
+            <?php echo ( esc_html__( 'Enable this option if you want to show social share links instead of social follow links. Supported networks: Facebook, Pinterest, Twitter and Reddit', 'rate-my-post' ) ); ?>.
+          </p>
+        </div>
+      </td>
     </tr>
   </table>
   <!-- SOCIAL WIDGET URLS-->
@@ -382,6 +393,24 @@
       <?php endif; ?>
     </p>
   </div>
+  <hr class="rmp-divider" />
+  <!-- Archive Pages Settings -->
+  <h2 class="rmp-admin-title"><?php echo ( esc_html__( 'Archive Pages', 'rate-my-post' ) ); ?></h2>
+  <table id="rmp-settings-archive-table">
+    <tr>
+      <td>
+        <div class="rmp-option-group">
+          <input id="rmp-archives" type="checkbox" <?php echo ($rmp_options['archivePages'] === 2) ? 'checked':""; ?>>
+          <label class="rmp-label" for="rmp-archives">
+            <?php echo ( esc_html__( 'Show ratings on archive pages', 'rate-my-post' ) ); ?>
+          </label>
+          <p class="rmp-notice">
+            <?php echo ( esc_html__( 'Ratings will be shown on archive pages (categories, tags, author pages etc.) next to the title', 'rate-my-post' ) ); ?>.
+          </p>
+        </div>
+      </td>
+    </tr>
+  </table>
   <hr class="rmp-divider" />
   <!-- ADVANCED SETTINGS -->
   <h2 class="rmp-admin-title"><?php echo ( esc_html__( 'Advanced Settings', 'rate-my-post' ) ); ?></h2>

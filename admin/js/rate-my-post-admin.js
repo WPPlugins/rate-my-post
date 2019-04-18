@@ -125,6 +125,8 @@ jQuery( document ).ready( function( $ ) {
     $wipeOnUninstall = rmp_is_checked( 'input#rmp-uninstall-wipe' );
     $loadModernizr = rmp_is_checked( 'input#rmp-load-modernizr' );
     $ampCompatibility = rmp_is_checked( 'input#rmp-amp-compatibility' );
+    $archivePages = rmp_is_checked( 'input#rmp-archives' );
+    $socialShare = rmp_is_checked( 'input#rmp-social-share' );
 
     //get value settings
     $icontype = $('select#rmp-icon-type').val();
@@ -182,6 +184,8 @@ jQuery( document ).ready( function( $ ) {
           wipeOnUninstall:     $wipeOnUninstall,
           loadModernizr:       $loadModernizr,
           ampCompatibility:    $ampCompatibility,
+          archivePages:        $archivePages,
+          socialShare:         $socialShare,
 			},
 			success: function (result) {
 				$('#rmp-options-update-alert').text(result);
@@ -330,6 +334,7 @@ jQuery( document ).ready( function( $ ) {
     $recaptcha = rmp_is_checked( 'input#rmp-recaptcha' );
     //get value settings
     $privileges = $('select#rmp-privileges').val();
+    $votingPriv = $('select#rmp-voting-priv').val();
     $siteKey = $('input#rmp-site-key').val();
     $secretKey = $('input#rmp-secret-key').val();
 
@@ -343,6 +348,7 @@ jQuery( document ).ready( function( $ ) {
           privileges:          $privileges,
           siteKey:             $siteKey,
           secretKey:           $secretKey,
+          votingPriv:          $votingPriv,
       },
       success: function (result) {
         $('#rmp-security-update-alert').text(result);

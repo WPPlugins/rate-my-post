@@ -31,6 +31,19 @@
     </p>
   </div>
 
+  <div class="rmp-option-group">
+    <label class="rmp-label" for="rmp-voting-priv">
+      <?php echo ( esc_html__( 'Who can rate posts', 'rate-my-post' ) ); ?>
+    </label>
+    <select id="rmp-voting-priv">
+      <option value="1" <?php echo ($rmp_security['votingPriv'] === 1) ? 'selected="selected"':""; ?>>Everybody</option>
+      <option value="2" <?php echo ($rmp_security['votingPriv'] === 2) ? 'selected="selected"':""; ?>>Logged in users</option>
+    </select>
+    <p class="rmp-notice">
+      <?php echo ( esc_html__( 'Select who can rate your posts. By default every visitor can rate posts.', 'rate-my-post' ) ); ?>.
+    </p>
+  </div>
+
   <hr class="rmp-divider" />
 
   <h3><?php echo ( esc_html__( 'Spam Protection - Google reCAPTCHA v3', 'rate-my-post' ) ); ?></h3>

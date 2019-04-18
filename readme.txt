@@ -3,7 +3,7 @@ Contributors: blazk
 Tags: Rate Post, Rate Page, Star Rating, Post Feedback, Page Feedback, Responsive Star Rating, Lightweight Post Rating, Ajax Post Rating, Post Rating Analytics, Post Rating, Rich Snippet
 Requires at least: 4.7.0
 Tested up to: 5.1
-Stable tag: 2.4.0
+Stable tag: 2.5.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -63,6 +63,10 @@ What sets Rate my Post apart from other WordPress rating plugins is its simplici
 
 22. Option to enable reCAPTCHA v3 protection
 
+23. Option to show results/stars on archive pages
+
+24. Option to allow only logged in users to rate
+
 **Feedback Widget Features:**
 
 1. Optional feature - you can enable it or disable it
@@ -84,6 +88,8 @@ What sets Rate my Post apart from other WordPress rating plugins is its simplici
 2. Shows "follow us on social media" after positive vote
 
 3. You add URLs to your social media profiles in settings
+
+4. Option to show social share links instead of social follow links
 
 **Why use Rate my Post?**
 
@@ -147,6 +153,14 @@ Not necessarily because the plugin allows you to customize all frontend strings 
 7. Manipulate Votes
 
 == Changelog ==
+
+= 2.5.0 =
+* New feature: Option to show ratings on archive pages
+* New feature: Option to allow only logged in users to vote
+* New feature: Option to add social share links instead of social follow links
+* Bug Fix: Backslashes in texts
+* Functions for developers and new hooks
+* Improved code 
 
 = 2.4.0 =
 * New feature: Set who can manipulate votes

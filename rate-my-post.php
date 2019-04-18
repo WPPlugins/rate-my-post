@@ -9,7 +9,7 @@
  * Plugin Name: 	  	Rate my Post - WP Post Rating
  * Plugin URI:        https://wordpress.org/plugins/rate-my-post/
  * Description:       Allows visitors to rate your posts/pages and send you private feedback about each post or page.
- * Version:           2.4.0
+ * Version:           2.5.0
  * Author:            Blaz K.
  * Author URI:        https://profiles.wordpress.org/blazk
  * License:           GPL-2.0+
@@ -24,7 +24,7 @@ if ( ! defined( 'WPINC' ) ) {
 }
 
 // Plugin version
-define( 'RATE_MY_POST_VERSION', '2.4.0' );
+define( 'RATE_MY_POST_VERSION', '2.5.0' );
 
 // Plugin activation
 function activate_rate_my_post() {
@@ -47,6 +47,9 @@ function upgrade_rate_my_post() {
 register_activation_hook( __FILE__, 'activate_rate_my_post' );
 register_deactivation_hook( __FILE__, 'deactivate_rate_my_post' );
 add_action( 'plugins_loaded', 'upgrade_rate_my_post');
+
+//developer functions 
+require plugin_dir_path( __FILE__ ) . 'includes/dev-functions.php';
 
 // The core plugin class
 require plugin_dir_path( __FILE__ ) . 'includes/class-rate-my-post.php';

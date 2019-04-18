@@ -27,7 +27,7 @@
             <label for="rmp-rate-title">
               <?php echo ( esc_html__( 'Title', 'rate-my-post' ) ); ?>:
             </label>
-            <input type="text" class="form-control rmp-customize-input" id="rmp-rate-title" value="<?php echo sanitize_text_field( $rmp_customization['rateTitle'] ); ?>">
+            <input type="text" class="form-control rmp-customize-input" id="rmp-rate-title" value="<?php echo stripslashes( esc_html( $rmp_customization['rateTitle'] ) ); ?>">
           </div>
         </td>
         <td>
@@ -35,7 +35,7 @@
             <label for="rmp-rate-subtitle">
               <?php echo ( esc_html__( 'Subtitle', 'rate-my-post' ) ); ?>:
             </label>
-            <input type="text" class="form-control rmp-customize-input" id="rmp-rate-subtitle" value="<?php echo sanitize_text_field( $rmp_customization['rateSubtitle'] ); ?>">
+            <input type="text" class="form-control rmp-customize-input" id="rmp-rate-subtitle" value="<?php echo stripslashes( esc_html( $rmp_customization['rateSubtitle'] ) ); ?>">
           </div>
         </td>
       </tr>
@@ -45,7 +45,7 @@
             <label for="rmp-rate-result">
               <?php echo ( esc_html__( 'Result text - average rating', 'rate-my-post' ) ); ?>:
             </label>
-            <input type="text" class="form-control rmp-customize-input" id="rmp-rate-result" value="<?php echo sanitize_text_field( $rmp_customization['rateResult'] ); ?>">
+            <input type="text" class="form-control rmp-customize-input" id="rmp-rate-result" value="<?php echo stripslashes( esc_html( $rmp_customization['rateResult'] ) ); ?>">
           </div>
         </td>
         <td>
@@ -53,7 +53,7 @@
             <label for="rmp-rate-result2">
               <?php echo ( esc_html__( 'Result text - vote count', 'rate-my-post' ) ); ?>:
             </label>
-            <input type="text" class="form-control rmp-customize-input" id="rmp-rate-result2" value="<?php echo sanitize_text_field( $rmp_customization['rateResult2'] ); ?>">
+            <input type="text" class="form-control rmp-customize-input" id="rmp-rate-result2" value="<?php echo stripslashes( esc_html( $rmp_customization['rateResult2'] ) ); ?>">
           </div>
         </td>
       </tr>
@@ -63,7 +63,7 @@
             <label for="rmp-rate-cookie">
               <?php echo ( esc_html__( 'Text if somebody tries to vote twice', 'rate-my-post' ) ); ?>:
               </label>
-            <input type="text" class="form-control rmp-customize-input" id="rmp-rate-cookie" value="<?php echo sanitize_text_field( $rmp_customization['cookieNotice'] ); ?>">
+            <input type="text" class="form-control rmp-customize-input" id="rmp-rate-cookie" value="<?php echo stripslashes( esc_html( $rmp_customization['cookieNotice'] ) ); ?>">
           </div>
         </td>
         <td>
@@ -71,7 +71,7 @@
           <label for="rmp-rate-norate">
             <?php echo ( esc_html__( 'Result text if no votes', 'rate-my-post' ) ); ?>:
             </label>
-          <input type="text" class="form-control rmp-customize-input" id="rmp-rate-norate" value="<?php echo sanitize_text_field( $rmp_customization['noRating'] ); ?>">
+          <input type="text" class="form-control rmp-customize-input" id="rmp-rate-norate" value="<?php echo stripslashes( esc_html( $rmp_customization['noRating'] ) ); ?>">
           </div>
         </td>
       </tr>
@@ -81,7 +81,7 @@
             <label for="rmp-rate-aftervote">
               <?php echo ( esc_html__( 'Text after vote', 'rate-my-post' ) ); ?>:
             </label>
-            <input type="text" class="form-control rmp-customize-input" id="rmp-rate-aftervote" value="<?php echo sanitize_text_field( $rmp_customization['afterVote'] ); ?>">
+            <input type="text" class="form-control rmp-customize-input" id="rmp-rate-aftervote" value="<?php echo stripslashes( esc_html( $rmp_customization['afterVote'] ) ); ?>">
           </div>
         </td>
         <td>
@@ -89,7 +89,7 @@
             <label for="rmp-rate-star1">
               <?php echo ( esc_html__( 'One star hover text', 'rate-my-post' ) ); ?>:
             </label>
-            <input type="text" class="form-control rmp-customize-input" id="rmp-rate-star1" value="<?php echo sanitize_text_field( $rmp_customization['star1'] ); ?>">
+            <input type="text" class="form-control rmp-customize-input" id="rmp-rate-star1" value="<?php echo stripslashes( esc_html( $rmp_customization['star1'] ) ); ?>">
           </div>
         </td>
       </tr>
@@ -97,13 +97,13 @@
         <td>
           <div class="form-group rmp-rate-line">
             <label for="rmp-rate-star2"><?php echo ( esc_html__( 'Two stars hover text', 'rate-my-post' ) ); ?>:</label>
-            <input type="text" class="form-control rmp-customize-input" id="rmp-rate-star2" value="<?php echo sanitize_text_field( $rmp_customization['star2'] ); ?>">
+            <input type="text" class="form-control rmp-customize-input" id="rmp-rate-star2" value="<?php echo stripslashes( esc_html( $rmp_customization['star2'] ) ); ?>">
           </div>
         </td>
         <td>
           <div class="form-group rmp-rate-line">
             <label for="rmp-rate-star3"><?php echo ( esc_html__( 'Three stars hover text', 'rate-my-post' ) ); ?>:</label>
-            <input type="text" class="form-control rmp-customize-input" id="rmp-rate-star3" value="<?php echo sanitize_text_field( $rmp_customization['star3'] ); ?>">
+            <input type="text" class="form-control rmp-customize-input" id="rmp-rate-star3" value="<?php echo stripslashes( esc_html( $rmp_customization['star3'] ) ); ?>">
           </div>
         </td>
       </tr>
@@ -111,13 +111,13 @@
         <td>
           <div class="form-group rmp-rate-line">
           <label for="rmp-rate-star4"><?php echo ( esc_html__( 'Four stars hover text', 'rate-my-post' ) ); ?>:</label>
-          <input type="text" class="form-control rmp-customize-input" id="rmp-rate-star4" value="<?php echo sanitize_text_field( $rmp_customization['star4'] ); ?>">
+          <input type="text" class="form-control rmp-customize-input" id="rmp-rate-star4" value="<?php echo stripslashes( esc_html( $rmp_customization['star4'] ) ); ?>">
           </div>
         </td>
         <td>
           <div class="form-group rmp-rate-line">
             <label for="rmp-rate-star5"><?php echo ( esc_html__( 'Five stars hover text', 'rate-my-post' ) ); ?>:</label>
-            <input type="text" class="form-control rmp-customize-input" id="rmp-rate-star5" value="<?php echo sanitize_text_field( $rmp_customization['star5'] ); ?>">
+            <input type="text" class="form-control rmp-customize-input" id="rmp-rate-star5" value="<?php echo stripslashes( esc_html( $rmp_customization['star5'] ) ); ?>">
           </div>
         </td>
       </tr>
@@ -125,7 +125,7 @@
         <td>
           <div class="form-group rmp-rate-line">
             <label for="rmp-submit-rating-button"><?php echo ( esc_html__( 'Submit rating button text', 'rate-my-post' ) ); ?>:</label>
-            <input type="text" class="form-control rmp-customize-input" id="rmp-submit-rating-button" value="<?php echo sanitize_text_field( $rmp_customization['submitButtonText'] ); ?>">
+            <input type="text" class="form-control rmp-customize-input" id="rmp-submit-rating-button" value="<?php echo stripslashes( esc_html( $rmp_customization['submitButtonText'] ) ); ?>">
           </div>
         </td>
       </tr>
@@ -133,7 +133,7 @@
         <td>
           <div class="form-group rmp-rate-line">
           <label for="rmp-custom-results-text"><?php echo ( esc_html__( 'Custom results text', 'rate-my-post' ) ); ?>:</label>
-          <input type="text" class="form-control rmp-customize-input" id="rmp-custom-results-text" value="<?php echo sanitize_text_field( $rmp_customization['customResultsText'] ); ?>">
+          <input type="text" class="form-control rmp-customize-input" id="rmp-custom-results-text" value="<?php echo stripslashes( esc_html( $rmp_customization['customResultsText'] ) ); ?>">
           <p class="rmp-notice" style="max-width:380px;">
             <?php echo ( esc_html__( 'Replace the generic vote count and average rating text under the stars. Use {{votecount}} for number of votes and {{avgrating}} for average rating. Leave empty for default. This feature does not work in the multilingual website compatibility mode.', 'rate-my-post' ) ); ?>
           </p>
@@ -154,7 +154,7 @@
             <label for="rmp-social-title">
               <?php echo ( esc_html__( 'Title', 'rate-my-post' ) ); ?>:
             </label>
-            <input type="text" class="form-control rmp-customize-input" id="rmp-social-title" value="<?php echo sanitize_text_field( $rmp_customization['socialTitle'] ); ?>">
+            <input type="text" class="form-control rmp-customize-input" id="rmp-social-title" value="<?php echo stripslashes( esc_html( $rmp_customization['socialTitle'] ) ); ?>">
           </div>
         </td>
         <td>
@@ -162,7 +162,7 @@
             <label for="rmp-social-subtitle">
               <?php echo ( esc_html__( 'Subtitle', 'rate-my-post' ) ); ?>:
             </label>
-            <input type="text" class="form-control rmp-customize-input" id="rmp-social-subtitle" value="<?php echo sanitize_text_field( $rmp_customization['socialSubtitle'] ); ?>">
+            <input type="text" class="form-control rmp-customize-input" id="rmp-social-subtitle" value="<?php echo stripslashes( esc_html( $rmp_customization['socialSubtitle'] ) ); ?>">
           </div>
         </td>
       </tr>
@@ -180,13 +180,13 @@
             <label for="rmp-feedback-title">
               <?php echo ( esc_html__( 'Title', 'rate-my-post' ) ); ?>:
             </label>
-            <input type="text" class="form-control rmp-customize-input" id="rmp-feedback-title" value="<?php echo sanitize_text_field( $rmp_customization['feedbackTitle'] ); ?>">
+            <input type="text" class="form-control rmp-customize-input" id="rmp-feedback-title" value="<?php echo stripslashes( esc_html( $rmp_customization['feedbackTitle'] ) ); ?>">
           </div>
         </td>
         <td>
           <div class="form-group rmp-rate-line">
             <label for="rmp-feedback-subtitle"><?php echo ( esc_html__( 'Subtitle', 'rate-my-post' ) ); ?>:</label>
-            <input type="text" class="form-control rmp-customize-input" id="rmp-feedback-subtitle" value="<?php echo sanitize_text_field( $rmp_customization['feedbackSubtitle'] ); ?>">
+            <input type="text" class="form-control rmp-customize-input" id="rmp-feedback-subtitle" value="<?php echo stripslashes( esc_html( $rmp_customization['feedbackSubtitle'] ) ); ?>">
           </div>
         </td>
       </tr>
@@ -196,7 +196,7 @@
             <label for="rmp-feedback-text">
               <?php echo ( esc_html__( 'Text', 'rate-my-post' ) ); ?>:
             </label>
-            <input type="text" class="form-control rmp-customize-input" id="rmp-feedback-text" value="<?php echo sanitize_text_field( $rmp_customization['feedbackText'] ); ?>">
+            <input type="text" class="form-control rmp-customize-input" id="rmp-feedback-text" value="<?php echo stripslashes( esc_html( $rmp_customization['feedbackText'] ) ); ?>">
           </div>
         </td>
         <td>
@@ -204,7 +204,7 @@
             <label for="rmp-feedback-notice">
               <?php echo ( esc_html__( 'Text after sending feedback', 'rate-my-post' ) ); ?>:
             </label>
-            <input type="text" class="form-control rmp-customize-input" id="rmp-feedback-notice" value="<?php echo sanitize_text_field( $rmp_customization['feedbackNotice'] ); ?>">
+            <input type="text" class="form-control rmp-customize-input" id="rmp-feedback-notice" value="<?php echo stripslashes( esc_html( $rmp_customization['feedbackNotice'] ) ); ?>">
           </div>
         </td>
       </tr>
@@ -214,7 +214,7 @@
             <label for="rmp-feedback-button">
               <?php echo ( esc_html__( 'Feedback button text', 'rate-my-post' ) ); ?>:
             </label>
-            <input type="text" class="form-control rmp-customize-input" id="rmp-feedback-button" value="<?php echo sanitize_text_field( $rmp_customization['feedbackButton'] ); ?>">
+            <input type="text" class="form-control rmp-customize-input" id="rmp-feedback-button" value="<?php echo stripslashes( esc_html( $rmp_customization['feedbackButton'] ) ); ?>">
           </div>
         </td>
         <td>
@@ -222,7 +222,7 @@
             <label for="rmp-feedback-empty">
               <?php echo ( esc_html__( 'Text if feedback is empty', 'rate-my-post' ) ); ?>:
             </label>
-            <input type="text" class="form-control rmp-customize-input" id="rmp-feedback-empty" value="<?php echo sanitize_text_field( $rmp_customization['feedbackAlert'] ); ?>">
+            <input type="text" class="form-control rmp-customize-input" id="rmp-feedback-empty" value="<?php echo stripslashes( esc_html( $rmp_customization['feedbackAlert'] ) ); ?>">
           </div>
         </td>
       </tr>
@@ -301,7 +301,7 @@
             <label for="rmp-border-color">
               <?php echo ( esc_html__( 'Border Color', 'rate-my-post' ) ); ?>:
             </label>
-            <input type="text" class="form-control rmp-customize-color-input" id="rmp-border-color" value="<?php echo sanitize_text_field( $rmp_customization['borderColor'] ); ?>">
+            <input type="text" class="form-control rmp-customize-color-input" id="rmp-border-color" value="<?php echo esc_html( $rmp_customization['borderColor'] ); ?>">
           </div>
         </td>
         <td>
@@ -309,7 +309,7 @@
             <label for="rmp-background-color">
               <?php echo ( esc_html__( 'Background Color', 'rate-my-post' ) ); ?>:
             </label>
-            <input type="text" class="form-control rmp-customize-color-input" id="rmp-background-color" value="<?php echo sanitize_text_field( $rmp_customization['backgroundColor'] ); ?>">
+            <input type="text" class="form-control rmp-customize-color-input" id="rmp-background-color" value="<?php echo esc_html( $rmp_customization['backgroundColor'] ); ?>">
           </div>
         </td>
       </tr>
@@ -333,7 +333,7 @@
             <label for="rmp-icon-color-results-widget">
               <?php echo ( esc_html__( 'Results Color', 'rate-my-post' ) ); ?>:
             </label>
-            <input type="text" class="form-control rmp-customize-color-input" id="rmp-icon-color-results-widget" value="<?php echo sanitize_text_field( $rmp_customization['iconColorResults'] ); ?>">
+            <input type="text" class="form-control rmp-customize-color-input" id="rmp-icon-color-results-widget" value="<?php echo esc_html( $rmp_customization['iconColorResults'] ); ?>">
           </div>
         </td>
         <td>
@@ -341,7 +341,7 @@
             <label for="rmp-icon-color-hover">
               <?php echo ( esc_html__( 'Hover Color', 'rate-my-post' ) ); ?>:
             </label>
-            <input type="text" class="form-control rmp-customize-color-input" id="rmp-icon-color-hover" value="<?php echo sanitize_text_field( $rmp_customization['iconColorHover'] ); ?>">
+            <input type="text" class="form-control rmp-customize-color-input" id="rmp-icon-color-hover" value="<?php echo esc_html( $rmp_customization['iconColorHover'] ); ?>">
           </div>
         </td>
       </tr>
@@ -351,7 +351,7 @@
             <label for="rmp-icon-color-rated">
               <?php echo ( esc_html__( 'Rated Color', 'rate-my-post' ) ); ?>:
             </label>
-            <input type="text" class="form-control rmp-customize-color-input" id="rmp-icon-color-rated" value="<?php echo sanitize_text_field( $rmp_customization['iconColorRated'] ); ?>">
+            <input type="text" class="form-control rmp-customize-color-input" id="rmp-icon-color-rated" value="<?php echo esc_html( $rmp_customization['iconColorRated'] ); ?>">
           </div>
         </td>
         <td>
@@ -359,7 +359,7 @@
             <label for="rmp-icon-color-avg">
               <?php echo ( esc_html__( 'Highlight Color', 'rate-my-post' ) ); ?>:
             </label>
-            <input type="text" class="form-control rmp-customize-color-input" id="rmp-icon-color-avg" value="<?php echo sanitize_text_field( $rmp_customization['iconColorAvg'] ); ?>">
+            <input type="text" class="form-control rmp-customize-color-input" id="rmp-icon-color-avg" value="<?php echo esc_html( $rmp_customization['iconColorAvg'] ); ?>">
           </div>
         </td>
         <td>

@@ -11,13 +11,20 @@
  */
 ?>
 
+<?php
+  //retrive necessary data for the template
+  $rmp_options = get_option( 'rmp_options' );
+  $rmp_custom_strings = Rate_My_Post_Public_Helper::custom_strings();
+  $results_output = esc_html__( Rate_My_Post_Public_Helper::amp_results_output('amp-rating') );
+  $average_rating = Rate_My_Post_Public_Helper::average_rating();
+?>
+
 <!-- Rate my Post AMP template -->
 <!-- This template was biilt on top of AMP by Example showcase -  https://ampbyexample.com/advanced/star_rating/ -->
-<?php $rmp_options = get_option( 'rmp_options' ); ?>
 
 <div class="rmp-amp-rating-widget">
   <h2 id="rmp-amp-rating-widget-title">
-    <?php echo ( esc_html__( Rate_My_Post_Public_Helper::custom_string( 'rateTitle' ) ) ); ?>
+    <?php echo $rmp_custom_strings['rateTitle']; ?>
   </h2>
 
   <form
@@ -28,7 +35,7 @@
     target="_top">
 
     <p id="rmp-amp-rating-widget-subtitle">
-      <?php echo ( esc_html__( Rate_My_Post_Public_Helper::custom_string( 'rateSubtitle' ) ) ); ?>
+      <?php echo $rmp_custom_strings['rateSubtitle']; ?>
     </p>
     <div class="rmp-amp-centered-fieldset">
 
@@ -100,12 +107,12 @@
 
     <div submit-success>
       <template type="amp-mustache">
-        <?php echo ( esc_html__( Rate_My_Post_Public_Helper::custom_string( 'rateResult' ) ) ); ?>
+        <?php echo $rmp_custom_strings['rateResult']; ?>
         {{rating}} / 5.
-        <?php echo ( esc_html__( Rate_My_Post_Public_Helper::custom_string( 'rateResult2' ) ) ); ?>
+        <?php echo $rmp_custom_strings['rateResult2']; ?>
         {{votes}}
         <br />
-        <?php echo ( esc_html__( Rate_My_Post_Public_Helper::custom_string('afterVote') ) ); ?>
+        <?php echo $rmp_custom_strings['afterVote']; ?>
       </template>
     </div>
 
@@ -116,7 +123,7 @@
     </div>
 
     <div id="rmp-amp-rating-widget-results">
-      <?php echo ( esc_html__( Rate_My_Post_Public_Helper::amp_results_output('amp-rating') ) ); ?>
+      <?php echo $results_output; ?>
     </div>
 
   </form>
@@ -130,7 +137,7 @@
         "@type": "AggregateRating",
         "bestRating": "5",
         "ratingCount": "<?php echo intval( get_post_meta( get_the_ID(), 'rmp_vote_count', true ) ); ?>",
-        "ratingValue": "<?php echo Rate_My_Post_Public_Helper::average_rating( intval( get_post_meta( get_the_ID(), 'rmp_rating_val_sum', true ) ), intval( get_post_meta( get_the_ID(), 'rmp_vote_count', true ) ) ); ?>"
+        "ratingValue": "<?php echo $average_rating; ?>"
       },
       "image": "<?php echo get_the_post_thumbnail_url(); ?>",
       "name": "<?php echo get_the_title(); ?>"

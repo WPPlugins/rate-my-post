@@ -225,7 +225,7 @@ class Rate_My_Post_Admin_Helper {
     if ( class_exists( 'BhittaniPlugin_kkStarRatings' ) ) {
       return 'KK StarRatings';
     } else {
-      return false; 
+      return false;
     }
   }
 
@@ -268,6 +268,8 @@ class Rate_My_Post_Admin_Helper {
       'wipeOnUninstall'     => 1,
       'loadModernizr'       => 1,
       'ampCompatibility'    => 1,
+      'archivePages'        => 1,
+      'socialShare'         => 1,
     );
     return $rmp_options;
   }
@@ -300,6 +302,8 @@ class Rate_My_Post_Admin_Helper {
     'wipeOnUninstall',
     'loadModernizr',
     'ampCompatibility',
+    'archivePages',
+    'socialShare',
   );
 
   //url options
@@ -380,6 +384,7 @@ class Rate_My_Post_Admin_Helper {
       'recaptcha'           => 1,
       'siteKey'             => '',
       'secretKey'           => '',
+      'votingPriv'          => 1,
     );
     return $rmp_security;
   }
@@ -388,6 +393,7 @@ class Rate_My_Post_Admin_Helper {
   public static $security_numeric = array(
     'privileges',
     'recaptcha',
+    'votingPriv',
   );
 
 } //end of class

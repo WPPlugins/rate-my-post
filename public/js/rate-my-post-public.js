@@ -13,6 +13,16 @@ jQuery( document ).ready( function( $ ) {
   //interaction is possible on page load
   $noInteract = false;
 
+  //check if only logged in users can interact
+  if ( rmp_frontend.votingPriv == 2 && rmp_frontend.loggedIn != 1 ) { //only logged in can vote and user is not logged in
+    $(".rmp-main").addClass("rmp-not-logged-in");
+    $('.rating-stars ul > li.star > i.fa').css( 'cursor', 'default' );
+    $noInteract = true;
+    $privGranted = false;
+  } else {
+    $privGranted  = true;
+  }
+
   //Browser support for backgroundcliptext
   //check if modernizr library exists
   if ( typeof Modernizr === 'undefined' ) {
@@ -304,7 +314,7 @@ jQuery( document ).ready( function( $ ) {
     //don't allow interaction with the widget anymore
     $('.rating-stars ul > li.star > i.fa').css( 'cursor', 'default' );
     //check or push cookie
-    if( rmp_can_vote() ) {
+    if( rmp_can_vote() && $privGranted ) {
       rmp_set_cookie();
       $noInteract = true;
       //hide descriptive rating if Show star hover texts is enabled

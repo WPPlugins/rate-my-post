@@ -65,6 +65,17 @@ class Rate_My_Post_Public {
 				wp_enqueue_style( 'rmp-font-awesome' );
 			}
     }
+
+		//include rmp on archive pages is on
+		if( $rmp_options['archivePages'] === 2 && is_archive() ) {
+      wp_enqueue_style( $this->rate_my_post );
+			wp_add_inline_style( $this->rate_my_post, Rate_My_Post_Public_Helper::internal_css() );
+			//load fontawesome if not disabled
+			if( $rmp_options['noFontawesome'] !== 2 ) {
+				wp_enqueue_style( 'rmp-font-awesome' );
+			}
+    }
+
 	}
 
 	//---------------------------------------------------
@@ -75,6 +86,7 @@ class Rate_My_Post_Public {
 		//get plugin options
     $rmp_options = get_option( 'rmp_options' );
 		$rmp_security = get_option( 'rmp_security' );
+		$rmp_custom_strings = Rate_My_Post_Public_Helper::custom_strings();
 
 		//register scripts
 		wp_register_script( $this->rate_my_post, plugin_dir_url( __FILE__ ) . 'js/rate-my-post-public.js', array( 'jquery' ), $this->version, true );
@@ -89,13 +101,13 @@ class Rate_My_Post_Public {
        array(
          'admin_ajax'      => admin_url( 'admin-ajax.php' ),
          'postID'          => get_the_id(),
-         'noVotes'         => ( esc_html__( Rate_My_Post_Public_Helper::custom_string('noRating') ) ),
-         'cookie'          => ( esc_html__( Rate_My_Post_Public_Helper::custom_string('cookieNotice') ) ),
-         'afterVote'       => ( esc_html__( Rate_My_Post_Public_Helper::custom_string('afterVote') ) ),
+         'noVotes'         => $rmp_custom_strings['noRating'],
+         'cookie'          => $rmp_custom_strings['cookieNotice'],
+         'afterVote'       => $rmp_custom_strings['afterVote'],
          'social'          => $rmp_options['social'],
          'feedback'        => $rmp_options['feedback'],
          'cookieDisable'   => $rmp_options['cookieDisable'],
-         'emptyFeedback'   => ( esc_html__( Rate_My_Post_Public_Helper::custom_string('feedbackAlert') ) ),
+         'emptyFeedback'   => $rmp_custom_strings['feedbackAlert'],
 				 'ratingWidgetResult' => $rmp_options['ratingWidgetResult'],
 				 'positiveNegative' => intval( $rmp_options['positiveNegative'] ),
 				 'recalculate' => intval( $rmp_options['recalculate'] ),
@@ -106,6 +118,8 @@ class Rate_My_Post_Public {
 				 'preventAccidental' => intval( $rmp_options['preventAccidental'] ),
 				 'grecaptcha' => Rate_My_Post_Public_Helper::do_recaptcha(),
 				 'siteKey'					 => $rmp_security['siteKey'],
+				 'votingPriv'					 => $rmp_security['votingPriv'],
+				 'loggedIn'					 => is_user_logged_in(),
             )
       );
 			//enqueue scripts
@@ -287,17 +301,24 @@ class Rate_My_Post_Public {
 				if( isset( $_POST['token'] ) ) {
 					$score = $this->get_recaptcha_score( $_POST['token'] );
 					if ( $score === 'checkKeys' ) { //keys don't match
-						echo 'Wrong recaptcha key!';
+						echo 'Wrong recaptcha key!'; //just for debugging purposes
 						die();
 					}
 					if ( $score < 0.5 ) { //unnatural interaction detected
-						echo 'Low score!';
+						echo 'Low score!'; //just for debugging purposes
 						die();
 					}
 				} else {
 					die();
 				}
 			}
+			//check if only logged in users can vote
+			$rmp_security = get_option( 'rmp_security' );
+			if ( $rmp_security['votingPriv'] == 2 && !is_user_logged_in() ) { //user not logged in but muste be to vote
+				echo 'Not logged in!'; //just for debugging purposes
+				die();
+			}
+
 			//get id of the actual post
 	    $postID = intval( $_POST['postID'] );
 	    //get plugin options
@@ -339,6 +360,13 @@ class Rate_My_Post_Public {
     header("Access-Control-Allow-Origin: *.ampproject.org");
     header("AMP-Access-Control-Allow-Source-Origin: " . $domain_url );
 		if ( wp_doing_ajax() ) {
+			//check if only logged in users can vote
+			$rmp_security = get_option( 'rmp_security' );
+
+			if ( $rmp_security['votingPriv'] == 2 && !is_user_logged_in() ) { //user not logged in but muste be to vote
+				die();
+			}
+
 			$rmp_options = get_option( 'rmp_options' );
 			if ( $rmp_options['ampCompatibility'] == 2 ) {
 				//get id of the actual post
@@ -391,6 +419,13 @@ class Rate_My_Post_Public {
 					die();
 				}
 			}
+
+			//check if only logged in users can vote
+			$rmp_security = get_option( 'rmp_security' );
+
+			if ( $rmp_security['votingPriv'] == 2 && !is_user_logged_in() ) { //user not logged in but muste be to vote
+				die();
+			}
 			//get plugin options
 	    $rmp_options = get_option( 'rmp_options' );
 			//check that the feedback widget is actually enabled
@@ -418,6 +453,44 @@ class Rate_My_Post_Public {
 			}
 		};
 		die();
+	}
+
+	//---------------------------------------------------
+	// RATINGS ON ARCHIVE PAGES
+	//---------------------------------------------------
+
+	public function ratings_archive_pages( $title ) {
+		$rmp_options = get_option( 'rmp_options' );
+		if ( $rmp_options['archivePages'] === 2 && is_archive() && is_main_query() ) { //archive is being displayed and rating on category pages are enabled
+			//required data
+			$postID = get_the_id();
+			$votesNumber = get_post_meta( get_the_id(), 'rmp_vote_count', true );
+			$averageRating = Rate_My_Post_Public_Helper::average_rating();
+			$iconType = Rate_My_Post_Public_Helper::icon_type();
+			//check if rated
+			if ( $votesNumber && $averageRating ) {
+				$highlightedIcons = round($averageRating);
+				$notHighlightedIcons = 5 - $highlightedIcons;
+				$iconsContent = str_repeat( '<i class="star-highlight ' . $iconType . '"></i>', $highlightedIcons ) . str_repeat( '<i class="' . $iconType . '"></i>', $notHighlightedIcons );
+				$iconsContent = $iconsContent . ' <span>' . $averageRating . ' (' . $votesNumber . ')</span>';
+				$output = '<span class="rmp-archive-results">'. $iconsContent . '</span>';
+				//add filter
+				if( has_filter('rmp_archive_results') ) {
+	        $output = apply_filters( 'rmp_archive_results', $output );
+	      }
+			} else {
+				$output = false;
+			}
+
+			if( $output ) { //post has been already rated
+				return $title . $output;
+			} else { //not ratings just yet
+				return $title;
+			}
+		} else { //not archive return the title
+			return $title;
+		}
+
 	}
 
 	//---------------------------------------------------
@@ -511,6 +584,10 @@ class Rate_My_Post_Public {
 			return ob_get_clean();
 		}
 	}
+
+	//---------------------------------------------------
+	// OTHER METHODS
+	//---------------------------------------------------
 
 	//retrieve recaptcha score
 	private function get_recaptcha_score( $token ) {

@@ -28,7 +28,7 @@ class Rate_My_Post {
 		if ( defined( 'RATE_MY_POST_VERSION' ) ) {
 			$this->version = RATE_MY_POST_VERSION;
 		} else {
-			$this->version = '2.4.0';
+			$this->version = '2.5.0';
 		}
 		$this->rate_my_post = 'rate-my-post';
 
@@ -130,6 +130,8 @@ class Rate_My_Post {
 		$this->loader->add_action( 'admin_head', $plugin_public, 'disable_fontawesome_translate' );
 		//DISABLE FONTAWESOME TRANSLATE
 		$this->loader->add_action( 'wp_head', $plugin_public, 'disable_fontawesome_translate' );
+		//RATINGS ON ARCHIVE PAGES
+		$this->loader->add_filter( 'the_title', $plugin_public, 'ratings_archive_pages', 10, 2 );
 	}
 
 	// Run the loader to execute all hooks

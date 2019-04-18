@@ -164,6 +164,11 @@ ul#rmp-stars {
   color: white;
 }
 
+.fa-reddit.rmp-social-icon {
+  background: #ff5700;
+  color: white;
+}
+
 .fa-youtube.rmp-social-icon {
   background: #bb0000;
   color: white;
@@ -206,7 +211,7 @@ ul#rmp-stars {
     color: white;
 }
 
-.rmp-social:focus {
+.rmp-social-icon:focus {
     color: white;
 }
 
@@ -264,4 +269,31 @@ ul#rmp-stars {
 
 .rmp-results .rmp-no-display {
   display: none;
+}
+
+/* Ratings on category pages*/
+
+.rmp-archive-results {
+  font-size: 14px;
+  margin-left: 10px;
+}
+
+.rmp-archive-results .fa {
+  color: #ccc;
+  vertical-align: top;
+}
+
+.rmp-archive-results .fa-star {
+  margin-left: -3px;
+}
+
+.rmp-archive-results span {
+  vertical-align: top;
+  font-size: 12px;
+  display: inline-block;
+  line-height: 100%;
+}
+
+.rmp-archive-results .star-highlight {
+  color: #FF912C;
 }
