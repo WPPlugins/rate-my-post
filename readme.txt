@@ -2,8 +2,8 @@
 Contributors: blazk
 Tags: Rate Post, Rate Page, Star Rating, Post Feedback, Page Feedback, Responsive Star Rating, Lightweight Post Rating, Ajax Post Rating, Post Rating Analytics, Post Rating, Rich Snippet
 Requires at least: 4.7.0
-Tested up to: 5.1
-Stable tag: 2.5.0
+Tested up to: 5.2
+Stable tag: 2.6.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -16,6 +16,10 @@ Rate my Post is a lightweight, responsive and free WordPress rating plugin which
 The plugin also has an analytics section where you can see how many votes each post/page received and what is its average rating. It also allows you to change ratings from backend and supports structured data for rich snippets.
 
 What sets Rate my Post apart from other WordPress rating plugins is its simplicity, performance and impact on engagement. It works with any page cache plugin and is probably the most customizable free WordPress rating plugin.
+
+The plugin also features Top Rated Posts widget which displays top rated posts according to your settings.
+
+It does not require any web development skills. However, the plugin is also perfect for developers as it comes with neat hooks. Read more about this [here](https://wordpress.org/support/topic/developers-developer-features/). Furthermore, the plugin is based on the [WordPress Plugin boilerplate](https://github.com/DevinVinson/WordPress-Plugin-Boilerplate) for a standardized, organized and object-oriented codebase.
 
 **Rating Widget Features:**
 
@@ -91,6 +95,18 @@ What sets Rate my Post apart from other WordPress rating plugins is its simplici
 
 4. Option to show social share links instead of social follow links
 
+**Top Rated Posts Widget:**
+
+1. Optional feature - you can enable it under Appearance - Widgets
+
+2. Select how many posts to show
+
+3. Select minimum average rating required
+
+4. Option to show featured image
+
+5. Option to show star rating
+
 **Why use Rate my Post?**
 
 1. Increase engagement
@@ -154,13 +170,24 @@ Not necessarily because the plugin allows you to customize all frontend strings 
 
 == Changelog ==
 
+= 2.6.0 =
+* Bug Fix: Feedback widget not working with social share icons enabled
+* Developer feature: Hooks in social widget and feedback widget
+* Developer feature: Rating icon class filter
+* Developer feature: Function to output the stars for any post
+* Developer feature: Function to get top rated posts
+* Improvement: Queries use less memory
+* Improvement: Support for half stars on category pages
+* New feature: Option to align the rating widget
+* New feature: Trending posts widget
+
 = 2.5.0 =
 * New feature: Option to show ratings on archive pages
 * New feature: Option to allow only logged in users to vote
 * New feature: Option to add social share links instead of social follow links
 * Bug Fix: Backslashes in texts
 * Functions for developers and new hooks
-* Improved code 
+* Improved code
 
 = 2.4.0 =
 * New feature: Set who can manipulate votes

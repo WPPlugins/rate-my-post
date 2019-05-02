@@ -278,6 +278,14 @@ class Rate_My_Post_Admin {
 	}
 
 	//---------------------------------------------------
+  // REGISTER WIDGETS
+  //---------------------------------------------------
+
+	public function register_widgets() {
+		 register_widget( 'Rate_My_Post_Top_Rated_Widget' );
+	}
+
+	//---------------------------------------------------
   // MIGRATION TOOLS - AJAX
   //---------------------------------------------------
 
@@ -312,6 +320,7 @@ class Rate_My_Post_Admin {
 	  $count = 0;
 
 	  $args = array(
+			'fields'    => 'ids',
 	    'post_type' => array(
 	            'post',
 	            'page',

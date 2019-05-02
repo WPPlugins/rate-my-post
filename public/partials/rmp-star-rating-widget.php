@@ -122,6 +122,8 @@
         <?php echo $rmp_custom_strings['socialSubtitle']; ?>
       </p>
 
+      <?php do_action( 'rmp_before_social_icons' ); ?>
+
       <div class="social-icons">
         <?php if ( $rmp_options['socialShare'] != 2 ): ?>
           <!-- Social follow widget -->
@@ -153,7 +155,6 @@
             <a target="_blank" href="<?php echo esc_url($rmp_options['linkedin']); ?>" class="fa fa-linkedin rmp-social-icon"<?php echo $social_icon_style; ?>></a>
           <?php endif; ?>
 
-        </div>
       <?php else: ?>
         <!-- Social share widget -->
         <?php if ( array_key_exists( 'facebook', $social_links ) ): ?>
@@ -172,10 +173,15 @@
           <a target="_blank" href="<?php echo esc_url( $social_links['reddit'] ); ?>" class="fa fa-reddit rmp-social-icon"<?php echo $social_icon_style; ?>></a>
         <?php endif; ?>
 
-
       <?php endif; ?>
 
-    </div>
+      <?php do_action( 'rmp_after_social_icons' ); ?>
+
+    </div> <!--  .social-icons-->
+
+      <?php do_action( 'rmp_after_social_widget' ); ?>
+
+    </div> <!--  .rmp-social-view-->
   <?php endif; ?>
 
   <?php if ( $rmp_options['feedback'] === 2 ): ?>
@@ -194,6 +200,8 @@
       <p class="rmp-main-subtitle" style="<?php echo $custom_font_sizes['subtitleFontSize'] . $custom_margins['subtitleMarginBottom']; ?>">
         <?php echo $rmp_custom_strings['feedbackSubtitle']; ?>
       </p>
+
+      <?php do_action( 'rmp_before_feedback_form' ); ?>
 
       <div class="form-group feedback-subview">
 
@@ -214,6 +222,8 @@
       <div class="feedback-sent">
         <p style="<?php echo $custom_font_sizes['textFontSize']; ?>"><?php echo $rmp_custom_strings['feedbackNotice']; ?></p>
       </div>
+
+      <?php do_action( 'rmp_after_feedback_form' ); ?>
 
     </div>
   <?php endif; ?>

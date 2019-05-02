@@ -469,9 +469,24 @@ class Rate_My_Post_Public {
 			$iconType = Rate_My_Post_Public_Helper::icon_type();
 			//check if rated
 			if ( $votesNumber && $averageRating ) {
-				$highlightedIcons = round($averageRating);
-				$notHighlightedIcons = 5 - $highlightedIcons;
-				$iconsContent = str_repeat( '<i class="star-highlight ' . $iconType . '"></i>', $highlightedIcons ) . str_repeat( '<i class="' . $iconType . '"></i>', $notHighlightedIcons );
+				$highlightedIcons = floor($averageRating);
+				$halfHighlightedIcons = 0;
+				$notHighlightedIcons = 0;
+
+				//do some math as comparing floats is a hassle
+				$decimals = intval( ( $averageRating * 10 ) - ( $highlightedIcons * 10 ) );
+
+				//figure out if half stars are required
+				if ( $decimals > 7 ) {
+					$highlightedIcons = $highlightedIcons + 1;
+				} elseif ( $decimals <= 7 && $decimals >= 3 ) {
+					$halfHighlightedIcons = 1;
+				};
+
+				//calculate how many normal stars do we need 
+				$notHighlightedIcons = 5 - $highlightedIcons - $halfHighlightedIcons;
+
+				$iconsContent = str_repeat( '<i class="star-highlight ' . $iconType . '"></i>', $highlightedIcons ) . str_repeat( '<i class="star-half-highlight ' . $iconType . '"></i>', $halfHighlightedIcons ) . str_repeat( '<i class="' . $iconType . '"></i>', $notHighlightedIcons );
 				$iconsContent = $iconsContent . ' <span>' . $averageRating . ' (' . $votesNumber . ')</span>';
 				$output = '<span class="rmp-archive-results">'. $iconsContent . '</span>';
 				//add filter

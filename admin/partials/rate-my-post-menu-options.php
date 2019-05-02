@@ -31,6 +31,19 @@
       <?php echo ( esc_html__( 'Rate my Post supports the following icons: Stars, thumbs and hearts', 'rate-my-post' ) ); ?>.
     </p>
   </div>
+  <div class="rmp-option-group">
+    <label class="rmp-label" for="rmp-widget-align">
+      <?php echo ( esc_html__( 'Rating widget alignment', 'rate-my-post' ) ); ?>
+    </label>
+    <select id="widget-align">
+      <option value="1" <?php echo ($rmp_options['widgetAlign'] === 1) ? 'selected="selected"':""; ?>>Center</option>
+      <option value="2" <?php echo ($rmp_options['widgetAlign'] === 2) ? 'selected="selected"':""; ?>>Left</option>
+      <option value="3" <?php echo ($rmp_options['widgetAlign'] === 3) ? 'selected="selected"':""; ?>>Right</option>
+    </select>
+    <p class="rmp-notice">
+      <?php echo ( esc_html__( 'You can align the widget left, right or center', 'rate-my-post' ) ); ?>.
+    </p>
+  </div>
   <table id="rmp-settings-rating-table">
     <tr>
       <td>

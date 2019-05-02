@@ -84,6 +84,7 @@ class Rate_My_Post_Admin_Helper {
      $rmpPostsArray = array();
      //args for the loop
      $args = array(
+        'fields'          => 'ids',
         'post_type'       => self::define_post_types(),
         'posts_per_page'  => -1
      );
@@ -270,6 +271,7 @@ class Rate_My_Post_Admin_Helper {
       'ampCompatibility'    => 1,
       'archivePages'        => 1,
       'socialShare'         => 1,
+      'widgetAlign'         => 1,
     );
     return $rmp_options;
   }
@@ -304,6 +306,7 @@ class Rate_My_Post_Admin_Helper {
     'ampCompatibility',
     'archivePages',
     'socialShare',
+    'widgetAlign',
   );
 
   //url options

@@ -26,7 +26,7 @@
    }
  }
 
- //returns vote count for any post 
+ //returns vote count for any post
  function rmp_get_vote_count( $postID = false ) {
    if ( !$postID ) {
      $postID = get_the_id();

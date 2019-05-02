@@ -28,7 +28,7 @@ class Rate_My_Post {
 		if ( defined( 'RATE_MY_POST_VERSION' ) ) {
 			$this->version = RATE_MY_POST_VERSION;
 		} else {
-			$this->version = '2.5.0';
+			$this->version = '2.6.0';
 		}
 		$this->rate_my_post = 'rate-my-post';
 
@@ -54,7 +54,10 @@ class Rate_My_Post {
 		// Menages public side
 		require_once plugin_dir_path( dirname( __FILE__ ) ) . 'public/class-rate-my-post-public.php';
 
-        //Fire the loader
+		// Top Rated Posts Widget
+		require_once plugin_dir_path( dirname( __FILE__ ) ) . 'widgets/rate-my-post-top-rated-widget.php';
+
+    //Fire the loader
 		$this->loader = new Rate_My_Post_Loader();
 	}
 
@@ -94,6 +97,8 @@ class Rate_My_Post {
 		$this->loader->add_filter( 'is_protected_meta', $plugin_admin, 'hide_custom_fields', 10, 2 );
 		//MIGRATION TOOLS
 		$this->loader->add_action( 'wp_ajax_migrate_data', $plugin_admin, 'migration_tools' );
+		//WIDGETS
+		$this->loader->add_action( 'widgets_init', $plugin_admin, 'register_widgets' );
 	}
 
 	// Register public hooks

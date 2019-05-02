@@ -81,23 +81,30 @@ class Rate_My_Post_Public_Helper {
 
   //icon type according to the options - stars, thumbs or hearts
   public static function icon_type() {
+    $iconType = 'fa fa-star fa-fw';
     $rmp_options = get_option( 'rmp_options' );
     if ( $rmp_options['icon_type'] == 3 ) {
       //hearts
-      return 'fa fa-heart';
+      $iconType = 'fa fa-heart';
     } elseif ( $rmp_options['icon_type'] == 2 ) {
       //thumbs
-      return 'fa fa-thumbs-up';
+      $iconType = 'fa fa-thumbs-up';
     } elseif ( $rmp_options['icon_type'] == 4 ) {
-      //thumbs
-      return 'fa fa-smile-o';
+      //smileys
+      $iconType = 'fa fa-smile-o';
     } elseif ( $rmp_options['icon_type'] == 5 ) {
       //thumbs
-      return 'fa fa-trophy';
+      $iconType = 'fa fa-trophy';
     } else {
       //stars default
-      return 'fa fa-star fa-fw';
+      $iconType = 'fa fa-star fa-fw';
     }
+
+    if( has_filter('rmp_rating_icon_class') ) {
+      $iconType = apply_filters( 'rmp_rating_icon_class', $iconType );
+    }
+
+    return $iconType;
   }
 
   //font size and color for stars tumbs or hearts - inline css
@@ -116,6 +123,9 @@ class Rate_My_Post_Public_Helper {
   public static function internal_css() {
     //get values for internal css from options
     $rmp_customize = get_option( 'rmp_customize_strings' );
+    $rmp_options = get_option( 'rmp_options' );
+
+    $widgetAlign = intval( $rmp_options['widgetAlign'] );
     $iconColorResults = esc_html( str_replace( ' ', '',$rmp_customize['iconColorResults'] ) );
     $iconColorHover = esc_html( str_replace( ' ', '',$rmp_customize['iconColorHover'] ) );
     $iconColorRated = esc_html( str_replace( ' ', '',$rmp_customize['iconColorRated'] ) );
@@ -129,8 +139,18 @@ class Rate_My_Post_Public_Helper {
     //here we store internal css by plugin customization options
     $internalStyleArray = array();
     //check if values are inserted and create css if they are
+    if ( $widgetAlign !== 1 ) {
+      if ( $widgetAlign === 2 ) {
+        $widgetAlign = '.rmp-main{text-align:left;} ul#rmp-stars{margin: 10px 0}';
+      } elseif ( $widgetAlign === 3 ) {
+        $widgetAlign = '.rmp-main{text-align:right;} ul#rmp-stars{margin: 10px 0}';
+      } else {
+        $widgetAlign = '';
+      }
+      $internalStyleArray[] = $widgetAlign;
+    }
     if( $iconColorResults !== '' ) {
-      $iconColorResults = '.rmp-results .star-result .fa.star-highlight {color: ' . $iconColorResults . ';}.rmp-results .star-result .fa.star-half-highlight {background: linear-gradient(to right, ' . $iconColorResults . ' 50%,#ccc 50%);-webkit-background-clip: text;-webkit-text-fill-color: transparent;}.rmp-archive-results .star-highlight{color: '. $iconColorResults . ';}';
+      $iconColorResults = '.rmp-results .star-result .fa.star-highlight {color: ' . $iconColorResults . ';}.rmp-results .star-result .fa.star-half-highlight {background: linear-gradient(to right, ' . $iconColorResults . ' 50%,#ccc 50%);-webkit-background-clip: text;-webkit-text-fill-color: transparent;}.rmp-archive-results .star-highlight{color: '. $iconColorResults . ';}.rmp-archive-results .star-half-highlight{background: linear-gradient(to right, ' . $iconColorResults . ' 50%,#ccc 50%);-webkit-background-clip: text;-webkit-text-fill-color: transparent;}';
       $internalStyleArray[] = $iconColorResults;
     }
     if( $iconColorHover !== '' ) {
@@ -266,6 +286,125 @@ class Rate_My_Post_Public_Helper {
     }
 
     return $socialLinks;
+  }
+
+  //return an array of top rated posts
+  public static function top_rated_posts( $maxPosts = 10, $requiredRating = 1 ) {
+    $ratedPosts = array();
+    $topRatedPosts = array();
+
+    //get post types for the query
+    $registeredPostTypes = get_post_types( array( 'public' => true ) );
+    if ( array_search('attachment', $registeredPostTypes ) ) {
+      unset( $registeredPostTypes['attachment'] );
+    }
+
+    $postTypes = array_values($registeredPostTypes);
+    //args for the loop
+    $args = array(
+       'fields'          => 'ids',
+       'post_type'       => $postTypes,
+       'posts_per_page'  => -1
+    );
+
+    $the_query = new WP_Query( $args );
+
+    if ( $the_query->have_posts() ) {
+      while ( $the_query->have_posts() ) {
+        $the_query->the_post();
+        //data we'll need
+        $postID = get_the_id();
+        $avgRating = intval( self::average_rating() * 10 ); //floats are hassle
+        //save post ids and average rating
+        if ( $avgRating && $avgRating >= ( $requiredRating * 10 ) ) {
+          $ratedPosts[$postID] = $avgRating;
+        }
+      } //end while
+
+      //sort by averatge rating
+      arsort( $ratedPosts );
+
+      //reorganize to output the top rated posts
+      $count = 0;
+      foreach ( $ratedPosts as $key => $value ) {
+        $count++;
+
+        $postID = $key;
+        $avgRating = $value / 10;
+        $title = get_the_title( $postID );
+        $link = get_the_permalink( $postID );
+        $thumb = get_the_post_thumbnail_url( $postID );
+        $votes = intval( get_post_meta( $postID, 'rmp_vote_count', true ) );
+
+        $topRatedPosts[] = array(
+          'postID'    => $key,
+          'avgRating' => $avgRating,
+          'title'     => $title,
+          'postLink'  => $link,
+          'thumb'     => $thumb,
+          'votes'     => $votes,
+        );
+
+        //only output the defined number
+        if( $count >= $maxPosts ) {
+          break;
+        }
+
+      } //end foreach
+
+      // Restore original Post Data
+      wp_reset_postdata();
+    } else {
+      // no posts found
+    }
+
+    return $topRatedPosts;
+
+  }
+
+  //returns star rating for post id
+  public static function get_visual_rating ( $postID = false ) {
+   if ( !$postID ) {
+     $postID = get_the_id();
+   }
+
+   $iconType = self::icon_type();
+
+   $sum = intval( get_post_meta( $postID, 'rmp_rating_val_sum', true ) );
+
+   $votes = intval( get_post_meta( $postID, 'rmp_vote_count', true ) );
+
+   if( $sum != 0 && $votes != 0 ) {
+     $averageRating = round( ($sum / $votes), 1 );
+   } else {
+     $averageRating = false;
+   }
+
+   if ( $averageRating ) {
+     $highlightedIcons = floor($averageRating);
+     $halfHighlightedIcons = 0;
+     $notHighlightedIcons = 0;
+
+     //do some math as comparing floats is a hassle
+     $decimals = intval( ( $averageRating * 10 ) - ( $highlightedIcons * 10 ) );
+
+     //figure out if half stars are required
+     if ( $decimals > 7 ) {
+       $highlightedIcons = $highlightedIcons + 1;
+     } elseif ( $decimals <= 7 && $decimals >= 3 ) {
+       $halfHighlightedIcons = 1;
+     };
+
+     //calculate how many normal stars do we need
+     $notHighlightedIcons = 5 - $highlightedIcons - $halfHighlightedIcons;
+
+     $iconsContent = str_repeat( '<i class="star-highlight ' . $iconType . '"></i>', $highlightedIcons ) . str_repeat( '<i class="star-half-highlight ' . $iconType . '"></i>', $halfHighlightedIcons ) . str_repeat( '<i class="' . $iconType . '"></i>', $notHighlightedIcons );
+
+     return $iconsContent;
+
+   } else { //not yet rated
+     return false;
+   }
   }
 
   //returns an array of localized strings for use in the rating widget template

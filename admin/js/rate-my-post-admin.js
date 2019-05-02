@@ -141,6 +141,7 @@ jQuery( document ).ready( function( $ ) {
 		$instagram = $('input#rmp-instagram').val();
 		$twitter = $('input#rmp-twitter').val();
 		$linkedin = $('input#rmp-linkedin').val();
+    $widgetAlign = $('select#widget-align').val();
 
 		$.ajax({
 			type: 'POST',
@@ -186,6 +187,7 @@ jQuery( document ).ready( function( $ ) {
           ampCompatibility:    $ampCompatibility,
           archivePages:        $archivePages,
           socialShare:         $socialShare,
+          widgetAlign:         $widgetAlign,
 			},
 			success: function (result) {
 				$('#rmp-options-update-alert').text(result);
