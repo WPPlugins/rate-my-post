@@ -109,7 +109,34 @@ class Rate_My_Post_Admin {
 	    $postID = intval( $_POST['postID'] );
 	    //delete feedback
 			delete_post_meta( $postID, 'rmp_feedback_val' );
+			delete_post_meta( $postID, 'rmp_feedback_val_new' );
 	    echo esc_html__( 'Feedback successfully deleted!', 'rate-my-post');
+	  } else { //no permission to delete
+			echo esc_html__( 'You do not have permission to delete feedback!', 'rate-my-post' );
+		}
+	  die();
+	}
+
+	//---------------------------------------------------
+	// INDIVIDUALLY DELETE FEEDBACK - AJAX - SINCE 2.7.0
+	//---------------------------------------------------
+	public function individually_delete_feedback() {
+	  if ( wp_doing_ajax() && current_user_can( Rate_My_Post_Admin_Helper::required_manipulate_capability() ) && wp_verify_nonce( $_POST['nonce'], 'rmp_admin_save' ) ) {
+	    $postID = intval( $_POST['postID'] );
+			$feedbackID = sanitize_text_field( $_POST['feedbackID'] );
+
+			$feedback = get_post_meta( $postID, 'rmp_feedback_val_new', true );
+
+			if( is_array( $feedback ) && !empty( $feedback ) ) {
+				foreach ( $feedback as $key => $value ) {
+					if( $value['id'] == $feedbackID ) { //remove this feedback from array
+						unset( $feedback[$key] );
+					}
+				}
+			}
+			update_post_meta( $postID, 'rmp_feedback_val_new', $feedback );
+
+	    echo $feedbackID;
 	  } else { //no permission to delete
 			echo esc_html__( 'You do not have permission to delete feedback!', 'rate-my-post' );
 		}
@@ -294,10 +321,17 @@ class Rate_My_Post_Admin {
 			//run migration
 			if ( class_exists( 'BhittaniPlugin_kkStarRatings' ) ) { //kk star ratings exist
 				//migrate get number of affected posts
-				$migratedPosts = $this->kk_star_rating_migrate();
+				$migratedPosts = $this->simple_migratation( '_kksr_ratings', '_kksr_casts', 'simple' );
 				//verify migration
 				echo $this->verify_migration($migratedPosts);
-
+			} elseif ( function_exists('the_ratings') ) {
+				//migrate get number of affected posts
+				$migratedPosts = $this->simple_migratation( 'ratings_score', 'ratings_users', 'simple' );
+				//verify migration
+				echo $this->verify_migration($migratedPosts);
+			} elseif ( function_exists('yasr_get_visitor_votes') ) {
+				$migratedPosts = $this->simple_migratation('', '', 'yasr');
+				echo $this->verify_migration($migratedPosts);
 			} else { //no ratings plugin found
 				echo esc_html__( 'No rating plugin found! Migration is not possible!', 'rate-my-post' );
 			}
@@ -315,7 +349,7 @@ class Rate_My_Post_Admin {
 	}
 
 	//migrate from kk star ratings
-	private function kk_star_rating_migrate() {
+	private function simple_migratation( $ratingsSumField, $ratingsVotesField, $type ) {
 		//count how many posts were affected
 	  $count = 0;
 
@@ -333,16 +367,32 @@ class Rate_My_Post_Admin {
 	  if ( $the_query->have_posts() ) {
 	  	while ( $the_query->have_posts() ) {
 	      $the_query->the_post();
-	      //get relevant data
 	      $postID = get_the_id();
-	      $kkRatingsSum = intval( get_post_meta( $postID, '_kksr_ratings', true ) );
-	      $kkVotesNumber = intval( get_post_meta( $postID, '_kksr_casts', true ) );
 
-	      if ($kkRatingsSum && $kkVotesNumber) { //post is rated in kk star ratings plugin
-	        $count++;
-	        update_post_meta( $postID, 'rmp_rating_val_sum', $kkRatingsSum );
-	        update_post_meta( $postID, 'rmp_vote_count', $kkVotesNumber );
-	      }
+				if ( $type === 'simple' ) { //migration based on custom fields
+		      $ratingsSum = intval( get_post_meta( $postID, $ratingsSumField, true ) );
+		      $votesNumber = intval( get_post_meta( $postID, $ratingsVotesField, true ) );
+
+		      if ( $ratingsSum && $votesNumber ) { //post is rated in kk star ratings plugin
+		        $count++;
+		        update_post_meta( $postID, 'rmp_rating_val_sum', $ratingsSum );
+		        update_post_meta( $postID, 'rmp_vote_count', $votesNumber );
+		      }
+				} elseif ( $type === 'yasr' ) { //migration for yasr
+					$yasrInfo = yasr_get_visitor_votes( $postID );
+					if ( is_array($yasrInfo) && !empty($yasrInfo) ) {
+						$yasrResultObject = $yasrInfo[0];
+						$ratingsSum = intval( $yasrResultObject->sum_votes );
+						$votesNumber = intval( $yasrResultObject->number_of_votes );
+
+						if ( $ratingsSum && $votesNumber ) { //post is rated in kk star ratings plugin
+			        $count++;
+			        update_post_meta( $postID, 'rmp_rating_val_sum', $ratingsSum );
+			        update_post_meta( $postID, 'rmp_vote_count', $votesNumber );
+			      }
+					}
+				}
+
 	  	} // end while
 	  } // endif
 	  // Reset Post Data

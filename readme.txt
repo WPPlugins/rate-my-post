@@ -3,7 +3,7 @@ Contributors: blazk
 Tags: Rate Post, Rate Page, Star Rating, Post Feedback, Page Feedback, Responsive Star Rating, Lightweight Post Rating, Ajax Post Rating, Post Rating Analytics, Post Rating, Rich Snippet
 Requires at least: 4.7.0
 Tested up to: 5.2
-Stable tag: 2.6.0
+Stable tag: 2.7.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -131,7 +131,7 @@ It does not require any web development skills. However, the plugin is also perf
 
 11. reCAPTCHA v3 protection
 
-12. Migration tools
+12. Migration tools - easily migrate from kk Star Ratings, YASR or WP-PostRatings
 
 **Translations:**
 
@@ -169,6 +169,12 @@ Not necessarily because the plugin allows you to customize all frontend strings 
 7. Manipulate Votes
 
 == Changelog ==
+
+= 2.7.0 =
+* Improvement: Redesigned feedback functionality
+* New feature: Delete each feedback
+* New feature: Migration tools for YASR and WP-PostRatings
+* Other minor improvements and bug fixes
 
 = 2.6.0 =
 * Bug Fix: Feedback widget not working with social share icons enabled

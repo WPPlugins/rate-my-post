@@ -434,14 +434,28 @@ class Rate_My_Post_Public {
 		    $postID = intval( $_POST['postID'] );
 				//sanitize feedback for security
 				$feedback = sanitize_text_field( $_POST['feedback'] );
+				$time = date( "d-m-Y H:i:s" );
+
 				//check that feedback is not empty
-				if ( str_replace(' ', '', $feedback) ) {
-				//insert feedback to database
-					if ( ! add_post_meta( $postID, 'rmp_feedback_val', '<b>Feedback:</b> ' . $feedback . '<br />', true ) ) {
-						$currentFeedback = get_post_meta( $postID, 'rmp_feedback_val', true );
-						$newFeedback = $currentFeedback . ' ' . '<b>Feedback:</b> ' . $feedback;
-						update_post_meta( $postID, 'rmp_feedback_val', $newFeedback . '<br />' );
-					}
+				if ( str_replace(' ', '', $feedback) ) { //if feedback is empty don't insert
+					//fedback array
+					$feedbackArray = array(
+						'feedback' => $feedback,
+						'time'     => $time,
+						'id'       => uniqid(),
+						'user'     => false,
+					);
+
+					//insert feedback to database
+					if ( ! add_post_meta( $postID, 'rmp_feedback_val_new', array( $feedbackArray ), true ) ) {
+						//get the current feedback array
+						$currentFeedback = get_post_meta( $postID, 'rmp_feedback_val_new', true );
+						
+						if ( is_array( $currentFeedback ) ) { //feedback must be an array
+							$currentFeedback[] = $feedbackArray;
+							update_post_meta( $postID, 'rmp_feedback_val_new', $currentFeedback );
+						}
+					} //end of add_post_meta
 					//send email on feedback if enabled
 					if( $rmp_options['feedback_email'] == 2 ) {
 						$to = get_bloginfo( 'admin_email' );
@@ -483,7 +497,7 @@ class Rate_My_Post_Public {
 					$halfHighlightedIcons = 1;
 				};
 
-				//calculate how many normal stars do we need 
+				//calculate how many normal stars do we need
 				$notHighlightedIcons = 5 - $highlightedIcons - $halfHighlightedIcons;
 
 				$iconsContent = str_repeat( '<i class="star-highlight ' . $iconType . '"></i>', $highlightedIcons ) . str_repeat( '<i class="star-half-highlight ' . $iconType . '"></i>', $halfHighlightedIcons ) . str_repeat( '<i class="' . $iconType . '"></i>', $notHighlightedIcons );

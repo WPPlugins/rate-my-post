@@ -97,6 +97,34 @@ jQuery( document ).ready( function( $ ) {
     });
   });
 
+  //AJAX delete feedback individually
+  //feedback submitted before v. 2.7 can't be deleted individually
+  $( ".rmp-feedback__table__delete--disabled" ).click(function() {
+    alert('Feedback submitted before version 2.7 cannot be deleted individually!');
+  });
+  //delete feedback individually
+  $( ".rmp-feedback__table__delete--enabled" ).click(function() {
+    //id of feedback to delete
+    $feedbackID = $(this).attr('data-id');
+    $.ajax({
+      type: 'POST',
+      url: rmp_backend_update.admin_ajax,
+      data: {
+          action:'individually_delete_feedback',
+          nonce: rmp_backend_update.nonce,
+          postID: rmp_backend_update.postID,
+          feedbackID: $feedbackID,
+      },
+      success: function (result) {
+        if( result == $feedbackID ) {
+          $( ".rmp-feedback__table__row--" +  $feedbackID ).hide('slow'); 
+        } else {
+          alert(result);
+        }
+      }
+    });
+  });
+
 	//AJAX SAVE SETTINGS
 	$('#rmp-save-settings').click(function() {
 		$('#rmp-options-update-alert').text(rmp_backend_update.save);

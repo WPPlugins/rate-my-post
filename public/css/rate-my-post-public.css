@@ -149,6 +149,7 @@ ul#rmp-stars li {
    -webkit-box-shadow: none;
 	 -moz-box-shadow: none;
 	 box-shadow: none;
+   font-family: FontAwesome;
 }
 
 .social-icons .rmp-social-icon:hover {

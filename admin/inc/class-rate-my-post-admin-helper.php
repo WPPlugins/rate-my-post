@@ -56,11 +56,50 @@ class Rate_My_Post_Admin_Helper {
 
    //feedback for meta boxes
    public static function feedbacks() {
-     $feedback = get_post_meta( get_the_id(), 'rmp_feedback_val', true );
-     if( $feedback === '' ) {
-       $feedback = esc_html__( 'No feedback so far!', 'rate-my-post' );
+     //get feedback before version 2.7.0
+     $oldFeedback = get_post_meta( get_the_id(), 'rmp_feedback_val', true );
+     //get feedback after version 2.7.0
+     $feedback = get_post_meta( get_the_id(), 'rmp_feedback_val_new', true );
+
+     //feedback before 2.7 has to be restructured to new format
+     if ( $oldFeedback && !is_array( $oldFeedback ) ) { //there is feedback but in string format - upgrade to current structure
+       $oldFeedback = str_replace( '<b>Feedback:</b> ','', $oldFeedback );
+       $oldFeedback = explode( '<br />', $oldFeedback );
+
+       foreach ( $oldFeedback as $key => $value ) {
+         if ( $value ) {
+           $oldFeedback[$key] = array(
+             'feedback' => $value,
+             'time'     => false,
+             'id'       => false,
+             'user'     => false,
+           );
+         } else {
+           unset( $oldFeedback[$key] );
+         }
+       }
+     } //end of restructuring
+
+     //merge old and new feedback
+     $mergedFeedback = array();
+     //add old feedback
+     if( is_array( $oldFeedback ) && !empty( $oldFeedback ) ) {
+       foreach( $oldFeedback as $singleOldFeedback ) {
+         $mergedFeedback[] = $singleOldFeedback;
+       }
      }
-     return $feedback;
+     //add new feedback
+     if( is_array( $feedback ) && !empty( $feedback ) ) {
+       foreach ( $feedback as $singleFeedback ) {
+         $mergedFeedback[] = $singleFeedback;
+       }
+     }
+
+     if ( !empty( $mergedFeedback ) ) {
+       return $mergedFeedback;
+     }
+
+     return false;
    }
 
    //average rating for meta boxes
@@ -100,6 +139,7 @@ class Rate_My_Post_Admin_Helper {
          $votes = intval( get_post_meta( get_the_ID(), 'rmp_vote_count', true ) );
          $sum = intval( get_post_meta( get_the_ID(), 'rmp_rating_val_sum', true ) );
          $feedback = get_post_meta( get_the_ID(), 'rmp_feedback_val', true );
+         $newFeedback = get_post_meta( get_the_ID(), 'rmp_feedback_val_new', true );
          //push to array
          $rmpPostsArray[$postID]['title'] = $title;
          $rmpPostsArray[$postID]['edit'] = $editLink;
@@ -112,6 +152,15 @@ class Rate_My_Post_Admin_Helper {
          } else {
            $feedbackNumber = 0;
          }
+         //calculate new feedback count
+         if ( $newFeedback && is_array( $newFeedback ) && !empty( $newFeedback ) ) {
+           $newFeedbackNumber = count( $newFeedback );
+         } else {
+           $newFeedbackNumber = 0;
+         }
+
+         $feedbackNumber = $feedbackNumber + $newFeedbackNumber; 
+
          $rmpPostsArray[$postID]['feedback'] = $feedbackNumber;
          //calculate the average rating
 
@@ -225,6 +274,10 @@ class Rate_My_Post_Admin_Helper {
   public static function existing_rating_plugin() {
     if ( class_exists( 'BhittaniPlugin_kkStarRatings' ) ) {
       return 'KK StarRatings';
+    } elseif ( function_exists('the_ratings') ) {
+      return 'WP-PostRatings';
+    } elseif ( function_exists('yasr_get_visitor_votes') ) {
+      return 'Yasr – Yet Another Stars Rating';
     } else {
       return false;
     }

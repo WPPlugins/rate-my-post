@@ -1,7 +1,7 @@
 <?php
 
 /**
- * The public-specific functionality of the plugin.
+ * Widget - top rated posts 
  *
  * @link       http://wordpress.org/plugins/rate-my-post/
  * @since      2.6.0

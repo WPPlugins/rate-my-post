@@ -317,3 +317,32 @@ button.rmp-tablinks.rmp-tabcontent-current {
   font-weight: bold;
   text-decoration: underline;
 }
+
+/* Feedback table  */
+
+.rmp-feedback__table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+.rmp-feedback__table td, .rmp-feedback__table th {
+  border: 1px solid #dddddd;
+  text-align: left;
+  padding: 8px;
+}
+
+.rmp-feedback__table td:first-child {
+  min-width: 135px;
+}
+
+.rmp-feedback__table__delete--disabled {
+  color: #ec939c;
+}
+
+.rmp-feedback__table__delete--enabled {
+  color: #dc3545;
+}
+
+.rmp-feedback__table__delete:hover {
+  cursor: pointer;
+}

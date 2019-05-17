@@ -14,7 +14,7 @@
 <div class="rmp-migration rmp-tabcontent" id="rmp-tab-4">
   <h2 class="rmp-admin-title"><?php echo ( esc_html__( 'Migration Tools', 'rate-my-post' ) ); ?></h2>
   <p class="rmp-tip">
-    <i>*<?php echo ( esc_html__( 'The plugin allows you to easily migrate ratings from the following plugins: kk Star Ratings. More rating plugins will be supported in the future. Here you can submit requests', 'rate-my-post' ) ); ?>: <a href="https://wordpress.org/support/plugin/rate-my-post/" target="_blank">Support Forum</a> </i>
+    <i>*<?php echo ( esc_html__( 'The plugin allows you to easily migrate ratings from the following plugins: kk Star Ratings, WP-PostRatings and Yasr. More rating plugins will be supported in the future. Here you can submit requests', 'rate-my-post' ) ); ?>: <a href="https://wordpress.org/support/plugin/rate-my-post/" target="_blank">Support Forum</a> </i>
   </p>
   <h3>
     <?php echo ( esc_html__( 'Detected Rating Plugin', 'rate-my-post' ) ); ?>:

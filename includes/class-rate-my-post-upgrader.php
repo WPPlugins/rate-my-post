@@ -55,7 +55,7 @@ class Rate_My_Post_Upgrader {
 			//database security options
 			$database_security_options = get_option( 'rmp_security' );
 			//compare default and database security options
-			if( is_array( $default_security_options ) && is_array( $database_security_options ) ) { //security options already exist - updating to version higher than 2.4.0
+			if( is_array( $default_security_options ) && is_array( $database_security_options ) ) { //security options already exist - updating from version higher than 2.4.0
         foreach ($default_security_options as $key => $value) {
           if( !array_key_exists( $key,$database_security_options ) ) {
             $database_security_options[$key] = $default_security_options[$key];

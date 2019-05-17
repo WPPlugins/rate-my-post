@@ -28,7 +28,7 @@ class Rate_My_Post {
 		if ( defined( 'RATE_MY_POST_VERSION' ) ) {
 			$this->version = RATE_MY_POST_VERSION;
 		} else {
-			$this->version = '2.6.0';
+			$this->version = '2.7.0';
 		}
 		$this->rate_my_post = 'rate-my-post';
 
@@ -81,6 +81,8 @@ class Rate_My_Post {
 		$this->loader->add_action( 'wp_ajax_update_results', $plugin_admin, 'backend_results_update' );
 		//DELETE FEEDBACK AJAX
 		$this->loader->add_action( 'wp_ajax_delete_feedback', $plugin_admin, 'delete_feedback' );
+		//INDIVIDUALLY DELETE FEEDBACK AJAX
+		$this->loader->add_action( 'wp_ajax_individually_delete_feedback', $plugin_admin, 'individually_delete_feedback' );
 		//MENU SECTION
 		$this->loader->add_action( 'admin_menu', $plugin_admin, 'menu_section' );
 		//OPTIONS UPDATE AJAX
