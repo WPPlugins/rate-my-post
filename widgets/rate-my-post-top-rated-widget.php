@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Widget - top rated posts 
+ * Widget - top rated posts
  *
  * @link       http://wordpress.org/plugins/rate-my-post/
  * @since      2.6.0
@@ -29,10 +29,11 @@
 
       $postsNumber = empty( $instance['postsNumber'] ) ? 5 : $instance['postsNumber'];
       $minRating = empty( $instance['minRating'] ) ? 1 : $instance['minRating'];
+      $minVotes = empty( $instance['minVotes'] ) ? 1 : $instance['minVotes'];
       $showThumb = empty( $instance['showThumb'] ) ? false : $instance['showThumb'];
       $showStars = empty( $instance['showStars'] ) ? false : $instance['showStars'];
 
-      $topRatedPosts = Rate_My_Post_Public_Helper::top_rated_posts( $postsNumber, $minRating );
+      $topRatedPosts = Rate_My_Post_Public_Helper::top_rated_posts( $postsNumber, $minRating, $minVotes );
 
       //we might need some style for the stars
       if ( ! empty( $topRatedPosts ) ) {
@@ -86,6 +87,7 @@
       $title = ( isset( $instance['title'] ) ) ? strip_tags( $instance['title'] ) : '';
       $postsNumber = ( isset( $instance['postsNumber'] ) ) ? intval( $instance['postsNumber'] ) : '';
       $minRating = ( isset( $instance['minRating'] ) ) ? floatval( $instance['minRating'] ) : '';
+      $minVotes = ( isset( $instance['minVotes'] ) ) ? intval( $instance['minVotes'] ) : '';
       $showThumb = ( isset( $instance['showThumb'] ) && $instance['showThumb'] ) ? true : false;
       $showStars = ( isset( $instance['showStars'] ) && $instance['showStars'] ) ? true : false;
   		?>
@@ -102,6 +104,11 @@
       <p>
   			<label for="<?php echo $this->get_field_id( 'minRating' ); ?>"><?php echo esc_html__( 'Minimum average rating required:', 'rate-my-post'); ?></label>
   			<input class="rmp-widget-input" id="<?php echo $this->get_field_id( 'minRating' ); ?>" name="<?php echo $this->get_field_name( 'minRating' ); ?>" type="text" value="<?php echo esc_attr( $minRating ); ?>" />
+  		</p>
+
+      <p>
+  			<label for="<?php echo $this->get_field_id( 'minVotes' ); ?>"><?php echo esc_html__( 'Minimum votes required:', 'rate-my-post'); ?></label>
+  			<input class="rmp-widget-input" id="<?php echo $this->get_field_id( 'minVotes' ); ?>" name="<?php echo $this->get_field_name( 'minVotes' ); ?>" type="text" value="<?php echo esc_attr( $minVotes ); ?>" />
   		</p>
 
       <p>
@@ -127,6 +134,7 @@
   		$instance['title'] = sanitize_text_field( $new_instance['title'] );
       $instance['postsNumber'] = intval( $new_instance['postsNumber'] );
       $instance['minRating'] = floatval( $new_instance['minRating'] );
+      $instance['minVotes'] = intval( $new_instance['minVotes'] );
       $instance['showThumb'] = sanitize_text_field( $showThumb );
       $instance['showStars'] = sanitize_text_field( $showStars );
   		return $instance;

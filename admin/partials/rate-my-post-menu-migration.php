@@ -11,6 +11,12 @@
  */
 ?>
 
+<?php
+  if ( ! defined( 'WPINC' ) ) {
+  	die;
+  }
+?>
+
 <div class="rmp-migration rmp-tabcontent" id="rmp-tab-4">
   <h2 class="rmp-admin-title"><?php echo ( esc_html__( 'Migration Tools', 'rate-my-post' ) ); ?></h2>
   <p class="rmp-tip">

@@ -11,6 +11,12 @@
  */
 ?>
 
+<?php
+  if ( ! defined( 'WPINC' ) ) {
+  	die;
+  }
+?>
+
 <?php $feedback = Rate_My_Post_Admin_Helper::feedbacks(); ?>
 
 <!-- Meta Box Template-->
@@ -61,9 +67,18 @@
             <th>Delete</th>
           </tr>
           <?php foreach( $feedback as $singleFeedback ): ?>
+            <?php
+              //get username if enabled and exists
+              $userID = $singleFeedback['user'];
+              $user = 'n/a';
+              if ( $userID ) {
+                $userInfo = get_userdata( $userID );
+                $user = $userInfo->user_login;
+              }
+            ?>
             <tr class="rmp-feedback__table__row rmp-feedback__table__row--<?php echo $singleFeedback['id']; ?>">
               <td><?php echo ( $singleFeedback['time'] === false ) ? 'n/a':  $singleFeedback['time']; ?></td>
-              <td><?php echo ( $singleFeedback['user'] === false ) ? 'n/a':  $singleFeedback['user']; ?></td>
+              <td><?php echo $user; ?></td>
               <td><?php echo $singleFeedback['feedback']; ?></td>
               <td><span class="<?php echo ( $singleFeedback['id'] === false ) ? 'rmp-feedback__table__delete rmp-feedback__table__delete--disabled': 'rmp-feedback__table__delete rmp-feedback__table__delete--enabled'; ?>" data-id="<?php echo $singleFeedback['id']; ?>">  <?php echo ( esc_html__( 'Delete', 'rate-my-post' ) ); ?></span></td>
             </tr>

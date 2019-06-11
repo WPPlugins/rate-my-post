@@ -11,6 +11,12 @@
  */
 ?>
 
+<?php
+  if ( ! defined( 'WPINC' ) ) {
+  	die;
+  }
+?>
+
 <?php $rmp_options = get_option( 'rmp_options' ); ?>
 
 <div class="rmp-options rmp-tabcontent rmp-tabcontent-current" id="rmp-tab-1">

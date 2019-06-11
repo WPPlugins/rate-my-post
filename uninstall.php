@@ -18,6 +18,10 @@ if ( $rmp_options['wipeOnUninstall'] === 2 ) { //delete data on unistall is enab
 	delete_post_meta_by_key( 'rmp_rating_val_sum' );
 	delete_post_meta_by_key( 'rmp_feedback_val' );
 	delete_post_meta_by_key( 'rmp_feedback_val_new' );
+	//delete table
+	global $wpdb;
+	$table_name = $wpdb->prefix . 'rmp_analytics';
+	$wpdb->query( "DROP TABLE IF EXISTS $table_name" );
 } else {
 	//do nothing
 }

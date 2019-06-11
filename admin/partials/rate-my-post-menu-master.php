@@ -11,6 +11,12 @@
  */
 ?>
 
+<?php
+  if ( ! defined( 'WPINC' ) ) {
+  	die;
+  }
+?>
+
 <!-- Menu Section Template -->
 <h1>Rate my Post</h1>
 <!-- TABS SECTION -->
@@ -28,12 +34,10 @@
     <?php echo ( esc_html__( 'Migration Tools', 'rate-my-post' ) ); ?>
   </button>
   <button id="rmp-stats-button" class="rmp-tablinks" data-tab="rmp-tab-5">
-    <?php echo ( esc_html__( 'Stats', 'rate-my-post' ) ); ?>
+    <?php echo ( esc_html__( 'About', 'rate-my-post' ) ); ?>
   </button>
 </div>
 
-<!-- ABOUT PLUGIN -->
-<?php include_once plugin_dir_path( __FILE__ ) . 'rate-my-post-menu-about.php'; ?>
 <!-- ALERTS SECTION -->
 <?php include_once plugin_dir_path( __FILE__ ) . 'rate-my-post-menu-alerts.php'; ?>
 <!-- OPTIONS SECTION -->
@@ -44,5 +48,5 @@
 <?php include_once plugin_dir_path( __FILE__ ) . 'rate-my-post-menu-migration.php'; ?>
 <!-- CUSTOMIZE SECTION -->
 <?php include_once plugin_dir_path( __FILE__ ) . 'rate-my-post-menu-customize.php'; ?>
-<!-- STATS SECTION -->
-<?php include_once plugin_dir_path( __FILE__ ) . 'rate-my-post-menu-stats.php'; ?>
+<!-- ABOUT PLUGIN -->
+<?php include_once plugin_dir_path( __FILE__ ) . 'rate-my-post-menu-about.php'; ?>

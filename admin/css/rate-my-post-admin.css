@@ -165,41 +165,47 @@
   width: 80px;
 }
 
-#rmp-table {
+.rmp-table-wrapper {
+  margin-right: 20px;
+}
+
+#rmp-table, #rmp-analytics-table {
   border-collapse: collapse;
 }
 
-#rmp-table td, #rmp-table th {
+#rmp-table td, #rmp-table th, #rmp-analytics-table td, #rmp-analytics-table th{
   border: 1px solid #dddddd;
   text-align: left;
   padding: 8px;;
 }
 
-#rmp-table tr:nth-child(even) {
+#rmp-table tr:nth-child(even), #rmp-analytics-table tr:nth-child(even){
     background-color: #dddddd;
 }
 
-#rmp-table tbody .odd {
+#rmp-table tbody .odd, #rmp-analytics-table tbody .odd {
   background-color: #eaeaea;
 }
 
-.rmp-tab, #rmp-about {
+.rmp-tab {
     overflow: hidden;
     border: 1px solid #ccc;
     background-color: #f1f1f1;
 }
 
-#rmp-about {
-  margin-top: 10px;
-  padding-left: 30px;
-  padding-right: 30px;
-  display: none;
+.rmp-about {
+  max-width: 600px;
+  padding: 1rem;
+  border: 1px solid #dddddd;
+  border-radius: 5px;
+  margin-top: 1rem;
 }
 
-#rmp-about-hide, #rmp-about-show {
-  font-weight: bold;
-  cursor: pointer;
+.rmp-about .rmp-admin-title {
+  margin-top: 0;
 }
+
+
 
 /* Style the buttons inside the tab */
 .rmp-tab button {
@@ -291,31 +297,18 @@ button.rmp-tablinks.rmp-tabcontent-current {
 }
 
 /* Alerts */
-#rmp-alerts  {
-  margin-top: 5px;
-  background-color: #ff3333;
-  padding: 10px;
-  border-radius: 5px;
-  margin-right: 15px;
+.rmp-alert {
+  margin: .5rem 1rem .5rem 0;
+  padding: .4rem;
+  background-color: #dc3545;
+  border-radius: 2px;
 }
 
-#rmp-alerts .rmp-alert-title {
-  color: white;
-  margin-top: 0px;
+.rmp-alert__text {
+  color: #ffffff;
+  font-size: .9rem;
   font-weight: bold;
-}
-
-#rmp-alerts .rmp-alert-item {
-  color: white;
-  font-size: 14px;
-  font-weight: bold;
-}
-
-#rmp-alerts .rmp-alert-item a {
-  color: white;
-  font-size: 14px;
-  font-weight: bold;
-  text-decoration: underline;
+  margin: 0;
 }
 
 /* Feedback table  */

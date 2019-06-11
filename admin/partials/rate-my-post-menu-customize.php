@@ -11,6 +11,12 @@
  */
 ?>
 
+<?php
+  if ( ! defined( 'WPINC' ) ) {
+  	die;
+  }
+?>
+
 <?php $rmp_customization = get_option( 'rmp_customize_strings' ); ?>
 
 <div class="rmp-stats rmp-tabcontent" id="rmp-tab-2">

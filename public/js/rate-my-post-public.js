@@ -4,6 +4,9 @@ jQuery( document ).ready( function( $ ) {
     Cookies.remove( 'rmp-rate' );
   };
 
+  //store time for actions
+  $startTime = Math.floor(Date.now() / 1000);
+
   //check for cookie on page load and append class
   if( !rmp_can_vote() ) {
     //add class to the main div if user wants to hide it - here we could also disable interaction with the widget?
@@ -166,6 +169,7 @@ jQuery( document ).ready( function( $ ) {
       $(".feedback-subview").fadeOut(200, function(){
         $(".feedback-sent").fadeIn(500);
       });
+      $duration = Math.floor(Date.now() / 1000) - $startTime;
       //save rating if only count negative when feedback is left is on
       if( rmp_frontend.limitedNegCount == 2 ) {
         save_rating(ratingValue);
@@ -182,6 +186,7 @@ jQuery( document ).ready( function( $ ) {
                     feedback : feedbackText,
                     postID : rmp_frontend.postID,
                     token : token,
+                    duration: $duration,
                 },
                 success: function (result) {
                   //alert(result); here goes rating success msg at some point
@@ -196,7 +201,8 @@ jQuery( document ).ready( function( $ ) {
           data: {
               action:'process_feedback',
               feedback : feedbackText,
-              postID : rmp_frontend.postID
+              postID : rmp_frontend.postID,
+              duration: $duration,
           },
           success: function (result) {
             //alert(result); here goes rating success msg at some point
@@ -474,6 +480,9 @@ jQuery( document ).ready( function( $ ) {
 
   //ajax send the rating
   function rmp_send_rating_ajax(ratingValue) {
+    //get duration
+    $duration = Math.floor(Date.now() / 1000) - $startTime;
+
     if(rmp_frontend.grecaptcha == 2) { //grecaptha is enabled
       grecaptcha.ready(function() {
           grecaptcha.execute(rmp_frontend.siteKey, {action: 'ratemypost'}).then(function(token) {
@@ -486,6 +495,7 @@ jQuery( document ).ready( function( $ ) {
                     star_rating : ratingValue,
                     postID : rmp_frontend.postID,
                     token: token,
+                    duration: $duration,
                 },
                 success: function (result) {
                   rmp_successfully_rated(result);
@@ -501,7 +511,8 @@ jQuery( document ).ready( function( $ ) {
         data: {
             action:'process_rating',
             star_rating : ratingValue,
-            postID : rmp_frontend.postID
+            postID : rmp_frontend.postID,
+            duration: $duration,
         },
         success: function (result) {
           rmp_successfully_rated(result);

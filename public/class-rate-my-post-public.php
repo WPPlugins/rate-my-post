@@ -325,6 +325,8 @@ class Rate_My_Post_Public {
 	    $rmp_options = get_option( 'rmp_options' );
 			//post rating
 			$rating = intval( $_POST['star_rating'] );
+			//session duration before rating
+			$duration = intval( $_POST['duration'] );
 			if ( ! $rating ) {
 				//do nothing
 			} else {
@@ -332,6 +334,7 @@ class Rate_My_Post_Public {
 				$newVoteCount = $this->save_vote_count( $postID );
 				//insert rating sum to the database as post meta
 				$newRating = $this->save_rating( $postID, $rating );
+
 				//send email if enabled
 				if ( $rmp_options['rate_email'] == 2 ) {
 					$this->send_email( $postID, $rating );
@@ -339,9 +342,12 @@ class Rate_My_Post_Public {
 				//recalculate rating and echo it
 				if ( $newVoteCount && $newRating ) { //this post has already been rated before
 					$avgRating = round( ( $newRating / $newVoteCount ), 1 );
+					//save details to db for analytics section
+					$analytics = $this->save_for_analytics( $postID, 1, $duration, $avgRating, $newVoteCount, $rating );
 					//echo number of votes and average rating
 					echo $newVoteCount . '||' . $avgRating;
 				} else { //this post is rated for the first time, just return 1 and actual rating
+					$analytics = $this->save_for_analytics( $postID, 1, $duration, $rating, 1, $rating );
 					echo '1||' . $rating;
 				}
 			} //end of rating submited
@@ -388,11 +394,15 @@ class Rate_My_Post_Public {
 					//recalculate rating and echo it
 					if ( $newVoteCount && $newRating ) { //this post has already been rated before
 						$avgRating = round( ( $newRating / $newVoteCount ), 1 );
+						//save details to db for analytics section
+						$analytics = $this->save_for_analytics( $postID, 1, -1, $avgRating, $newVoteCount, $rating );
+
 						$postInfo = array( 'votes' =>  $newVoteCount, 'rating' => $avgRating );
 						echo json_encode( $postInfo );
 						//echo number of votes and average rating
 						//echo $newVoteCount . '||' . $avgRating;
 					} else { //this post is rated for the first time just return 1 as vote count and actual rating
+							$analytics = $this->save_for_analytics( $postID, 1, -1, $rating, 1, $rating );
 						 	$postInfo = array( 'votes' =>  1, 'rating' => $rating );
 	 						echo json_encode( $postInfo );
 				 	}
@@ -435,6 +445,11 @@ class Rate_My_Post_Public {
 				//sanitize feedback for security
 				$feedback = sanitize_text_field( $_POST['feedback'] );
 				$time = date( "d-m-Y H:i:s" );
+				$user = false;
+
+				if ( $rmp_security['userTracking'] == 2 ) {
+					$user = intval( get_current_user_id() );
+				}
 
 				//check that feedback is not empty
 				if ( str_replace(' ', '', $feedback) ) { //if feedback is empty don't insert
@@ -443,14 +458,14 @@ class Rate_My_Post_Public {
 						'feedback' => $feedback,
 						'time'     => $time,
 						'id'       => uniqid(),
-						'user'     => false,
+						'user'     => $user,
 					);
 
 					//insert feedback to database
 					if ( ! add_post_meta( $postID, 'rmp_feedback_val_new', array( $feedbackArray ), true ) ) {
 						//get the current feedback array
 						$currentFeedback = get_post_meta( $postID, 'rmp_feedback_val_new', true );
-						
+
 						if ( is_array( $currentFeedback ) ) { //feedback must be an array
 							$currentFeedback[] = $feedbackArray;
 							update_post_meta( $postID, 'rmp_feedback_val_new', $currentFeedback );
@@ -638,6 +653,82 @@ class Rate_My_Post_Public {
 			//key is probably incorrect
 			return 'checkKeys';
 		}
+	}
+
+	//save for analytics section
+	private function save_for_analytics( $postID, $action, $duration = 0, $avgRating, $votes, $rating ) {
+
+		//get security options
+		$rmp_security = get_option( 'rmp_security' );
+		//declare variables
+		$ip = -1;
+		$user = -1;
+		//get user
+		if ( $rmp_security['userTracking'] == 2 ) {
+			$user = intval( get_current_user_id() );
+		}
+		//get ip
+		if ( $rmp_security['ipTracking'] == 2 ) {
+			$ip = sanitize_text_field( $this->get_user_ip() );
+		}
+		//if there is no ip insert 0
+		if( !$ip ) {
+			$ip = '0';
+		}
+		//get country - to be finished
+		$country = 0;
+
+		//insert data in database
+		global $wpdb;
+		//table name
+		$table_name = $wpdb->prefix . 'rmp_analytics';
+		//insert into the table
+		$wpdb->insert(
+			$table_name,
+			array(
+				'time' => current_time('mysql', false),
+				'ip' => $ip,
+				'country' => $country,
+				'user' => $user,
+				'post' => $postID,
+				'action' => $action,
+				'duration' => $duration,
+				'average' => $avgRating,
+				'votes' => $votes,
+				'value' => $rating
+			),
+			array(
+				'%s',
+				'%s',
+				'%s',
+				'%d',
+				'%d',
+				'%d',
+				'%d',
+				'%f',
+				'%d',
+				'%d',
+			)
+		);
+
+		return $wpdb->insert_id;
+	}
+
+	private function get_user_ip() {
+		$ip = false;
+		if( array_key_exists( 'HTTP_X_FORWARDED_FOR', $_SERVER ) && !empty( $_SERVER['HTTP_X_FORWARDED_FOR'] ) ) {
+        if ( strpos( $_SERVER['HTTP_X_FORWARDED_FOR'], ',' ) > 0 ) {
+            $addr = explode( ',',$_SERVER['HTTP_X_FORWARDED_FOR'] );
+            $ip = trim( $addr[0] );
+        } else {
+            $ip = $_SERVER['HTTP_X_FORWARDED_FOR'];
+        }
+    }
+    else {
+        $ip = $_SERVER['REMOTE_ADDR'];
+    }
+
+		return filter_var( $ip, FILTER_VALIDATE_IP );
 	}
 
 } //end of class

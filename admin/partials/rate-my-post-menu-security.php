@@ -11,6 +11,12 @@
  */
 ?>
 
+<?php
+  if ( ! defined( 'WPINC' ) ) {
+  	die;
+  }
+?>
+
 <?php $rmp_security = get_option( 'rmp_security' ); ?>
 
 <div class="rmp-security rmp-tabcontent" id="rmp-tab-3">
@@ -41,6 +47,36 @@
     </select>
     <p class="rmp-notice">
       <?php echo ( esc_html__( 'Select who can rate your posts. By default every visitor can rate posts.', 'rate-my-post' ) ); ?>.
+    </p>
+  </div>
+
+  <hr class="rmp-divider" />
+
+  <h3><?php echo ( esc_html__( 'Tracking', 'rate-my-post' ) ); ?></h3>
+
+  <div class="rmp-option-group">
+    <label class="rmp-label" for="rmp-ip-tracking">
+      <?php echo ( esc_html__( 'Track IP addresses', 'rate-my-post' ) ); ?>
+    </label>
+    <select id="rmp-ip-tracking">
+      <option value="1" <?php echo ($rmp_security['ipTracking'] === 1) ? 'selected="selected"':""; ?>>No</option>
+      <option value="2" <?php echo ($rmp_security['ipTracking'] === 2) ? 'selected="selected"':""; ?>>Yes</option>
+    </select>
+    <p class="rmp-notice">
+      <?php echo ( esc_html__( 'Track IP addresses of users who rate your posts or leave you feedback! This feature is NOT COMPLIANT WITH GDPR!', 'rate-my-post' ) ); ?>.
+    </p>
+  </div>
+
+  <div class="rmp-option-group">
+    <label class="rmp-label" for="rmp-user-tracking">
+      <?php echo ( esc_html__( 'Track users', 'rate-my-post' ) ); ?>
+    </label>
+    <select id="rmp-user-tracking">
+      <option value="1" <?php echo ($rmp_security['userTracking'] === 1) ? 'selected="selected"':""; ?>>No</option>
+      <option value="2" <?php echo ($rmp_security['userTracking'] === 2) ? 'selected="selected"':""; ?>>Yes</option>
+    </select>
+    <p class="rmp-notice">
+      <?php echo ( esc_html__( 'This feature enables you to see who rated your posts and left you feedback!', 'rate-my-post' ) ); ?>.
     </p>
   </div>
 

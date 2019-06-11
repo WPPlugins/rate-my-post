@@ -289,7 +289,7 @@ class Rate_My_Post_Public_Helper {
   }
 
   //return an array of top rated posts
-  public static function top_rated_posts( $maxPosts = 10, $requiredRating = 1 ) {
+  public static function top_rated_posts( $maxPosts = 10, $requiredRating = 1,  $requiredVotes = 1 ) {
     $ratedPosts = array();
     $topRatedPosts = array();
 
@@ -315,8 +315,9 @@ class Rate_My_Post_Public_Helper {
         //data we'll need
         $postID = get_the_id();
         $avgRating = intval( self::average_rating() * 10 ); //floats are hassle
+        $voteCount = intval( get_post_meta( $postID, 'rmp_vote_count', true ) );
         //save post ids and average rating
-        if ( $avgRating && $avgRating >= ( $requiredRating * 10 ) ) {
+        if ( $avgRating && $avgRating >= ( $requiredRating * 10 ) && $voteCount && $voteCount >= $requiredVotes ) {
           $ratedPosts[$postID] = $avgRating;
         }
       } //end while

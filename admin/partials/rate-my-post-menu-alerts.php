@@ -11,14 +11,28 @@
  */
 ?>
 
+<?php
+  if ( ! defined( 'WPINC' ) ) {
+  	die;
+  }
+?>
+
+<?php
+  global $wp_version;
+?>
+
 <?php if ( !current_user_can( 'manage_options' ) ): ?>
-<div id="rmp-alerts">
-  <h2 class="rmp-alert-title">Notice:</h2>
-  <?php if ( !current_user_can( 'manage_options' ) ): ?>
-  <p class="rmp-alert-item">
-    - <?php echo ( esc_html__( 'You need to be logged in as administrator to save settings for Rate my Post plugin', 'rate-my-post' ) ); ?>.
+<div class="rmp-alert">
+  <p class="rmp-alert__text">
+    <?php echo ( esc_html__( 'You need to be logged in as administrator to save settings for Rate my Post plugin', 'rate-my-post' ) ); ?>.
   </p>
-  <?php endif; ?>
-  <!-- Here we also want to check if jquery has been deregistered by any chance but it seems that is_script function is not the right way to do it -->
 </div>
+<?php endif; ?>
+
+<?php if ( version_compare( $wp_version, '4.7.0' ) < 0 ): ?>
+  <div class="rmp-alert">
+    <p class="rmp-alert__text">
+      <?php echo ( esc_html__( 'Rate my Post requires WordPress version 4.7.0 or higher. Please update your WordPress', 'rate-my-post' ) ); ?>.
+    </p>
+  </div>
 <?php endif; ?>

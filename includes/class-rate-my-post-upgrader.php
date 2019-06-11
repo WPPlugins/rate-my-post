@@ -67,6 +67,32 @@ class Rate_My_Post_Upgrader {
 				update_option( 'rmp_security', $default_security_options );
 			}
 
+			//DATABASE TABLE FOR ANALYTICS - SINCE 2.8.0
+			//if we are upgrading from version lower than 2.8.0 create the database table
+			if ( version_compare( get_option( 'rmp_version' ) ,  '2.8.0') < 0 ) {
+				global $wpdb;
+				$charset_collate = $wpdb->get_charset_collate();
+				$table_name = $wpdb->prefix . 'rmp_analytics';
+
+				$sql = "CREATE TABLE $table_name (
+					id mediumint(9) NOT NULL AUTO_INCREMENT,
+					time datetime DEFAULT '0000-00-00 00:00:00' NOT NULL,
+					ip tinytext NOT NULL,
+					country tinytext NOT NULL,
+					user smallint(5) NOT NULL,
+					post smallint(5) NOT NULL,
+					action smallint(5) NOT NULL,
+					duration smallint(5) NOT NULL,
+					average decimal(2, 1) NOT NULL,
+					votes smallint(5) NOT NULL,
+					value smallint(5) NOT NULL,
+					UNIQUE KEY id (id)
+				) $charset_collate;";
+
+				require_once( ABSPATH . 'wp-admin/includes/upgrade.php' );
+				dbDelta( $sql );
+			}
+
       //UPDATE VERSION
       update_option( 'rmp_version', RATE_MY_POST_VERSION );
 

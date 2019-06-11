@@ -148,13 +148,50 @@ class Rate_My_Post_Admin {
   //---------------------------------------------------
   public function menu_section() {
     add_menu_page( 'Rate my Post', 'Rate my Post', 'edit_posts', 'rate-my-post', array($this, 'menu_section_display'), 'dashicons-thumbs-up', 24 );
+
+		add_submenu_page('rate-my-post', 'Rate my Post Settings', 'Settings', 'edit_posts', 'rate-my-post' );
   }
 
   public function menu_section_display(){
-    ob_start();
-    include_once plugin_dir_path( __FILE__ ) . 'partials/rate-my-post-menu-master.php';
-		echo ob_get_clean();
+		if ( current_user_can( 'edit_posts' ) ) {
+	    ob_start();
+	    include_once plugin_dir_path( __FILE__ ) . 'partials/rate-my-post-menu-master.php';
+			echo ob_get_clean();
+		} else {
+			echo 'Access Denied';
+		}
   }
+
+	//stats section
+	public function submenu_stats_section() {
+		add_submenu_page( 'rate-my-post', 'Rate my Post Stats', 'Stats', 'edit_posts', 'rate-my-post-stats', array( $this, 'submenu_stats_display' ) );
+	}
+
+	public function submenu_stats_display() {
+		if ( current_user_can( 'edit_posts' ) ) {
+	    ob_start();
+	    include_once plugin_dir_path( __FILE__ ) . 'partials/rate-my-post-menu-stats.php';
+			echo ob_get_clean();
+		} else {
+			echo 'Access Denied';
+		}
+	}
+
+	//analytics section
+	public function submenu_analytics_section() {
+		add_submenu_page( 'rate-my-post', 'Rate my Post Analytics', 'Analytics', 'edit_posts', 'rate-my-post-analytics', array( $this, 'submenu_analytics_display' ) );
+	}
+
+	public function submenu_analytics_display() {
+		if ( current_user_can( 'edit_posts' ) ) {
+	    ob_start();
+	    include_once plugin_dir_path( __FILE__ ) . 'partials/rate-my-post-analytics.php';
+			echo ob_get_clean();
+		} else {
+			echo 'Access Denied';
+		}
+	}
+
 
   //---------------------------------------------------
   // UPDATE OPTIONS
@@ -399,6 +436,68 @@ class Rate_My_Post_Admin {
 	  wp_reset_postdata();
 
 	  return $count;
+	}
+
+	private function retrieve_analytics_table_data() {
+		//get data from plugin's table
+		global $wpdb;
+		$analyticsTable = $wpdb->prefix . "rmp_analytics";
+		$analyticsData = $wpdb->get_results( "SELECT * FROM $analyticsTable ORDER BY id DESC LIMIT 100" );
+		//reverse array - we want latest actions first
+		$analyticsData = array_reverse( $analyticsData );
+
+		//declare a new array that will consist of arrays and be be returned
+		$completeAnalyticsData = array();
+
+		//restrucutre the array
+		foreach ( $analyticsData as $row) {
+			//array for saving current row data
+			$analyticsRow = array();
+			//get the missing pieces and push them to $analyticsRow
+			$analyticsRow['id'] = intval( $row->id );
+			$analyticsRow['postTitle'] = get_the_title( $row->post );
+			$analyticsRow['postLink'] = get_the_permalink( $row->post );
+			$analyticsRow['action'] = intval( $row->action );
+			$analyticsRow['newRating'] = floatval( $row->average );
+			$analyticsRow['newVotes'] = intval( $row->votes );
+			$analyticsRow['value'] = intval( $row->value );
+
+			//not functional yet - to be done
+			$analyticsRow['country'] = $row->country;
+			//time needs reformating
+			$time = strtotime( $row->time );
+			$analyticsRow['time'] = date( 'd-m-Y H:i:s', $time );
+			//user if available
+			if( $row->user == -1 ) {
+				$analyticsRow['user'] = esc_html__( 'Tracking Disabled', 'rate-my-post' );
+			} elseif ( $row->user ) {
+				$userInfo = get_userdata( $row->user );
+				$analyticsRow['user'] = $userInfo->user_login;
+			} else {
+				$analyticsRow['user'] = esc_html__( 'Not logged in', 'rate-my-post' );
+			}
+
+			//ip if enabled
+			if ( $row->ip == -1 ) {
+				$analyticsRow['ip'] = esc_html__( 'Tracking Disabled', 'rate-my-post' );
+			} elseif ( $row->ip ) {
+				$analyticsRow['ip'] = sanitize_text_field( $row->ip );
+			} else {
+				$analyticsRow['ip'] = 'n/a';
+			}
+
+			//duration
+			if( $row->duration == -1 ) {
+					$analyticsRow['duration'] = 'AMP - n/a';
+			} else {
+				$analyticsRow['duration'] = intval( $row->duration ) . ' seconds';
+			}
+
+			//push $analyticsRow to $completeAnalyticsData
+			$completeAnalyticsData[] = $analyticsRow;
+		}
+
+		return $completeAnalyticsData;
 	}
 
 } //end of class

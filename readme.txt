@@ -3,7 +3,7 @@ Contributors: blazk
 Tags: Rate Post, Rate Page, Star Rating, Post Feedback, Page Feedback, Responsive Star Rating, Lightweight Post Rating, Ajax Post Rating, Post Rating Analytics, Post Rating, Rich Snippet
 Requires at least: 4.7.0
 Tested up to: 5.2
-Stable tag: 2.7.0
+Stable tag: 2.8.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -13,7 +13,7 @@ Allows visitors to rate your posts/pages and send you private feedback about eac
 
 Rate my Post is a lightweight, responsive and free WordPress rating plugin which allows you to quickly and easily add rating widgets to your posts and pages. You can add rating widget to your posts and pages with a shortcode or automatically in plugin settings (every post/every page, below the content). The plugin also comes with results widget which can be added automatically, above the content of your posts, or manually with a shortcode.
 
-The plugin also has an analytics section where you can see how many votes each post/page received and what is its average rating. It also allows you to change ratings from backend and supports structured data for rich snippets.
+The plugin has also stats section where you can see how many votes each post/page received and what is its average rating. It also allows you to change ratings from backend and supports structured data for rich snippets. Analytics section allows you to see the details about each vote on your website.
 
 What sets Rate my Post apart from other WordPress rating plugins is its simplicity, performance and impact on engagement. It works with any page cache plugin and is probably the most customizable free WordPress rating plugin.
 
@@ -169,6 +169,13 @@ Not necessarily because the plugin allows you to customize all frontend strings 
 7. Manipulate Votes
 
 == Changelog ==
+
+= 2.8.0 =
+* New feature: Analytics submenu - see details about each vote
+* Improvement: Define minimum votes for the top rated posts widget
+* Improvement: Stats have been moved into submenu
+* Improvement: About plugin section
+* Other minor improvements and bug fixes
 
 = 2.7.0 =
 * Improvement: Redesigned feedback functionality

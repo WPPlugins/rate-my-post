@@ -159,7 +159,7 @@ class Rate_My_Post_Admin_Helper {
            $newFeedbackNumber = 0;
          }
 
-         $feedbackNumber = $feedbackNumber + $newFeedbackNumber; 
+         $feedbackNumber = $feedbackNumber + $newFeedbackNumber;
 
          $rmpPostsArray[$postID]['feedback'] = $feedbackNumber;
          //calculate the average rating
@@ -441,6 +441,8 @@ class Rate_My_Post_Admin_Helper {
       'siteKey'             => '',
       'secretKey'           => '',
       'votingPriv'          => 1,
+      'ipTracking'          => 1,
+      'userTracking'        => 1,
     );
     return $rmp_security;
   }
@@ -450,6 +452,8 @@ class Rate_My_Post_Admin_Helper {
     'privileges',
     'recaptcha',
     'votingPriv',
+    'ipTracking',
+    'userTracking',
   );
 
 } //end of class

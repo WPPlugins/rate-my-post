@@ -13,9 +13,12 @@ jQuery( document ).ready( function( $ ) {
 	})
 
   //datatables - sorting in stats
-  $( "#rmp-stats-button" ).click(function() {
-    $('#rmp-table').DataTable();
-  });
+  $('#rmp-table').DataTable();
+
+  //datatables - sorting analytics
+  $('#rmp-analytics-table').DataTable( {
+        "order": [[ 0, "desc" ]]
+  } );
 
 	//Show notice in settings
 	$('#show-rmp-notice').click(function() {
@@ -23,11 +26,6 @@ jQuery( document ).ready( function( $ ) {
 	});
 	$('#show-rmp-checkbox-notice').click(function() {
 		$('#rmp-checkbox-notice-hidden').toggle();
-	});
-
-	//About plugin section
-	$('#rmp-about-show').click(function() {
-		$('#rmp-about').toggle();
 	});
 
   //CPT auto-insert
@@ -117,7 +115,7 @@ jQuery( document ).ready( function( $ ) {
       },
       success: function (result) {
         if( result == $feedbackID ) {
-          $( ".rmp-feedback__table__row--" +  $feedbackID ).hide('slow'); 
+          $( ".rmp-feedback__table__row--" +  $feedbackID ).hide('slow');
         } else {
           alert(result);
         }
@@ -367,6 +365,8 @@ jQuery( document ).ready( function( $ ) {
     $votingPriv = $('select#rmp-voting-priv').val();
     $siteKey = $('input#rmp-site-key').val();
     $secretKey = $('input#rmp-secret-key').val();
+    $ipTracking = $('select#rmp-ip-tracking').val();
+    $userTracking = $('select#rmp-user-tracking').val();
 
     $.ajax({
       type: 'POST',
@@ -379,6 +379,8 @@ jQuery( document ).ready( function( $ ) {
           siteKey:             $siteKey,
           secretKey:           $secretKey,
           votingPriv:          $votingPriv,
+          ipTracking:          $ipTracking,
+          userTracking:        $userTracking,
       },
       success: function (result) {
         $('#rmp-security-update-alert').text(result);
