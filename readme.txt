@@ -3,7 +3,7 @@ Contributors: blazk
 Tags: Rate Post, Rate Page, Star Rating, Post Feedback, Page Feedback, Responsive Star Rating, Lightweight Post Rating, Ajax Post Rating, Post Rating Analytics, Post Rating, Rich Snippet
 Requires at least: 4.7.0
 Tested up to: 5.2
-Stable tag: 2.8.0
+Stable tag: 2.8.1
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -169,6 +169,12 @@ Not necessarily because the plugin allows you to customize all frontend strings 
 7. Manipulate Votes
 
 == Changelog ==
+
+= 2.8.1 =
+* Bug fix: Saving settings did not work on some installations
+* Bug fix: Don't show rating/results widget on AMP pages unless AMP compatibility is enabled
+* Bug fix: Escape html for structured data
+* Updated POT file
 
 = 2.8.0 =
 * New feature: Analytics submenu - see details about each vote

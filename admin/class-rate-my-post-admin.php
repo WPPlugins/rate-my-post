@@ -201,11 +201,6 @@ class Rate_My_Post_Admin {
     if ( wp_doing_ajax() && current_user_can( 'manage_options' ) && wp_verify_nonce( $_POST['nonce'], 'rmp_admin_save' ) ) {
       //default options
       $deafult_options = Rate_My_Post_Admin_Helper::default_options();
-			//check if POST array and default_options array have the same number of elements to avoid cache issues on update
-			if ( count( $deafult_options ) !== count( $_POST ) - 2 ) { //action and nonce in post request do not count
-				echo esc_html__( 'Error saving settings! Try clearing all caches, including your browser cache!', 'rate-my-post' );
-				die(); //do not proceed
-			}
       //we store new options in array
       $updated_options = array();
       //compare sent options via ajax to default options and generate an array if they match
@@ -218,10 +213,20 @@ class Rate_My_Post_Admin {
           $updated_options[$key] = $value;
         }
       }
+			//verify new options against default options
+			$notSentOptions = $this->verify_options( $deafult_options, $updated_options );
+			//if some options were not sent, we add default options
+			if( $notSentOptions ) {
+				$updated_options = $this->fix_options( $deafult_options, $updated_options, $notSentOptions );
+			}
       //update options
       update_option( 'rmp_options', $updated_options );
-      //successfully updated
-      echo esc_html__( 'Settings Saved', 'rate-my-post' );
+      //successfully or partially updated
+			if( !$notSentOptions ) {
+      	echo esc_html__( 'Settings Saved', 'rate-my-post' );
+			} else { //give a notice if not all options were saved
+				echo esc_html__( 'Settings Partially Saved. Unable to save: ', 'rate-my-post' ) . implode( ', ', $notSentOptions ) . '. ' . esc_html__( 'Try clearing all caches, especially your browser cache!', 'rate-my-post' );
+			}
     } else { //user does not have permission or not oding ajax
       echo esc_html__( 'You do not have permission to update settings for this plugin!', 'rate-my-post' );
       }
@@ -252,11 +257,6 @@ class Rate_My_Post_Admin {
       if ( wp_doing_ajax() && current_user_can( 'manage_options' ) && wp_verify_nonce( $_POST['nonce'], 'rmp_admin_save' ) ) {
         //default customization
         $default_customization = Rate_My_Post_Admin_Helper::default_customization();
-				//check if POST array and $default_customization array have the same number of elements to avoid cache issues on update
-				if ( count( $default_customization ) !== count( $_POST ) - 2 ) { //action and nonce in post request do not count
-					echo esc_html__( 'Error saving settings! Try clearing all caches, including your browser cache!', 'rate-my-post' );
-					die(); //do not proceed
-				}
         //we store new customization in array
         $updated_customization = array();
         //compare sent customization via ajax to default customization and generate an array if they match
@@ -270,8 +270,21 @@ class Rate_My_Post_Admin {
           }
         }
 
+				//verify new cusotmization against default customization
+				$notSentOptions = $this->verify_options( $default_customization, $updated_customization );
+				//if some options are missing, we add default options
+				if( $notSentOptions ) {
+					$updated_customization = $this->fix_options( $default_customization, $updated_customization, $notSentOptions );
+				}
+
+	      //update customization
         update_option( 'rmp_customize_strings', $updated_customization );
-        echo esc_html__( 'Settings Saved', 'rate-my-post' );
+				//successfully or partially updated
+				if( !$notSentOptions ) {
+        	echo esc_html__( 'Settings Saved', 'rate-my-post' );
+				} else {
+					echo esc_html__( 'Settings Partially Saved. Unable to save: ', 'rate-my-post' ) . implode( ', ', $notSentOptions ) . '. ' . esc_html__( 'Try clearing all caches, especially your browser cache!', 'rate-my-post' );
+				}
       } else { //does not have permission or not doing ajax
         echo esc_html__( 'You do not have permission to update settings for this plugin!', 'rate-my-post' );
       }
@@ -302,11 +315,6 @@ class Rate_My_Post_Admin {
 		if ( wp_doing_ajax() && current_user_can( 'manage_options' ) && wp_verify_nonce( $_POST['nonce'], 'rmp_admin_save' ) ) {
 			//default security
 			$default_security = Rate_My_Post_Admin_Helper::security_options();
-			//check if POST array and default_options array have the same number of elements to avoid cache issues on update
-			if ( count( $default_security ) !== count( $_POST ) - 2 ) { //action and nonce in post request do not count
-				echo esc_html__( 'Error saving security settings! Try clearing all caches, including your browser cache!', 'rate-my-post' );
-				die(); //do not proceed
-			}
 			//we store new options in array
 			$updated_security = array();
 			//compare sent options via ajax to default options and generate an array if they match
@@ -319,10 +327,22 @@ class Rate_My_Post_Admin {
 					$updated_security[$key] = $value;
 				}
 			}
+
+			//verify new options against default options
+			$notSentOptions = $this->verify_options( $default_security, $updated_security );
+			//if some options weren't sent we need to add default options instead
+			if( $notSentOptions ) {
+				$updated_security = $this->fix_options( $default_security, $updated_security, $notSentOptions );
+			}
+
 			//update options
 			update_option( 'rmp_security', $updated_security );
-			//successfully updated
-			echo esc_html__( 'Security Settings Saved', 'rate-my-post' );
+			//successfully or partially updated
+			if( !$notSentOptions ) {
+				echo esc_html__( 'Security Settings Saved', 'rate-my-post' );
+			} else {
+				echo esc_html__( 'Settings Partially Saved. Unable to save: ', 'rate-my-post' ) . implode( ', ', $notSentOptions ) . '. ' . esc_html__( 'Try clearing all caches, especially your browser cache!', 'rate-my-post' );
+			}
 		} else { //user does not have permission or not oding ajax
 			echo esc_html__( 'You do not have permission to update security settings for this plugin!', 'rate-my-post' );
 			}
@@ -498,6 +518,31 @@ class Rate_My_Post_Admin {
 		}
 
 		return $completeAnalyticsData;
+	}
+
+	//---------------------------------------------------
+  // OTHER METHODS
+  //---------------------------------------------------
+
+	//verfiy that all option were sent to the server (cache)
+	private function verify_options( $deafult_options, $updated_options ) {
+		$diff = array_diff_key( $deafult_options, $updated_options );
+		$notSentOptions = array();
+
+		foreach ( $diff as $key => $value ) {
+			$notSentOptions[] = $key;
+		}
+
+		return $notSentOptions;
+
+	}
+
+	//fallback in case that not all options are sent (cache)
+	private function fix_options( $deafult_options, $updated_options, $missingKeys ) {
+		foreach ( $missingKeys as $missingKey ) {
+			$updated_options[$missingKey] = $deafult_options[$missingKey];
+		}
+		return $updated_options;
 	}
 
 } //end of class

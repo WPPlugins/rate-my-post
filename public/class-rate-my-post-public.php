@@ -579,11 +579,11 @@ class Rate_My_Post_Public {
 
 	//retrieves the rating widget template
 	private function get_the_rating_widget() {
-		if ( Rate_My_Post_Public_Helper::is_amp() ) { //amp detected and amp page served
+		if ( $this->is_amp_page() && $this->is_amp_enabled() ) { //amp detected and amp page served
 			ob_start();
 			include plugin_dir_path( __FILE__ ) . 'partials/rmp-star-rating-widget-amp.php';
 			return ob_get_clean();
-		} else { //amp not detected
+		} elseif( !$this->is_amp_page() ) { //for non-amp pages
 			ob_start();
 			include plugin_dir_path( __FILE__ ) . 'partials/rmp-star-rating-widget.php';
 			return ob_get_clean();
@@ -592,11 +592,11 @@ class Rate_My_Post_Public {
 
 	//retrieves the results widget template
 	private function get_the_results_widget() { //amp detected and amp page served
-		if ( Rate_My_Post_Public_Helper::is_amp() ) {
+		if ( $this->is_amp_page() && $this->is_amp_enabled() ) {
 			ob_start();
 			include plugin_dir_path( __FILE__ ) . 'partials/rmp-result-widget-amp.php';
 			return ob_get_clean();
-		} else { //amp not detected
+		} elseif( !$this->is_amp_page() ) { //for non-amp pages
 			ob_start();
 			include plugin_dir_path( __FILE__ ) . 'partials/rmp-result-widget.php';
 			return ob_get_clean();
@@ -605,11 +605,11 @@ class Rate_My_Post_Public {
 
 	//retrieves the rating widget template for shortcode
 	private function shortcode_get_the_rating_widget() {
-		if ( Rate_My_Post_Public_Helper::is_amp() ) { //amp detected and amp page served
+		if ( $this->is_amp_page() && $this->is_amp_enabled() ) { //amp detected and amp page served
 			ob_start();
 			include_once plugin_dir_path( __FILE__ ) . 'partials/rmp-star-rating-widget-amp.php';
 			return ob_get_clean();
-		} else { //amp not detected
+		} elseif( !$this->is_amp_page() ) { //for non-amp pages
 			ob_start();
 			include_once plugin_dir_path( __FILE__ ) . 'partials/rmp-star-rating-widget.php';
 			return ob_get_clean();
@@ -618,11 +618,11 @@ class Rate_My_Post_Public {
 
 	//retrieves the result widget template for shortcode
 	private function shortcode_get_the_results_widget() {
-		if ( Rate_My_Post_Public_Helper::is_amp() ) { //amp detected and amp page served
+		if ( $this->is_amp_page() && $this->is_amp_enabled() ) { //amp detected and amp page served
 			ob_start();
 			include_once plugin_dir_path( __FILE__ ) . 'partials/rmp-result-widget-amp.php';
 			return ob_get_clean();
-		} else { //amp not detected
+		} elseif( !$this->is_amp_page() ) { //for non-amp pages
 			ob_start();
 			include_once plugin_dir_path( __FILE__ ) . 'partials/rmp-result-widget.php';
 			return ob_get_clean();
@@ -714,6 +714,7 @@ class Rate_My_Post_Public {
 		return $wpdb->insert_id;
 	}
 
+	//get ip address of voter 
 	private function get_user_ip() {
 		$ip = false;
 		if( array_key_exists( 'HTTP_X_FORWARDED_FOR', $_SERVER ) && !empty( $_SERVER['HTTP_X_FORWARDED_FOR'] ) ) {
@@ -730,5 +731,27 @@ class Rate_My_Post_Public {
 
 		return filter_var( $ip, FILTER_VALIDATE_IP );
 	}
+
+	//check if on amp page
+	private function is_amp_page() {
+    if ( function_exists( 'ampforwp_is_amp_endpoint' ) && ampforwp_is_amp_endpoint() ) {
+      return true;
+    }
+    if ( function_exists( 'is_amp_endpoint' ) && is_amp_endpoint() ) {
+      return true;
+    }
+    return false;
+  }
+
+	//check if amp compatibility mode is enabled
+	private function is_amp_enabled() {
+		$rmp_options = get_option( 'rmp_options' );
+    if ( $rmp_options['ampCompatibility'] == 2 ) {
+      return true;
+    }
+
+    return false;
+	}
+
 
 } //end of class

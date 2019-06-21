@@ -140,7 +140,7 @@
         "ratingValue": "<?php echo $average_rating; ?>"
       },
       "image": "<?php echo get_the_post_thumbnail_url(); ?>",
-      "name": "<?php echo get_the_title(); ?>"
+      "name": "<?php echo wp_strip_all_tags( get_the_title() ); ?>"
     }
     </script>
   <?php endif; ?>

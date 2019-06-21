@@ -208,18 +208,6 @@ class Rate_My_Post_Public_Helper {
     }
   }
 
-  //check if amp page is served
-  public static function is_amp() {
-    $rmp_options = get_option( 'rmp_options' );
-    if ( $rmp_options['ampCompatibility'] == 2 && function_exists( 'ampforwp_is_amp_endpoint' ) && ampforwp_is_amp_endpoint() ) {
-      return true;
-    }
-    if ( $rmp_options['ampCompatibility'] == 2 && function_exists( 'is_amp_endpoint' ) && is_amp_endpoint() ) {
-      return true;
-    }
-    return false;
-  }
-
   //generate results text for amp version
   public static function amp_results_output($widgetType) {
     $customStrings = self::custom_strings();
