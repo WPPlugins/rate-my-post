@@ -63,7 +63,20 @@
       <option value="2" <?php echo ($rmp_security['ipTracking'] === 2) ? 'selected="selected"':""; ?>>Yes</option>
     </select>
     <p class="rmp-notice">
-      <?php echo ( esc_html__( 'Track IP addresses of users who rate your posts or leave you feedback! This feature is NOT COMPLIANT WITH GDPR!', 'rate-my-post' ) ); ?>.
+      <?php echo ( esc_html__( 'Track IP addresses of users who rate your posts or leave you feedback! This feature is NOT COMPLIANT WITH GDPR!', 'rate-my-post' ) ); ?>
+    </p>
+  </div>
+
+  <div class="rmp-option-group">
+    <label class="rmp-label" for="rmp-ip-double-vote">
+      <?php echo ( esc_html__( 'Prevent double votes via IP', 'rate-my-post' ) ); ?>
+    </label>
+    <select id="rmp-ip-double-vote">
+      <option value="1" <?php echo ($rmp_security['ipDoubleVote'] === 1) ? 'selected="selected"':""; ?>>No</option>
+      <option value="2" <?php echo ($rmp_security['ipDoubleVote'] === 2) ? 'selected="selected"':""; ?>>Yes</option>
+    </select>
+    <p class="rmp-notice">
+      <?php echo ( esc_html__( 'Prevent double votes by checking via IP if user already rated that post. This feature will only work if "Track IP addresses" is also enabled and is by default disabled for admins', 'rate-my-post' ) ); ?>.
     </p>
   </div>
 
@@ -76,7 +89,7 @@
       <option value="2" <?php echo ($rmp_security['userTracking'] === 2) ? 'selected="selected"':""; ?>>Yes</option>
     </select>
     <p class="rmp-notice">
-      <?php echo ( esc_html__( 'This feature enables you to see who rated your posts and left you feedback!', 'rate-my-post' ) ); ?>.
+      <?php echo ( esc_html__( 'This feature enables you to see who rated your posts and left you feedback!', 'rate-my-post' ) ); ?>
     </p>
   </div>
 

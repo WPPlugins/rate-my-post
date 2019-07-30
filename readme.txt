@@ -3,7 +3,7 @@ Contributors: blazk
 Tags: Rate Post, Rate Page, Star Rating, Post Feedback, Page Feedback, Responsive Star Rating, Lightweight Post Rating, Ajax Post Rating, Post Rating Analytics, Post Rating, Rich Snippet
 Requires at least: 4.7.0
 Tested up to: 5.2
-Stable tag: 2.8.1
+Stable tag: 2.9.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -71,6 +71,8 @@ It does not require any web development skills. However, the plugin is also perf
 
 24. Option to allow only logged in users to rate
 
+25. Option to prevent double votes via IP addresses
+
 **Feedback Widget Features:**
 
 1. Optional feature - you can enable it or disable it
@@ -135,9 +137,11 @@ It does not require any web development skills. However, the plugin is also perf
 
 **Translations:**
 
-1. German translations thanks to Stefan (smik2002)
+1. German translations thanks to Stefan [smik2002](https://profiles.wordpress.org/smik2002/)
 
-2. Portuguese (Brazil) translations thanks to Douglas (douglasferraz89)
+2. Portuguese (Brazil) translations thanks to Douglas [douglasferraz89](https://profiles.wordpress.org/douglasferraz89/)
+
+3. Spanish (Costa Rica) translations thanks to Mario [marbaque](https://profiles.wordpress.org/marbaque/)
 
 == Installation ==
 
@@ -169,6 +173,10 @@ Not necessarily because the plugin allows you to customize all frontend strings 
 7. Manipulate Votes
 
 == Changelog ==
+
+= 2.9.0 =
+* Bug fix: Archive pages stars appeared also in widgets and such
+* New feature: Option to prevent double votes via IP
 
 = 2.8.1 =
 * Bug fix: Saving settings did not work on some installations

@@ -112,7 +112,7 @@
         <?php echo $rmp_custom_strings['rateResult2']; ?>
         {{votes}}
         <br />
-        <?php echo $rmp_custom_strings['afterVote']; ?>
+        {{msg}}
       </template>
     </div>
 

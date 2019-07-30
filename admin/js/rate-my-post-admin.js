@@ -367,6 +367,7 @@ jQuery( document ).ready( function( $ ) {
     $secretKey = $('input#rmp-secret-key').val();
     $ipTracking = $('select#rmp-ip-tracking').val();
     $userTracking = $('select#rmp-user-tracking').val();
+    $ipDoubleVote = $('select#rmp-ip-double-vote').val();
 
     $.ajax({
       type: 'POST',
@@ -381,6 +382,7 @@ jQuery( document ).ready( function( $ ) {
           votingPriv:          $votingPriv,
           ipTracking:          $ipTracking,
           userTracking:        $userTracking,
+          ipDoubleVote:        $ipDoubleVote,
       },
       success: function (result) {
         $('#rmp-security-update-alert').text(result);

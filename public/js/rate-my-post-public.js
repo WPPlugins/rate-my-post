@@ -50,6 +50,7 @@ jQuery( document ).ready( function( $ ) {
         action:'load_results',
         postID : rmp_frontend.postID
     },
+    dataType: 'JSON',
     success: function (result) {
       load_results(result);
     }
@@ -220,17 +221,37 @@ jQuery( document ).ready( function( $ ) {
   //FUNCTIONS
   //loads results function
   function load_results(result) {
-    //check if results are returned
-    if ( result.indexOf('||') === -1 ) {
-      console.log(result);
-      $('.rmp-results').hide();
-      $('.rating-stars').html('<b>Blocked by reCAPTCHA! Unnatural interaction detected!</b>');
-      return;
-    }
+    votesNumber = result.voteCount;
+    avgRating = result.avgRating;
 
-    $ratingResponse = result.split("||");
-    votesNumber = $ratingResponse[0];
-    avgRating = $ratingResponse[1];
+    //vote was not counted due to an error (recaptcha, ip blocked etc.)
+    if ( result.errorMsg ) {
+
+      //if social or feedback view is on hide it
+      $(".rmp-social-view").hide();
+      $(".rmp-feedback-view").hide();
+      $(".rmp-rate-view").show();
+
+      //use current vote count and average rating
+      votesNumber = $('.rmp-main .rmp-rate-view #voting-results #votes ').text();
+      avgRating = $('.rmp-main .rmp-rate-view #voting-results #rating').text();
+
+      //if do not show average rating is on
+      if( $('.rmp-main .rmp-rate-view #voting-results #rating').length == 0 ) {
+        //as a precaution we hide/remove all features that could show rating or vote count
+        $('.rmp-results').hide();
+        $('.rmp-main .rmp-rate-view #no-vote').remove();
+        $('#rmp-stars li').parent().children('li.star').each(function(e){
+          $(this).removeClass('widget-stars-highlight');
+          $(this).removeClass('half-icon-highlight');
+        });
+      }
+
+      //give notice about the error
+      $('.rmp-main .rmp-rate-view #vote-alert ').text(result.errorMsg);
+      //setTimeout(function(){ $('.rmp-main .rmp-rate-view #vote-alert').text('');  }, 2000);
+    } //end errors
+
     //article has been already rated
     if( votesNumber != 0 ) {
       //show results in the rating widget
@@ -390,6 +411,8 @@ jQuery( document ).ready( function( $ ) {
 
   //check if half star is required
   function halfstar_required(avgRating) {
+    //convert to string for further manipulation
+    avgRating = avgRating.toString();
     if( avgRating.length > 1) { //we are dealing with decimals and posibly half stars
       //get the decimals
       $decimals = avgRating.substring(avgRating.indexOf('.') + 1);
@@ -467,8 +490,10 @@ jQuery( document ).ready( function( $ ) {
       //remove not rated text and show rated text - important if post is rated for the first time
       $('.rmp-main .rmp-rate-view #voting-results').show();
       $('.rmp-main .rmp-rate-view #no-vote').hide();
-      //show thank you msg
-      $('.rmp-main .rmp-rate-view #thank-you-msg').text(rmp_frontend.afterVote);
+      //show thank you msg in case that there was no error
+      if ( !result.errorMsg ) {
+        $('.rmp-main .rmp-rate-view #thank-you-msg').text(rmp_frontend.afterVote);
+      }
       //load new results
       load_results(result);
     } //end of recalculate is enabled
@@ -497,6 +522,7 @@ jQuery( document ).ready( function( $ ) {
                     token: token,
                     duration: $duration,
                 },
+                dataType: 'JSON',
                 success: function (result) {
                   rmp_successfully_rated(result);
                 }
@@ -514,6 +540,7 @@ jQuery( document ).ready( function( $ ) {
             postID : rmp_frontend.postID,
             duration: $duration,
         },
+        dataType: 'JSON',
         success: function (result) {
           rmp_successfully_rated(result);
         }

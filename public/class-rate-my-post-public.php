@@ -273,6 +273,12 @@ class Rate_My_Post_Public {
 
 	public function load_results() {
 		if ( wp_doing_ajax() ) {
+			//array where we store all data for frontend
+			$returnData = array(
+				'voteCount' => false,
+				'avgRating' => false,
+				'errorMsg' 	=> false,
+			);
 			//get id of the actual post
 	    $postID = intval( $_POST['postID'] );
 			$votes = intval( get_post_meta( $postID, 'rmp_vote_count', true ) );
@@ -281,10 +287,14 @@ class Rate_My_Post_Public {
 			if ($votes && $ratingSum) {
 				$avgRating = round( ($ratingSum / $votes), 1 );
 				//echo number of votes and average rating
-				echo $votes . '||' . $avgRating;
+				$returnData['voteCount'] = $votes;
+				$returnData['avgRating'] = $avgRating;
+				echo json_encode($returnData);
 			} else {
 				//no votes
-				echo '0||0';
+				$returnData['voteCount'] = 0;
+				$returnData['avgRating'] = 0;
+				echo json_encode($returnData);
 			}
 		};
 		die();
@@ -296,16 +306,26 @@ class Rate_My_Post_Public {
 
 	public function process_rating() {
 		if ( wp_doing_ajax() ) {
+			//array where we store all data for frontend
+			$returnData = array(
+				'voteCount' => false,
+				'avgRating' => false,
+				'errorMsg' 	=> false,
+			);
 			//check for grecaptha
 			if ( Rate_My_Post_Public_Helper::do_recaptcha() === 2 ) {
 				if( isset( $_POST['token'] ) ) {
 					$score = $this->get_recaptcha_score( $_POST['token'] );
 					if ( $score === 'checkKeys' ) { //keys don't match
-						echo 'Wrong recaptcha key!'; //just for debugging purposes
+						$returnData['errorMsg'] = esc_html__( 'Wrong reCAPTCHA keys', 'rate-my-post' );
+						echo json_encode($returnData);
+						//echo 'Wrong recaptcha key!'; //just for debugging purposes
 						die();
 					}
 					if ( $score < 0.5 ) { //unnatural interaction detected
-						echo 'Low score!'; //just for debugging purposes
+						$returnData['errorMsg'] = esc_html__( 'Blocked by reCAPTCHA', 'rate-my-post' );
+						echo json_encode($returnData);
+						//echo 'Low score!'; //just for debugging purposes
 						die();
 					}
 				} else {
@@ -315,7 +335,9 @@ class Rate_My_Post_Public {
 			//check if only logged in users can vote
 			$rmp_security = get_option( 'rmp_security' );
 			if ( $rmp_security['votingPriv'] == 2 && !is_user_logged_in() ) { //user not logged in but muste be to vote
-				echo 'Not logged in!'; //just for debugging purposes
+				$returnData['errorMsg'] = esc_html__( 'You need to be logged in to vote', 'rate-my-post' );
+				echo json_encode($returnData);
+				//echo 'Not logged in!'; //just for debugging purposes
 				die();
 			}
 
@@ -323,6 +345,17 @@ class Rate_My_Post_Public {
 	    $postID = intval( $_POST['postID'] );
 	    //get plugin options
 	    $rmp_options = get_option( 'rmp_options' );
+
+			//ip double votes check
+			if ( $rmp_security['ipDoubleVote'] == 2 && $this->is_ip_double_vote( $postID ) ) { //add condition for option
+				$customStrings = Rate_My_Post_Public_Helper::custom_strings();
+				$doubleVoteText = $customStrings['cookieNotice'];
+				$returnData['errorMsg'] = $doubleVoteText;
+				echo json_encode($returnData);
+
+				die();
+			}
+
 			//post rating
 			$rating = intval( $_POST['star_rating'] );
 			//session duration before rating
@@ -345,10 +378,14 @@ class Rate_My_Post_Public {
 					//save details to db for analytics section
 					$analytics = $this->save_for_analytics( $postID, 1, $duration, $avgRating, $newVoteCount, $rating );
 					//echo number of votes and average rating
-					echo $newVoteCount . '||' . $avgRating;
+					$returnData['voteCount'] = $newVoteCount;
+					$returnData['avgRating'] = $avgRating;
+					echo json_encode($returnData);
 				} else { //this post is rated for the first time, just return 1 and actual rating
 					$analytics = $this->save_for_analytics( $postID, 1, $duration, $rating, 1, $rating );
-					echo '1||' . $rating;
+					$returnData['voteCount'] = 1;
+					$returnData['avgRating'] = $rating;
+					echo json_encode($returnData);
 				}
 			} //end of rating submited
 		};
@@ -380,6 +417,28 @@ class Rate_My_Post_Public {
 				//post rating
 				$rating = intval( $_POST['star_rating'] );
 
+				$customStrings = Rate_My_Post_Public_Helper::custom_strings();
+				$doubleVoteText = $customStrings['cookieNotice'];
+				$afterVote = $customStrings['afterVote'];
+
+				//ip double votes check
+				if ( $rmp_security['ipDoubleVote'] == 2 && $this->is_ip_double_vote( $postID ) ) { //add condition for option
+					//current votes
+					$votes = intval( get_post_meta( $postID, 'rmp_vote_count', true ) );
+					//current rating
+					$ratingSum = intval( get_post_meta( $postID, 'rmp_rating_val_sum', true ) );
+					if ($votes && $ratingSum) {
+						$avgRating = round( ($ratingSum / $votes), 1 );
+					} else {
+						//no votes
+						$avgRating = 0;
+					}
+					//output
+					$postInfo = array( 'rating' =>  $avgRating, 'votes' =>  $votes, 'msg' =>  $doubleVoteText );
+					echo json_encode( $postInfo );
+					die();
+				}
+
 				if ( ! $rating ) {
 					//do nothing
 				} else {
@@ -397,13 +456,13 @@ class Rate_My_Post_Public {
 						//save details to db for analytics section
 						$analytics = $this->save_for_analytics( $postID, 1, -1, $avgRating, $newVoteCount, $rating );
 
-						$postInfo = array( 'votes' =>  $newVoteCount, 'rating' => $avgRating );
+						$postInfo = array( 'votes' =>  $newVoteCount, 'rating' => $avgRating, 'msg' =>  $afterVote );
 						echo json_encode( $postInfo );
 						//echo number of votes and average rating
 						//echo $newVoteCount . '||' . $avgRating;
 					} else { //this post is rated for the first time just return 1 as vote count and actual rating
 							$analytics = $this->save_for_analytics( $postID, 1, -1, $rating, 1, $rating );
-						 	$postInfo = array( 'votes' =>  1, 'rating' => $rating );
+						 	$postInfo = array( 'votes' =>  1, 'rating' => $rating, 'msg' =>  $afterVote );
 	 						echo json_encode( $postInfo );
 				 	}
 				} //end of rating submited
@@ -490,7 +549,7 @@ class Rate_My_Post_Public {
 
 	public function ratings_archive_pages( $title ) {
 		$rmp_options = get_option( 'rmp_options' );
-		if ( $rmp_options['archivePages'] === 2 && is_archive() && is_main_query() ) { //archive is being displayed and rating on category pages are enabled
+		if ( $rmp_options['archivePages'] === 2 && is_archive() && in_the_loop() ) { //archive is being displayed and ratings on category pages are enabled
 			//required data
 			$postID = get_the_id();
 			$votesNumber = get_post_meta( get_the_id(), 'rmp_vote_count', true );
@@ -714,7 +773,7 @@ class Rate_My_Post_Public {
 		return $wpdb->insert_id;
 	}
 
-	//get ip address of voter 
+	//get ip address of voter
 	private function get_user_ip() {
 		$ip = false;
 		if( array_key_exists( 'HTTP_X_FORWARDED_FOR', $_SERVER ) && !empty( $_SERVER['HTTP_X_FORWARDED_FOR'] ) ) {
@@ -730,6 +789,33 @@ class Rate_My_Post_Public {
     }
 
 		return filter_var( $ip, FILTER_VALIDATE_IP );
+	}
+
+	//ip check for double votes
+	private function is_ip_double_vote( $postID ) {
+		//get the voter ip address
+		$voterIP = $this->get_user_ip();
+		//check for post and ip match
+		global $wpdb;
+		$analyticsTable = $wpdb->prefix . "rmp_analytics";
+		$match = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM $analyticsTable WHERE post = %d AND ip = %s", array( $postID, $voterIP) ) );
+
+		//filter allows us to disable ip check for certain conditions (admin, editor and such)
+		if( has_filter('rmp_double_vote') ) {
+			$match = apply_filters( 'rmp_double_vote', $match, $postID );
+		}
+		//disable for admins
+		$isAdmin = current_user_can( 'manage_options' );
+		//filter for admins
+		if( has_filter('rmp_admin_double_vote') ) {
+			$isAdmin = apply_filters( 'rmp_admin_double_vote', $isAdmin );
+		}
+		if ( count( $match ) && !$isAdmin ) { //this is a double vote
+			return true;
+		}
+
+		return false;
+
 	}
 
 	//check if on amp page

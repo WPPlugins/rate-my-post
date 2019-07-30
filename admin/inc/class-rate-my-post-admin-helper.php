@@ -443,6 +443,7 @@ class Rate_My_Post_Admin_Helper {
       'votingPriv'          => 1,
       'ipTracking'          => 1,
       'userTracking'        => 1,
+      'ipDoubleVote'        => 1,
     );
     return $rmp_security;
   }
@@ -454,6 +455,7 @@ class Rate_My_Post_Admin_Helper {
     'votingPriv',
     'ipTracking',
     'userTracking',
+    'ipDoubleVote',
   );
 
 } //end of class
