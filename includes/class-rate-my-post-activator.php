@@ -14,13 +14,15 @@ class Rate_My_Post_Activator {
     //Runs on activation
 	public static function activate() {
     //save options for the plugin
-    add_option( 'rmp_options', Rate_My_Post_Admin_Helper::default_options() );
+    add_option( 'rmp_options', Rate_My_Post_Settings::default_options() );
     //save customization for the plugin
-    add_option( 'rmp_customize_strings', Rate_My_Post_Admin_Helper::default_customization() );
+    add_option( 'rmp_customize_strings', Rate_My_Post_Settings::default_customization() );
 		//save security option for the plugin
-    add_option( 'rmp_security', Rate_My_Post_Admin_Helper::security_options() );
+    add_option( 'rmp_security', Rate_My_Post_Settings::security_options() );
+		// save admin notices state for the plugin
+		add_option( 'rmp_admin_notices', Rate_My_Post_Settings::admin_notices() );
 
-		//Version and table are inserted in upgrader - it runs on activation. 
+		//Version and table are inserted in upgrader - it runs on activation.
 	}
 
 }

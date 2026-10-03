@@ -9,540 +9,1452 @@
  * @package    Rate_My_Post
  * @subpackage Rate_My_Post/admin
  */
- // require helper class to avoid messy code
-require_once plugin_dir_path( __FILE__ ) . 'inc/class-rate-my-post-admin-helper.php';
-// The admin functionality of the plugin
-class Rate_My_Post_Admin {
 
-	// Rate My Post - string
-	private $rate_my_post;
+class Rate_My_Post_Admin
+{
+    // plugin name - string
+    private $rate_my_post;
 
-	//Plugin current version - string
-	private $version;
+    // plugin version - string
+    private $version;
 
-	// Initialize
-	public function __construct( $rate_my_post, $version ) {
-		$this->rate_my_post = $rate_my_post;
-		$this->version = $version;
-	}
+    // init
+    public function __construct($rate_my_post, $version)
+    {
+        $this->rate_my_post = $rate_my_post;
+        $this->version      = $version;
 
-	//---------------------------------------------------
-	// REGISTER AND ENQUEUE ADMIN CSS
-	//---------------------------------------------------
-	// Register and enqueue the admin css
-	public function enqueue_styles() {
-		wp_register_style( $this->rate_my_post, plugin_dir_url( __FILE__ ) . 'css/rate-my-post-admin.css', array(), $this->version, 'all' );
-		wp_register_style( 'rmp-data-tables-css', plugin_dir_url( __FILE__ ) . 'lib/jquery.dataTables.min.css', array(), $this->version, 'all' );
-		wp_enqueue_style( $this->rate_my_post );
-		wp_enqueue_style( 'rmp-data-tables-css' );
-	}
+        require_once dirname(__FILE__) . '/analytics/analytics.php';
+        require_once dirname(__FILE__) . '/stats/stats.php';
 
-	//---------------------------------------------------
-	// REGISTER AND ENQUEUE ADMIN JS
-	//---------------------------------------------------
-	// Register and enqueue the admin js
-	public function enqueue_scripts() {
-		wp_register_script( 'rmp-data-tables-js', plugin_dir_url( __FILE__ ) . 'lib/jquery.dataTables.min.js', array( 'jquery' ), $this->version, false );
-		wp_register_script( $this->rate_my_post, plugin_dir_url( __FILE__ ) . 'js/rate-my-post-admin.js', array( 'jquery' ), $this->version, false );
-		wp_enqueue_script( 'rmp-data-tables-js' );
-		wp_enqueue_script( $this->rate_my_post );
-		//localize script for ajax
-		wp_localize_script(
-      $this->rate_my_post,
-      'rmp_backend_update',
-       array(
-         'admin_ajax' 				=> admin_url( 'admin-ajax.php' ),
-         'postID'     				=> get_the_id(),
-				 'save'       				=> ( esc_html__( 'Saving', 'rate-my-post' ) ),
-         'resetConfirm'       => ( esc_html__( 'Are your sure you want to reset the settings?', 'rate-my-post' ) ),
-				 'resetConfirm'       => ( esc_html__( 'Are your sure you want to reset the customization options?', 'rate-my-post' ) ),
-				 'nonce'       				=> wp_create_nonce( 'rmp_admin_save' ),
-        )
-      );
-	}
+        add_action('admin_notices', [$this, 'cpt_header_design'], 1);
 
-	//---------------------------------------------------
-	// META BOX - ALLOWS RESULTS UPDATE IN BACKEND
-	//---------------------------------------------------
-	public function manipulate_rating_meta_box() {
-		add_meta_box( 'rmp-rate-id', 'Rate my Post', array( $this, 'display_metabox' ), Rate_My_Post_Admin_Helper::define_post_types() );
-	}
+        add_action('admin_head', [$this, 'fix_current_item']);
 
-	public function display_metabox() {
-		ob_start();
-    include_once plugin_dir_path( __FILE__ ) . 'partials/rate-my-post-meta-box.php';
-		echo ob_get_clean();
-	}
-
-	//---------------------------------------------------
-	// ADMIN OR AUTHOR UPDATE RESULTS - AJAX
-	//---------------------------------------------------
-	public function backend_results_update() {
-	  if ( wp_doing_ajax() && current_user_can( Rate_My_Post_Admin_Helper::required_manipulate_capability() ) && wp_verify_nonce( $_POST['nonce'], 'rmp_admin_save' ) ) {
-	    $newVotes = intval( $_POST['votes'] );
-	    $newSum = intval( $_POST['sum'] );
-	    $newAvg = intval( ceil( $_POST['avg'] ) );
-	    $postID = intval( $_POST['postID'] );
-	    //update votes
-	    if( $newAvg > 1 && $newAvg < 6 || $newAvg === 0 && $newVotes === 0 && $newSum === 0) {
-	      if ( ! add_post_meta( $postID, 'rmp_vote_count', $newVotes, true ) ) {
-	        update_post_meta( $postID, 'rmp_vote_count', $newVotes );
-	      }
-	      if ( ! add_post_meta( $postID, 'rmp_rating_val_sum', $newSum, true ) ) {
-	        update_post_meta( $postID, 'rmp_rating_val_sum', $newSum );
-	      }
-	      echo esc_html__( 'Number of votes and sum of ratings successfully updated!', 'rate-my-post');
-	    } else {
-	      echo esc_html__( 'Update failed - please try again!', 'rate-my-post');
-	    }
-	  } else { //no permission to update
-			echo esc_html__( 'You do not have permission to manipulate ratings!', 'rate-my-post' );
-		}
-	  die();
-	}
-
-	//---------------------------------------------------
-	// DELETE FEEDBACK - AJAX
-	//---------------------------------------------------
-	public function delete_feedback() {
-	  if ( wp_doing_ajax() && current_user_can( Rate_My_Post_Admin_Helper::required_manipulate_capability() ) && wp_verify_nonce( $_POST['nonce'], 'rmp_admin_save' ) ) {
-	    $postID = intval( $_POST['postID'] );
-	    //delete feedback
-			delete_post_meta( $postID, 'rmp_feedback_val' );
-			delete_post_meta( $postID, 'rmp_feedback_val_new' );
-	    echo esc_html__( 'Feedback successfully deleted!', 'rate-my-post');
-	  } else { //no permission to delete
-			echo esc_html__( 'You do not have permission to delete feedback!', 'rate-my-post' );
-		}
-	  die();
-	}
-
-	//---------------------------------------------------
-	// INDIVIDUALLY DELETE FEEDBACK - AJAX - SINCE 2.7.0
-	//---------------------------------------------------
-	public function individually_delete_feedback() {
-	  if ( wp_doing_ajax() && current_user_can( Rate_My_Post_Admin_Helper::required_manipulate_capability() ) && wp_verify_nonce( $_POST['nonce'], 'rmp_admin_save' ) ) {
-	    $postID = intval( $_POST['postID'] );
-			$feedbackID = sanitize_text_field( $_POST['feedbackID'] );
-
-			$feedback = get_post_meta( $postID, 'rmp_feedback_val_new', true );
-
-			if( is_array( $feedback ) && !empty( $feedback ) ) {
-				foreach ( $feedback as $key => $value ) {
-					if( $value['id'] == $feedbackID ) { //remove this feedback from array
-						unset( $feedback[$key] );
-					}
-				}
-			}
-			update_post_meta( $postID, 'rmp_feedback_val_new', $feedback );
-
-	    echo $feedbackID;
-	  } else { //no permission to delete
-			echo esc_html__( 'You do not have permission to delete feedback!', 'rate-my-post' );
-		}
-	  die();
-	}
-
-  //---------------------------------------------------
-  // MENU SECTION
-  //---------------------------------------------------
-  public function menu_section() {
-    add_menu_page( 'Rate my Post', 'Rate my Post', 'edit_posts', 'rate-my-post', array($this, 'menu_section_display'), 'dashicons-thumbs-up', 24 );
-
-		add_submenu_page('rate-my-post', 'Rate my Post Settings', 'Settings', 'edit_posts', 'rate-my-post' );
-  }
-
-  public function menu_section_display(){
-		if ( current_user_can( 'edit_posts' ) ) {
-	    ob_start();
-	    include_once plugin_dir_path( __FILE__ ) . 'partials/rate-my-post-menu-master.php';
-			echo ob_get_clean();
-		} else {
-			echo 'Access Denied';
-		}
-  }
-
-	//stats section
-	public function submenu_stats_section() {
-		add_submenu_page( 'rate-my-post', 'Rate my Post Stats', 'Stats', 'edit_posts', 'rate-my-post-stats', array( $this, 'submenu_stats_display' ) );
-	}
-
-	public function submenu_stats_display() {
-		if ( current_user_can( 'edit_posts' ) ) {
-	    ob_start();
-	    include_once plugin_dir_path( __FILE__ ) . 'partials/rate-my-post-menu-stats.php';
-			echo ob_get_clean();
-		} else {
-			echo 'Access Denied';
-		}
-	}
-
-	//analytics section
-	public function submenu_analytics_section() {
-		add_submenu_page( 'rate-my-post', 'Rate my Post Analytics', 'Analytics', 'edit_posts', 'rate-my-post-analytics', array( $this, 'submenu_analytics_display' ) );
-	}
-
-	public function submenu_analytics_display() {
-		if ( current_user_can( 'edit_posts' ) ) {
-	    ob_start();
-	    include_once plugin_dir_path( __FILE__ ) . 'partials/rate-my-post-analytics.php';
-			echo ob_get_clean();
-		} else {
-			echo 'Access Denied';
-		}
-	}
-
-
-  //---------------------------------------------------
-  // UPDATE OPTIONS
-  //---------------------------------------------------
-  public function options_update() {
-    //only admin can update options
-    if ( wp_doing_ajax() && current_user_can( 'manage_options' ) && wp_verify_nonce( $_POST['nonce'], 'rmp_admin_save' ) ) {
-      //default options
-      $deafult_options = Rate_My_Post_Admin_Helper::default_options();
-      //we store new options in array
-      $updated_options = array();
-      //compare sent options via ajax to default options and generate an array if they match
-      //IMPORTANT - AJAX KEYS MUST MATCH KEYS IN DATABASE
-      foreach( $_POST as $key => $value ) {
-        if ( array_key_exists( $key, $deafult_options ) ) {
-          //sanitize options before saving them
-          $value = Rate_My_Post_Admin_Helper::sanitize_options($key, $value);
-          //push new options to array
-          $updated_options[$key] = $value;
-        }
-      }
-			//verify new options against default options
-			$notSentOptions = $this->verify_options( $deafult_options, $updated_options );
-			//if some options were not sent, we add default options
-			if( $notSentOptions ) {
-				$updated_options = $this->fix_options( $deafult_options, $updated_options, $notSentOptions );
-			}
-      //update options
-      update_option( 'rmp_options', $updated_options );
-      //successfully or partially updated
-			if( !$notSentOptions ) {
-      	echo esc_html__( 'Settings Saved', 'rate-my-post' );
-			} else { //give a notice if not all options were saved
-				echo esc_html__( 'Settings Partially Saved. Unable to save: ', 'rate-my-post' ) . implode( ', ', $notSentOptions ) . '. ' . esc_html__( 'Try clearing all caches, especially your browser cache!', 'rate-my-post' );
-			}
-    } else { //user does not have permission or not oding ajax
-      echo esc_html__( 'You do not have permission to update settings for this plugin!', 'rate-my-post' );
-      }
-    die();
-  }
-
-  //---------------------------------------------------
-  // RESET OPTIONS
-  //---------------------------------------------------
-  public function options_reset() {
-    //only admin can update options
-    if ( wp_doing_ajax() && current_user_can( 'manage_options' && wp_verify_nonce( $_POST['nonce'], 'rmp_admin_save' ) ) ) {
-      delete_option( 'rmp_options' );
-      $default_options = Rate_My_Post_Admin_Helper::default_options();
-      add_option( 'rmp_options', $default_options );
-      echo esc_html__( 'Settings Reset Done', 'rate-my-post' );
-    } else {
-      echo esc_html__( 'You do not have permission to update settings for this plugin!', 'rate-my-post' );
+        $this->posts_column_rating();
     }
-    die();
-  }
 
-  //---------------------------------------------------
-  // UPDATE CUSTOMIZATION
-  //---------------------------------------------------
-  public function customization_update() {
-    //only admin can update customization options
-      if ( wp_doing_ajax() && current_user_can( 'manage_options' ) && wp_verify_nonce( $_POST['nonce'], 'rmp_admin_save' ) ) {
-        //default customization
-        $default_customization = Rate_My_Post_Admin_Helper::default_customization();
-        //we store new customization in array
-        $updated_customization = array();
-        //compare sent customization via ajax to default customization and generate an array if they match
-        //IMPORTANT - AJAX KEYS MUST MATCH KEYS IN DATABASE
-        foreach( $_POST as $key => $value ) {
-          if ( array_key_exists( $key,$default_customization ) ) {
-            //sanitize customization before saving it
-            $value = Rate_My_Post_Admin_Helper::sanitize_customization($key, $value);
-            //push new customization to array
-            $updated_customization[$key] = $value;
-          }
+    /**
+     * Make sure our admin menu item is highlighted.
+     */
+    public function fix_current_item()
+    {
+        global $parent_file, $submenu_file, $post_type;
+
+        if ('crw' === $post_type) {
+            $parent_file  = 'rate-my-post';
+            $submenu_file = 'edit.php?post_type=crw';
+        }
+    }
+
+    private function is_rmp_page()
+    {
+        global $pagenow, $typenow;
+
+        $screen = function_exists('get_current_screen') ? get_current_screen() : false;
+        if ($screen && $screen->is_block_editor()) return false;
+
+        if ($typenow == 'crw') return true;
+
+        if (isset($_GET['page']) && strstr($_GET['page'], 'rate-my-post')) return true;
+
+        return false;
+    }
+
+    public function cpt_header_design()
+    {
+        if ( ! $this->is_rmp_page()) return;
+
+        echo '<div class="rmp-header-wrap">';
+        Rate_My_Post_Admin::admin_header_design();
+        echo '</div>';
+    }
+
+    private static function rmp_pro_upsell_sidebar_content()
+    {
+        $integrations = [
+            esc_html__('Custom post types support', 'rate-my-post'),
+            esc_html__('Support for different rating icons', 'rate-my-post'),
+            esc_html__('Robust structured data for rich snippets', 'rate-my-post'),
+            esc_html__('Create custom rating widgets', 'rate-my-post'),
+            esc_html__('Bulk rate existing posts', 'rate-my-post'),
+            esc_html__('Premium support', 'rate-my-post'),
+        ];
+
+        $upsell_url = 'https://feedbackwp.com/pricing/?utm_source=wp_dashboard&utm_medium=upgrade&utm_campaign=sidebar_upsell';
+
+        $content = '<p>';
+        $content .= sprintf(
+            esc_html__('Enhance the power of FeedbackWP with the premium version that include more features. %sLearn more%s', 'rate-my-post'),
+            '<a target="_blank" href="' . $upsell_url . '">', '</a>'
+        );
+        $content .= '</p>';
+
+        $content .= '<ul>';
+
+        foreach ($integrations as $integration) :
+            $content .= sprintf('<li>%s</li>', $integration);
+        endforeach;
+
+        $content .= '</ul>';
+
+        $content .= '<a href="' . $upsell_url . '" target="__blank" class="button">' . esc_html__('Get FeedbackWP Premium →', 'rate-my-post') . '</a>';
+
+        return $content;
+    }
+
+    private static function available_shortcodes_content()
+    {
+        $content = '<p style="border-bottom: 1px solid #eee">';
+        $content .= sprintf(
+            esc_html__('%s[ratemypost]%s displays rating widget.', 'rate-my-post'),
+            '<code>', '</code>'
+        );
+        $content .= '</p>';
+        $content .= sprintf(
+            esc_html__('%s[ratemypost id="1"]%s displays rating widget for the post ID of 1.', 'rate-my-post'),
+            '<code>', '</code>'
+        );
+        $content .= '</p>';
+
+        $content .= '<p style="border-bottom: 1px solid #eee">';
+        $content .= sprintf(
+            esc_html__('%s[ratemypost-result]%s displays results widget.', 'rate-my-post'),
+            '<code>', '</code>'
+        );
+        $content .= '</p>';
+        $content .= '<p style="border-bottom: 1px solid #eee">';
+        $content .= sprintf(
+            esc_html__('%s[ratemypost-result id="1"]%s displays results widget for the post with the ID of 1.', 'rate-my-post'),
+            '<code>', '</code>'
+        );
+        $content .= '</p>';
+
+        $content .= '<p>';
+        $content .= sprintf(
+            esc_html__('%s[ratemypost-top-rated]%s displays a list of top-rated posts. %sLearn more%s', 'rate-my-post'),
+            '<code>', '</code>', '<a href="https://feedbackwp.com/docs/#Top-rated_Posts_Widget" target="__blank">', '</a>'
+        );
+        $content .= '</p>';
+
+        return $content;
+    }
+
+    private static function rmp_support_docs_sidebar_content($support_url, $review_url)
+    {
+        $link_icon = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" class="linkIcon"><path d="M18.2 17c0 .7-.6 1.2-1.2 1.2H7c-.7 0-1.2-.6-1.2-1.2V7c0-.7.6-1.2 1.2-1.2h3.2V4.2H7C5.5 4.2 4.2 5.5 4.2 7v10c0 1.5 1.2 2.8 2.8 2.8h10c1.5 0 2.8-1.2 2.8-2.8v-3.6h-1.5V17zM14.9 3v1.5h3.7l-6.4 6.4 1.1 1.1 6.4-6.4v3.7h1.5V3h-6.3z"></path></svg>';
+
+        $content = '<p>';
+
+        $content .= sprintf(
+            esc_html__('Whether you need help or have a new feature request, let us know. %sRequest Support%s', 'rate-my-post'),
+            '<a class="feedbackwp-link" href="' . $support_url . '" target="_blank">', $link_icon . '</a>'
+        );
+
+        $content .= '</p>';
+
+        $content .= '<p>';
+        $content .= sprintf(
+            esc_html__('Detailed documentation is also available on the plugin website. %sView Knowledge Base%s', 'rate-my-post'),
+            '<a class="feedbackwp-link" href="https://feedbackwp.com/docs/" target="_blank">', $link_icon . '</a>'
+        );
+
+        $content .= '</p>';
+
+        $content .= '<p>';
+        $content .= sprintf(
+            esc_html__('If you are enjoying FeedbackWP and find it useful, please consider leaving a ★★★★★ review on WordPress.org. %sLeave a Review%s', 'rate-my-post'),
+            '<a target="_blank" class="feedbackwp-link" href="' . $review_url . '">', $link_icon . '</a>'
+        );
+        $content .= '</p>';
+
+        return $content;
+    }
+
+    public static function sidebar_content()
+    {
+        $support_url = 'https://wordpress.org/support/plugin/rate-my-post/';
+        $review_url  = 'https://wordpress.org/support/plugin/rate-my-post/reviews/?filter=5#new-post';
+
+        if (class_exists('Rate_My_Post_Pro')) {
+            $support_url = 'https://feedbackwp.com/support/';
         }
 
-				//verify new cusotmization against default customization
-				$notSentOptions = $this->verify_options( $default_customization, $updated_customization );
-				//if some options are missing, we add default options
-				if( $notSentOptions ) {
-					$updated_customization = $this->fix_options( $default_customization, $updated_customization, $notSentOptions );
-				}
+        if ( ! class_exists('Rate_My_Post_Pro')) { ?>
+            <div class="postbox">
+                <div class="postbox-header">
+                    <h3 class="hndle is-non-sortable">
+                        <span><?php esc_html_e('Upgrade to Premium', 'rate-my-post'); ?></span>
+                    </h3>
+                </div>
 
-	      //update customization
-        update_option( 'rmp_customize_strings', $updated_customization );
-				//successfully or partially updated
-				if( !$notSentOptions ) {
-        	echo esc_html__( 'Settings Saved', 'rate-my-post' );
-				} else {
-					echo esc_html__( 'Settings Partially Saved. Unable to save: ', 'rate-my-post' ) . implode( ', ', $notSentOptions ) . '. ' . esc_html__( 'Try clearing all caches, especially your browser cache!', 'rate-my-post' );
-				}
-      } else { //does not have permission or not doing ajax
-        echo esc_html__( 'You do not have permission to update settings for this plugin!', 'rate-my-post' );
-      }
-    die();
-  }
+                <div class="inside">
+                    <?php echo self::rmp_pro_upsell_sidebar_content() ?>
+                </div>
+            </div>
+        <?php } ?>
 
-  //---------------------------------------------------
-  // RESET CUSTOMIZATION
-  //---------------------------------------------------
-  public function customization_reset() {
-    //only admin can update customization options
-    if ( wp_doing_ajax() && current_user_can( 'manage_options' ) && wp_verify_nonce( $_POST['nonce'], 'rmp_admin_save' ) ) {
-      delete_option('rmp_customize_strings');
-      $default_customization = Rate_My_Post_Admin_Helper::default_customization();
-      add_option( 'rmp_customize_strings', $default_customization );
-      echo esc_html__( 'Customization Options Reset Done', 'rate-my-post' );
-    } else {
-      echo esc_html__( 'You do not have permission to update settings for this plugin!', 'rate-my-post' );
+        <div class="postbox">
+            <div class="postbox-header">
+                <h3 class="hndle is-non-sortable">
+                    <span><?php esc_html_e('Available Shortcodes', 'rate-my-post'); ?></span>
+                </h3>
+            </div>
+            <div class="inside">
+                <?php echo self::available_shortcodes_content() ?>
+            </div>
+        </div>
+
+        <div class="postbox">
+            <div class="postbox-header">
+                <h3 class="hndle is-non-sortable">
+                    <span><?php esc_html_e('Docs & Support', 'rate-my-post'); ?></span>
+                </h3>
+            </div>
+
+            <div class="inside">
+                <?php echo self::rmp_support_docs_sidebar_content($support_url, $review_url) ?>
+            </div>
+        </div>
+        <?php
     }
-    die();
-  }
 
-	//---------------------------------------------------
-  // UPDATE SECURITY OPTIONS
-  //---------------------------------------------------
-	public function security_update() {
-		//only admin can update options
-		if ( wp_doing_ajax() && current_user_can( 'manage_options' ) && wp_verify_nonce( $_POST['nonce'], 'rmp_admin_save' ) ) {
-			//default security
-			$default_security = Rate_My_Post_Admin_Helper::security_options();
-			//we store new options in array
-			$updated_security = array();
-			//compare sent options via ajax to default options and generate an array if they match
-			//IMPORTANT - AJAX KEYS MUST MATCH KEYS IN DATABASE
-			foreach( $_POST as $key => $value ) {
-				if ( array_key_exists( $key, $default_security ) ) {
-					//sanitize options before saving them
-					$value = Rate_My_Post_Admin_Helper::sanitize_security($key, $value);
-					//push new options to array
-					$updated_security[$key] = $value;
-				}
-			}
+    //---------------------------------------------------
+    // REGISTER AND ENQUEUE ADMIN CSS
+    //---------------------------------------------------
 
-			//verify new options against default options
-			$notSentOptions = $this->verify_options( $default_security, $updated_security );
-			//if some options weren't sent we need to add default options instead
-			if( $notSentOptions ) {
-				$updated_security = $this->fix_options( $default_security, $updated_security, $notSentOptions );
-			}
+    public function enqueue_styles()
+    {
+        wp_register_style(
+            $this->rate_my_post . '-block',
+            plugin_dir_url(__FILE__) . 'css/rate-my-post-admin.css',
+            array(),
+            $this->version,
+            'all'
+        );
 
-			//update options
-			update_option( 'rmp_security', $updated_security );
-			//successfully or partially updated
-			if( !$notSentOptions ) {
-				echo esc_html__( 'Security Settings Saved', 'rate-my-post' );
-			} else {
-				echo esc_html__( 'Settings Partially Saved. Unable to save: ', 'rate-my-post' ) . implode( ', ', $notSentOptions ) . '. ' . esc_html__( 'Try clearing all caches, especially your browser cache!', 'rate-my-post' );
-			}
-		} else { //user does not have permission or not oding ajax
-			echo esc_html__( 'You do not have permission to update security settings for this plugin!', 'rate-my-post' );
-			}
-		die();
-	}
+        // enqueue style
+        wp_enqueue_style($this->rate_my_post . '-block');
+    }
 
-	//---------------------------------------------------
-  // HIDE RATE MY POST CUSTOM FIELDS IN EDIT POST SECTION
-  //---------------------------------------------------
-	//this is necessary otherwise ratings get reverted on post uupdate
-	public function hide_custom_fields( $protected, $meta_key ) {
-		if ( $meta_key === 'rmp_feedback_val' || $meta_key === 'rmp_rating_val_sum' || $meta_key === 'rmp_vote_count' ) {
-			return true;
-		} else {
-			return $protected;
-		}
-	}
+    //---------------------------------------------------
+    // REGISTER AND ENQUEUE ADMIN JS
+    //---------------------------------------------------
 
-	//---------------------------------------------------
-  // REGISTER WIDGETS
-  //---------------------------------------------------
+    public function enqueue_scripts()
+    {
+        // register JS
+        wp_register_script(
+            $this->rate_my_post,
+            plugin_dir_url(__FILE__) . 'js/rate-my-post-admin.min.js',
+            array('jquery'),
+            $this->version,
+            false
+        );
+        // enqueue JS
+        wp_enqueue_script($this->rate_my_post);
+        // localize script
+        wp_localize_script(
+            $this->rate_my_post,
+            'rmp_options',
+            array(
+                'admin_ajax'   => admin_url('admin-ajax.php'),
+                'postID'       => get_the_id(),
+                'save'         => (esc_html__('Saving', 'rate-my-post')),
+                'resetConfirm' => (esc_html__('Are your sure you want to reset the settings?', 'rate-my-post')),
+                'nonce'        => wp_create_nonce('rmp_admin_save'),
+            )
+        );
+    }
 
-	public function register_widgets() {
-		 register_widget( 'Rate_My_Post_Top_Rated_Widget' );
-	}
+    //---------------------------------------------------
+    // META BOX - RATINGS UPDATE AND FEEDBACK DISPLAY
+    //---------------------------------------------------
+    public function meta_boxes()
+    {
+        $post_id = get_the_id();
+        if ( ! $this->has_required_capability($post_id)) return;
 
-	//---------------------------------------------------
-  // MIGRATION TOOLS - AJAX
-  //---------------------------------------------------
+        if ( ! Rate_My_Post_Common::is_show_for_post_edit_screen()) return;
 
-	public function migration_tools() {
-		if ( wp_doing_ajax() && current_user_can( 'manage_options' ) && wp_verify_nonce( $_POST['nonce'], 'rmp_admin_save' ) ) {
-			//run migration
-			if ( class_exists( 'BhittaniPlugin_kkStarRatings' ) ) { //kk star ratings exist
-				//migrate get number of affected posts
-				$migratedPosts = $this->simple_migratation( '_kksr_ratings', '_kksr_casts', 'simple' );
-				//verify migration
-				echo $this->verify_migration($migratedPosts);
-			} elseif ( function_exists('the_ratings') ) {
-				//migrate get number of affected posts
-				$migratedPosts = $this->simple_migratation( 'ratings_score', 'ratings_users', 'simple' );
-				//verify migration
-				echo $this->verify_migration($migratedPosts);
-			} elseif ( function_exists('yasr_get_visitor_votes') ) {
-				$migratedPosts = $this->simple_migratation('', '', 'yasr');
-				echo $this->verify_migration($migratedPosts);
-			} else { //no ratings plugin found
-				echo esc_html__( 'No rating plugin found! Migration is not possible!', 'rate-my-post' );
-			}
-		}
-		die();
-	}
+        add_meta_box('rmp-rate-id', 'FeedbackWP Ratings', array($this, 'display_metabox'), self::define_post_types());
+    }
 
-	//verify migration
-	private function verify_migration($migratedPosts) {
-		if( $migratedPosts ) {
-			return esc_html__( 'Migration successful! Number of posts affected', 'rate-my-post' ) . ': ' . $migratedPosts;
-		} else {
-			return esc_html__( 'No existing ratings found! Nothing to migrate!', 'rate-my-post' );
-		}
-	}
+    public function display_metabox()
+    {
+        ob_start();
+        include_once plugin_dir_path(__FILE__) . 'templates/meta-box.php';
+        echo ob_get_clean();
+    }
 
-	//migrate from kk star ratings
-	private function simple_migratation( $ratingsSumField, $ratingsVotesField, $type ) {
-		//count how many posts were affected
-	  $count = 0;
+    public function display_customization_metabox()
+    {
+        ob_start();
+        include_once plugin_dir_path(__FILE__) . 'templates/meta-box-customization.php';
+        echo ob_get_clean();
+    }
 
-	  $args = array(
-			'fields'    => 'ids',
-	    'post_type' => array(
-	            'post',
-	            'page',
-	            ),
-	    'posts_per_page' => -1,
-	  );
+    //---------------------------------------------------
+    // ADMIN OR AUTHOR UPDATE RESULTS - AJAX
+    //---------------------------------------------------
+    public function backend_results_update()
+    {
+        if (wp_doing_ajax()) {
 
-	  $the_query = new WP_Query( $args );
-	  // The Loop
-	  if ( $the_query->have_posts() ) {
-	  	while ( $the_query->have_posts() ) {
-	      $the_query->the_post();
-	      $postID = get_the_id();
+            $data = [
+                'valid'      => true,
+                'successMsg' => esc_html__('Successfully Saved!', 'rate-my-post'),
+                'errorMsg'   => []
+            ];
+            // variables
+            $vote_count = absint($_POST['votes']);
+            $avg_rating = floatval($_POST['avg']);
+            $post_id    = absint($_POST['postID']);
+            $nonce      = isset($_POST['nonce']) ? $_POST['nonce'] : false;
 
-				if ( $type === 'simple' ) { //migration based on custom fields
-		      $ratingsSum = intval( get_post_meta( $postID, $ratingsSumField, true ) );
-		      $votesNumber = intval( get_post_meta( $postID, $ratingsVotesField, true ) );
+            // security checks
+            if ( ! $this->has_required_capability($post_id)) {
+                $data['valid']      = false;
+                $data['errorMsg'][] = esc_html__(
+                    'You do not have adequate permissions for this action!',
+                    'rate-my-post'
+                );
+            }
 
-		      if ( $ratingsSum && $votesNumber ) { //post is rated in kk star ratings plugin
-		        $count++;
-		        update_post_meta( $postID, 'rmp_rating_val_sum', $ratingsSum );
-		        update_post_meta( $postID, 'rmp_vote_count', $votesNumber );
-		      }
-				} elseif ( $type === 'yasr' ) { //migration for yasr
-					$yasrInfo = yasr_get_visitor_votes( $postID );
-					if ( is_array($yasrInfo) && !empty($yasrInfo) ) {
-						$yasrResultObject = $yasrInfo[0];
-						$ratingsSum = intval( $yasrResultObject->sum_votes );
-						$votesNumber = intval( $yasrResultObject->number_of_votes );
+            if ( ! $this->has_valid_nonce($nonce)) {
+                $data['valid']      = false;
+                $data['errorMsg'][] = esc_html__('Invalid nonce!', 'rate-my-post');
+            }
 
-						if ( $ratingsSum && $votesNumber ) { //post is rated in kk star ratings plugin
-			        $count++;
-			        update_post_meta( $postID, 'rmp_rating_val_sum', $ratingsSum );
-			        update_post_meta( $postID, 'rmp_vote_count', $votesNumber );
-			      }
-					}
-				}
+            // die if failed a security check
+            if ( ! $data['valid']) wp_send_json($data);
 
-	  	} // end while
-	  } // endif
-	  // Reset Post Data
-	  wp_reset_postdata();
+            $action = Rate_My_Post_Common::update_post_id_rating($post_id, $vote_count, $avg_rating);
 
-	  return $count;
-	}
+            if (is_wp_error($action)) {
+                $data['valid']      = false;
+                $data['errorMsg'][] = $action->get_error_message();
+            }
 
-	private function retrieve_analytics_table_data() {
-		//get data from plugin's table
-		global $wpdb;
-		$analyticsTable = $wpdb->prefix . "rmp_analytics";
-		$analyticsData = $wpdb->get_results( "SELECT * FROM $analyticsTable ORDER BY id DESC LIMIT 100" );
-		//reverse array - we want latest actions first
-		$analyticsData = array_reverse( $analyticsData );
+            wp_send_json($data);
+        }
+    }
 
-		//declare a new array that will consist of arrays and be be returned
-		$completeAnalyticsData = array();
+    //---------------------------------------------------
+    // ADMIN OR AUTHOR RESET RATINGS
+    //---------------------------------------------------
 
-		//restrucutre the array
-		foreach ( $analyticsData as $row) {
-			//array for saving current row data
-			$analyticsRow = array();
-			//get the missing pieces and push them to $analyticsRow
-			$analyticsRow['id'] = intval( $row->id );
-			$analyticsRow['postTitle'] = get_the_title( $row->post );
-			$analyticsRow['postLink'] = get_the_permalink( $row->post );
-			$analyticsRow['action'] = intval( $row->action );
-			$analyticsRow['newRating'] = floatval( $row->average );
-			$analyticsRow['newVotes'] = intval( $row->votes );
-			$analyticsRow['value'] = intval( $row->value );
+    public function backend_results_reset()
+    {
+        if (wp_doing_ajax()) {
+            $data = array(
+                'valid'      => true,
+                'successMsg' => esc_html__('Successfully Saved!', 'rate-my-post'),
+                'errorMsg'   => array()
+            );
+            // variables
+            $post_id = absint($_POST['postID']);
+            $nonce   = isset($_POST['nonce']) ? $_POST['nonce'] : false;
 
-			//not functional yet - to be done
-			$analyticsRow['country'] = $row->country;
-			//time needs reformating
-			$time = strtotime( $row->time );
-			$analyticsRow['time'] = date( 'd-m-Y H:i:s', $time );
-			//user if available
-			if( $row->user == -1 ) {
-				$analyticsRow['user'] = esc_html__( 'Tracking Disabled', 'rate-my-post' );
-			} elseif ( $row->user ) {
-				$userInfo = get_userdata( $row->user );
-				$analyticsRow['user'] = $userInfo->user_login;
-			} else {
-				$analyticsRow['user'] = esc_html__( 'Not logged in', 'rate-my-post' );
-			}
+            // security checks
+            if ( ! $this->has_required_capability($post_id)) {
+                $data['valid']      = false;
+                $data['errorMsg'][] = esc_html__(
+                    'You do not have adequate permissions for this action!',
+                    'rate-my-post'
+                );
+            }
 
-			//ip if enabled
-			if ( $row->ip == -1 ) {
-				$analyticsRow['ip'] = esc_html__( 'Tracking Disabled', 'rate-my-post' );
-			} elseif ( $row->ip ) {
-				$analyticsRow['ip'] = sanitize_text_field( $row->ip );
-			} else {
-				$analyticsRow['ip'] = 'n/a';
-			}
+            if ( ! $this->has_valid_nonce($nonce)) {
+                $data['valid']      = false;
+                $data['errorMsg'][] = esc_html__('Invalid nonce!', 'rate-my-post');
+            }
 
-			//duration
-			if( $row->duration == -1 ) {
-					$analyticsRow['duration'] = 'AMP - n/a';
-			} else {
-				$analyticsRow['duration'] = intval( $row->duration ) . ' seconds';
-			}
+            // die if failed a security check
+            if ( ! $data['valid']) {
+                echo json_encode($data);
+                die();
+            }
 
-			//push $analyticsRow to $completeAnalyticsData
-			$completeAnalyticsData[] = $analyticsRow;
-		}
+            delete_post_meta($post_id, 'rmp_avg_rating');
+            delete_post_meta($post_id, 'rmp_vote_count');
+            delete_post_meta($post_id, 'rmp_rating_val_sum');
+            echo json_encode($data);
+        }
+        die();
+    }
 
-		return $completeAnalyticsData;
-	}
 
-	//---------------------------------------------------
-  // OTHER METHODS
-  //---------------------------------------------------
+    //---------------------------------------------------
+    // DELETE FEEDBACK - AJAX
+    //---------------------------------------------------
+    public function delete_feedback()
+    {
+        if (wp_doing_ajax()) {
+            $data = array(
+                'valid'      => true,
+                'successMsg' => esc_html__('Feedback successfully deleted!', 'rate-my-post'),
+                'errorMsg'   => array()
+            );
+            // variables
+            $post_id = absint($_POST['postID']);
+            $nonce   = isset($_POST['nonce']) ? $_POST['nonce'] : false;
+            // security checks
+            if ( ! $this->has_required_capability($post_id)) {
+                $data['valid']      = false;
+                $data['errorMsg'][] = esc_html__(
+                    'You do not have adequate permissions for this action!',
+                    'rate-my-post'
+                );
+            }
+            if ( ! $this->has_valid_nonce($nonce)) {
+                $data['valid']      = false;
+                $data['errorMsg'][] = esc_html__('Invalid nonce!', 'rate-my-post');
+            }
+            // die if failed a security check
+            if ( ! $data['valid']) {
+                echo json_encode($data);
+                die();
+            }
+            //delete feedback
+            delete_post_meta($post_id, 'rmp_feedback_val');
+            delete_post_meta($post_id, 'rmp_feedback_val_new');
+            echo json_encode($data);
+        }
+        die();
+    }
 
-	//verfiy that all option were sent to the server (cache)
-	private function verify_options( $deafult_options, $updated_options ) {
-		$diff = array_diff_key( $deafult_options, $updated_options );
-		$notSentOptions = array();
+    //---------------------------------------------------
+    // INDIVIDUALLY DELETE FEEDBACK - AJAX
+    //---------------------------------------------------
+    public function individually_delete_feedback()
+    {
+        if (wp_doing_ajax()) {
+            $data = array(
+                'valid'      => true,
+                'feedbackID' => false,
+                'errorMsg'   => array()
+            );
 
-		foreach ( $diff as $key => $value ) {
-			$notSentOptions[] = $key;
-		}
+            // variables
+            $post_id     = absint($_POST['postID']);
+            $feedback_id = sanitize_text_field($_POST['feedbackID']);
+            $nonce       = $_POST['nonce'] ?? false;
 
-		return $notSentOptions;
+            // security checks
+            if ( ! $this->has_required_capability($post_id)) {
+                $data['valid']      = false;
+                $data['errorMsg'][] = esc_html__(
+                    'You do not have adequate permissions for this action!',
+                    'rate-my-post'
+                );
+            }
 
-	}
+            if ( ! $this->has_valid_nonce($nonce)) {
+                $data['valid']      = false;
+                $data['errorMsg'][] = esc_html__('Invalid nonce!', 'rate-my-post');
+            }
 
-	//fallback in case that not all options are sent (cache)
-	private function fix_options( $deafult_options, $updated_options, $missingKeys ) {
-		foreach ( $missingKeys as $missingKey ) {
-			$updated_options[$missingKey] = $deafult_options[$missingKey];
-		}
-		return $updated_options;
-	}
+            // die if failed a security check
+            if ( ! $data['valid']) {
+                echo json_encode($data);
+                die();
+            }
 
-} //end of class
+            // proceed
+            $feedback = get_post_meta($post_id, 'rmp_feedback_val_new', true);
+            if (is_array($feedback) && ! empty($feedback)) {
+                foreach ($feedback as $key => $value) {
+                    if ($value['id'] == $feedback_id) {
+                        unset($feedback[$key]); //remove this feedback from array
+                    }
+                }
+            }
+            update_post_meta($post_id, 'rmp_feedback_val_new', $feedback);
+            $data['feedbackID'] = $feedback_id;
+            echo json_encode($data);
+        }
+        die();
+    }
+
+    //---------------------------------------------------
+    // MENU SECTION
+    //---------------------------------------------------
+    public function menu_section()
+    {
+        // main item
+        add_menu_page(
+            'FeedbackWP',
+            'FeedbackWP',
+            'edit_others_posts',
+            'rate-my-post',
+            array($this, 'menu_section_display'),
+            'dashicons-thumbs-up',
+            24
+        );
+        // settings item
+        add_submenu_page(
+            'rate-my-post',
+            'FeedbackWP Settings',
+            esc_html__('Settings', 'rate-my-post'),
+            'edit_others_posts',
+            'rate-my-post'
+        );
+        // stats item
+        $stats_hook = add_submenu_page(
+            'rate-my-post',
+            'FeedbackWP Stats',
+            esc_html__('Stats', 'rate-my-post'),
+            'edit_others_posts',
+            'rate-my-post-stats',
+            ['Rate_My_Post_Stats', 'admin_page_callback']
+        );
+        // analytics item
+        $analytics_hook = add_submenu_page(
+            'rate-my-post',
+            'FeedbackWP Analytics',
+            esc_html__('Analytics', 'rate-my-post'),
+            'edit_others_posts',
+            'rate-my-post-analytics',
+            ['Rate_My_Post_Analytics', 'admin_page_callback']
+        );
+
+        add_action("load-$stats_hook", ['Rate_My_Post_Stats', 'screen_option']);
+        add_action("load-$analytics_hook", ['Rate_My_Post_Analytics', 'screen_option']);
+
+        // custom rating widgets
+        if (class_exists('Rate_My_Post_Pro')) { // PRO only
+            add_submenu_page(
+                'rate-my-post',
+                esc_html__('Custom Rating Widgets', 'rate-my-post'),
+                esc_html__('Custom Rating Widgets', 'rate-my-post'),
+                'edit_others_posts',
+                'edit.php?post_type=crw'
+            );
+        }
+    }
+
+    public function menu_section_display()
+    {
+        if (current_user_can('manage_options')) {
+            ob_start();
+            include_once plugin_dir_path(__FILE__) . 'templates/menu.php';
+            echo ob_get_clean();
+        } else {
+            echo '<p>' . esc_html__('You do not have adequate permissions for this action!', 'rate-my-post') . '</p>';
+        }
+    }
+
+    //---------------------------------------------------
+    // UPDATE OPTIONS
+    //---------------------------------------------------
+    public function options_update()
+    {
+        if (wp_doing_ajax()) {
+            $data = array(
+                'valid'      => true,
+                'successMsg' => esc_html__('Successfully Saved!', 'rate-my-post'),
+                'errorMsg'   => array()
+            );
+
+            // variables
+            $default_options = Rate_My_Post_Settings::default_options();
+            $updated_options = array();
+            $nonce           = $_POST['nonce'] ?? false;
+
+            if ( ! $this->is_administrator()) {
+                $data['valid']      = false;
+                $data['errorMsg'][] = esc_html__(
+                    'You do not have adequate permissions for this action!',
+                    'rate-my-post'
+                );
+            }
+
+            if ( ! $this->has_valid_nonce($nonce)) {
+                $data['valid']      = false;
+                $data['errorMsg'][] = esc_html__('Invalid nonce!', 'rate-my-post');
+            }
+
+            if ( ! $data['valid']) {
+                echo json_encode($data);
+                die();
+            }
+
+            // proceed
+            foreach ($_POST as $key => $value) {
+                if (array_key_exists($key, $default_options)) {
+                    //sanitize options before saving them
+                    $value = $this->sanitize_options($key, $value);
+                    //push new options to array
+                    $updated_options[$key] = $value;
+                }
+            }
+
+            // update options
+            update_option('rmp_options', $updated_options);
+            echo json_encode($data);
+        }
+        die();
+    }
+
+    //---------------------------------------------------
+    // RESET OPTIONS
+    //---------------------------------------------------
+    public function options_reset()
+    {
+        if (wp_doing_ajax()) {
+            $data = array(
+                'valid'      => true,
+                'successMsg' => esc_html__('Settings Reset Done', 'rate-my-post'),
+                'errorMsg'   => array()
+            );
+
+            $nonce = $_POST['nonce'] ?? false;
+
+            if ( ! $this->is_administrator()) {
+                $data['valid']      = false;
+                $data['errorMsg'][] = esc_html__(
+                    'You do not have adequate permissions for this action!',
+                    'rate-my-post'
+                );
+            }
+
+            if ( ! $this->has_valid_nonce($nonce)) {
+                $data['valid']      = false;
+                $data['errorMsg'][] = esc_html__('Invalid nonce!', 'rate-my-post');
+            }
+
+            if ( ! $data['valid']) {
+                echo json_encode($data);
+                die();
+            }
+
+            // proceed
+            delete_option('rmp_options');
+            $default_options = Rate_My_Post_Settings::default_options();
+            add_option('rmp_options', $default_options);
+            echo json_encode($data);
+        }
+        die();
+    }
+
+    //---------------------------------------------------
+    // UPDATE CUSTOMIZATION
+    //---------------------------------------------------
+    public function customization_update()
+    {
+        if (wp_doing_ajax()) {
+            $data = array(
+                'valid'      => true,
+                'successMsg' => esc_html__('Successfully Saved!', 'rate-my-post'),
+                'errorMsg'   => array()
+            );
+
+            // variables
+            $default_customization = Rate_My_Post_Settings::default_customization();
+            $updated_customization = array();
+            $nonce                 = isset($_POST['nonce']) ? $_POST['nonce'] : false;
+
+            if ( ! $this->is_administrator()) {
+                $data['valid']      = false;
+                $data['errorMsg'][] = esc_html__(
+                    'You do not have adequate permissions for this action!',
+                    'rate-my-post'
+                );
+            }
+
+            if ( ! $this->has_valid_nonce($nonce)) {
+                $data['valid']      = false;
+                $data['errorMsg'][] = esc_html__('Invalid nonce!', 'rate-my-post');
+            }
+
+            if ( ! $data['valid']) {
+                echo json_encode($data);
+                die();
+            }
+            // proceed
+            foreach ($_POST as $key => $value) {
+                if (array_key_exists($key, $default_customization)) {
+                    $value = $this->sanitize_customization($key, $value);
+                    //push new customization to array
+                    $updated_customization[$key] = $value;
+                }
+            }
+            // verify that all customization was provided
+            $errored_customization = $this->verify_options($default_customization, $updated_customization);
+            // fix if not all customization was provided
+            if ($errored_customization) {
+                $updated_customization  = $this->fix_options(
+                    $default_customization,
+                    $updated_customization,
+                    $errored_customization
+                );
+                $errored_options_string = implode(', ', $errored_customization);
+                $data['successMsg']     = esc_html__(
+                                              'Settings Partially Saved. Unable to save: ',
+                                              'rate-my-post'
+                                          ) . $errored_options_string . '. ' . esc_html__(
+                                              'Try clearing all caches, especially your browser cache!',
+                                              'rate-my-post'
+                                          );
+            }
+            // update customization
+            update_option('rmp_customize_strings', $updated_customization);
+            echo json_encode($data);
+        }
+        die();
+    }
+
+    //---------------------------------------------------
+    // RESET CUSTOMIZATION
+    //---------------------------------------------------
+    public function customization_reset()
+    {
+        //only admin can update customization options
+        if (wp_doing_ajax()) {
+            $data = array(
+                'valid'      => true,
+                'successMsg' => esc_html__('Settings Reset Done', 'rate-my-post'),
+                'errorMsg'   => array()
+            );
+
+            $nonce = isset($_POST['nonce']) ? $_POST['nonce'] : false;
+
+            if ( ! $this->is_administrator()) {
+                $data['valid']      = false;
+                $data['errorMsg'][] = esc_html__(
+                    'You do not have adequate permissions for this action!',
+                    'rate-my-post'
+                );
+            }
+
+            if ( ! $this->has_valid_nonce($nonce)) {
+                $data['valid']      = false;
+                $data['errorMsg'][] = esc_html__('Invalid nonce!', 'rate-my-post');
+            }
+
+            if ( ! $data['valid']) {
+                echo json_encode($data);
+                die();
+            }
+
+            // proceed
+            delete_option('rmp_customize_strings');
+            $default_customization = Rate_My_Post_Settings::default_customization();
+            add_option('rmp_customize_strings', $default_customization);
+            echo json_encode($data);
+        }
+        die();
+    }
+
+    //---------------------------------------------------
+    // UPDATE SECURITY OPTIONS
+    //---------------------------------------------------
+    public function security_update()
+    {
+        if (wp_doing_ajax()) {
+            $data = array(
+                'valid'      => true,
+                'successMsg' => esc_html__('Successfully Saved!', 'rate-my-post'),
+                'errorMsg'   => array()
+            );
+
+            // variables
+            $default_security = Rate_My_Post_Settings::security_options();
+            $updated_security = array();
+            $nonce            = isset($_POST['nonce']) ? $_POST['nonce'] : false;
+
+            if ( ! $this->is_administrator()) {
+                $data['valid']      = false;
+                $data['errorMsg'][] = esc_html__(
+                    'You do not have adequate permissions for this action!',
+                    'rate-my-post'
+                );
+            }
+
+            if ( ! $this->has_valid_nonce($nonce)) {
+                $data['valid']      = false;
+                $data['errorMsg'][] = esc_html__('Invalid nonce!', 'rate-my-post');
+            }
+
+            if ( ! $data['valid']) {
+                echo json_encode($data);
+                die();
+            }
+
+            // proceed
+            foreach ($_POST as $key => $value) {
+                if (array_key_exists($key, $default_security)) {
+                    $value                  = $this->sanitize_security($key, $value);
+                    $updated_security[$key] = $value;
+                }
+            }
+            // verify that all options were provided
+            $errored_security = $this->verify_options($default_security, $updated_security);
+            // fix if not all options were provided
+            if ($errored_security) {
+                $updated_security        = $this->fix_options($default_security, $updated_security, $errored_security);
+                $errored_security_string = implode(', ', $errored_security);
+                $data['successMsg']      = esc_html__(
+                                               'Settings Partially Saved. Unable to save: ',
+                                               'rate-my-post'
+                                           ) . $errored_security_string . '. ' . esc_html__(
+                                               'Try clearing all caches, especially your browser cache!',
+                                               'rate-my-post'
+                                           );
+            }
+            // update security options
+            update_option('rmp_security', $updated_security);
+            echo json_encode($data);
+        }
+        die();
+    }
+
+    //---------------------------------------------------
+    // HIDE RATE MY POST CUSTOM FIELDS IN EDIT POST SECTION
+    //---------------------------------------------------
+
+    // prevents custom fields from getting reverted on post update
+    public function hide_custom_fields($protected, $meta_key)
+    {
+        if ($meta_key === 'rmp_feedback_val' || $meta_key === 'rmp_rating_val_sum' || $meta_key === 'rmp_vote_count' || $meta_key === 'rmp_avg_rating') {
+            return true;
+        } else {
+            return $protected;
+        }
+    }
+
+    //---------------------------------------------------
+    // REGISTER WIDGETS
+    //---------------------------------------------------
+    public function register_widgets()
+    {
+        // top rated posts widget
+        register_widget('Rate_My_Post_Top_Rated_Widget');
+    }
+
+    //---------------------------------------------------
+    // WIPE DATA - AJAX
+    //---------------------------------------------------
+    public function wipe_data()
+    {
+        if (wp_doing_ajax()) {
+            $data = array(
+                'valid'      => true,
+                'successMsg' => false,
+                'errorMsg'   => array()
+            );
+
+            $nonce = $_POST['nonce'] ?? false;
+
+            if ( ! $this->is_administrator()) {
+                $data['valid']      = false;
+                $data['errorMsg'][] = esc_html__(
+                    'You do not have adequate permissions for this action!',
+                    'rate-my-post'
+                );
+            }
+
+            if ( ! $this->has_valid_nonce($nonce)) {
+                $data['valid']      = false;
+                $data['errorMsg'][] = esc_html__('Invalid nonce!', 'rate-my-post');
+            }
+
+            if ( ! $data['valid']) {
+                echo json_encode($data);
+                die();
+            }
+
+            // proceed
+            delete_post_meta_by_key('rmp_vote_count');
+            delete_post_meta_by_key('rmp_rating_val_sum');
+            delete_post_meta_by_key('rmp_avg_rating');
+            delete_post_meta_by_key('rmp_feedback_val');
+            delete_post_meta_by_key('rmp_feedback_val_new');
+
+            global $wpdb;
+            $table_name = $wpdb->prefix . 'rmp_analytics';
+            $wpdb->query("TRUNCATE TABLE $table_name");
+
+            $data['successMsg'] = esc_html__('All data deleted', 'rate-my-post');
+
+            echo json_encode($data);
+        }
+        die();
+    }
+
+    //---------------------------------------------------
+    // DISMISS NOTICE - AJAX
+    //---------------------------------------------------
+
+    public function dismiss_notice()
+    {
+        if (wp_doing_ajax()) {
+            $data = array(
+                'valid'      => true,
+                'successMsg' => false,
+                'errorMsg'   => array()
+            );
+
+            $nonce  = $_POST['nonce'] ?? false;
+            $notice = sanitize_text_field($_POST['noticeKey']);
+
+            if ( ! $this->is_administrator()) {
+                $data['valid']      = false;
+                $data['errorMsg'][] = esc_html__(
+                    'You do not have adequate permissions for this action!',
+                    'rate-my-post'
+                );
+            }
+
+            if ( ! $this->has_valid_nonce($nonce)) {
+                $data['valid']      = false;
+                $data['errorMsg'][] = esc_html__('Invalid nonce!', 'rate-my-post');
+            }
+
+            if ( ! $data['valid']) {
+                echo json_encode($data);
+                die();
+            }
+
+            $admin_notices = get_option('rmp_admin_notices');
+
+            if (array_key_exists($notice, $admin_notices)) {
+                $admin_notices[$notice] = true;
+                update_option('rmp_admin_notices', $admin_notices);
+            }
+
+            echo json_encode($data);;
+        }
+        die();
+    }
+
+
+    //---------------------------------------------------
+    // MIGRATION TOOLS - AJAX
+    //---------------------------------------------------
+    public function migration_tools()
+    {
+        if (wp_doing_ajax()) {
+            $data = array(
+                'valid'      => true,
+                'successMsg' => false,
+                'errorMsg'   => array()
+            );
+
+            $nonce = $_POST['nonce'] ?? false;
+
+            if ( ! $this->is_administrator()) {
+                $data['valid']      = false;
+                $data['errorMsg'][] = esc_html__(
+                    'You do not have adequate permissions for this action!',
+                    'rate-my-post'
+                );
+            }
+
+            if ( ! $this->has_valid_nonce($nonce)) {
+                $data['valid']      = false;
+                $data['errorMsg'][] = esc_html__('Invalid nonce!', 'rate-my-post');
+            }
+
+            if ( ! $data['valid']) {
+                echo json_encode($data);
+                die();
+            }
+
+            // proceed
+            if (function_exists('kk_star_ratings')) { // kk star ratings
+                $migrated_posts     = $this->migrate_ratings('_kksr_ratings', '_kksr_casts');
+                $data['successMsg'] = $this->verify_migration($migrated_posts);
+            } elseif (function_exists('the_ratings')) { // wp post ratings
+                $migrated_posts     = $this->migrate_ratings('ratings_score', 'ratings_users');
+                $data['successMsg'] = $this->verify_migration($migrated_posts);
+            } elseif (function_exists('yasr_fs') || class_exists('\YasrDB') || defined('YASR_VERSION_NUM')) { // yasr
+                $migrated_posts     = $this->migrate_ratings('', '', 'yasr');
+                $data['successMsg'] = $this->verify_migration($migrated_posts);
+            } else {
+                $data['successMsg'] = esc_html__('No rating plugin found! Migration is not possible!', 'rate-my-post');
+            }
+            echo json_encode($data);
+        }
+        die();
+    }
+
+    // strings for completed migration
+    private function verify_migration($migrated_posts)
+    {
+        if ($migrated_posts) {
+            return esc_html__(
+                       'Migration successful! Number of posts affected',
+                       'rate-my-post'
+                   ) . ': ' . $migrated_posts;
+        } else {
+            return esc_html__('No existing ratings found! Nothing to migrate!', 'rate-my-post');
+        }
+    }
+
+    private function yasr_get_votes($post_id)
+    {
+        global $wpdb;
+
+        return $wpdb->get_row(
+            $wpdb->prepare(
+                "SELECT COUNT(id) as count, SUM(vote) as votes FROM " .
+                YASR_LOG_TABLE .
+                " WHERE post_id=%d",
+                absint($post_id)
+            )
+        );
+    }
+
+    // migrate from other plugins to rate my post
+    private function migrate_ratings($ratings_sum_field, $vote_count_field, $specific_plugin = false)
+    {
+        $count = 0;
+        $merge = false;
+        if (has_filter('rmp_migrate_merge')) {
+            $merge = apply_filters('rmp_migrate_merge', $merge);
+        }
+
+        $args = array(
+            'fields'         => 'ids',
+            'post_type'      => array(
+                'post',
+                'page',
+            ),
+            'posts_per_page' => -1,
+        );
+
+        if ('_kksr_ratings' == $ratings_sum_field) {
+            $locations = (array)\Bhittani\StarRating\core\functions\option('locations');
+            unset($locations['home']);
+            unset($locations['archives']);
+
+            if ( ! empty($locations)) {
+                $args['post_type'] = array_merge($locations, $args['post_type']);
+            }
+        }
+
+        $the_query = new WP_Query($args);
+        if ($the_query->have_posts()) {
+            while ($the_query->have_posts()) {
+                $the_query->the_post();
+                $post_id = get_the_id();
+
+                if ( ! $specific_plugin) { // migration based on post meta
+                    $ratings_sum = absint(get_post_meta($post_id, $ratings_sum_field, true));
+                    $vote_count  = absint(get_post_meta($post_id, $vote_count_field, true));
+
+                    if ($ratings_sum && $vote_count) { // post is rated in another plugin
+                        $count++;
+                        if ($merge) { // merge the ratings if enabled via filter
+                            $ratings_sum = get_post_meta($post_id, 'rmp_rating_val_sum', true) + $ratings_sum;
+                            $vote_count  = get_post_meta($post_id, 'rmp_vote_count', true) + $vote_count;
+                        }
+                        //update ratings
+                        update_post_meta($post_id, 'rmp_rating_val_sum', $ratings_sum);
+                        update_post_meta($post_id, 'rmp_vote_count', $vote_count);
+                    }
+                } // end migration based on post meta
+
+                // migration for yasr plugin
+                if ($specific_plugin === 'yasr') {
+                    $yasr_info = $this->yasr_get_votes($post_id);
+
+                    if ($yasr_info) {
+                        $vote_count  = $yasr_info->count;
+                        $ratings_sum = $yasr_info->votes;
+
+                        if ($ratings_sum && $vote_count) { // post is rated in yasr
+                            $count++;
+                            update_post_meta($post_id, 'rmp_rating_val_sum', $ratings_sum);
+                            update_post_meta($post_id, 'rmp_vote_count', $vote_count);
+                        }
+                    }
+                } // end yasr
+
+            } // end while
+        } // endif
+
+        wp_reset_postdata();
+
+        // ensure structured datatype is set.
+        $existing                       = get_option("rmp_options");
+        $existing['structuredDataType'] = 'CreativeWorkSeries';
+        update_option('rmp_options', $existing);
+
+        return $count;
+    }
+
+    // check for an existing rating plugin
+    private function existing_rating_plugin()
+    {
+        if (function_exists('kk_star_ratings')) {
+            return 'KK StarRatings';
+        } elseif (function_exists('the_ratings')) {
+            return 'WP-PostRatings';
+        } elseif (function_exists('yasr_fs') || class_exists('\YasrDB') || defined('YASR_VERSION_NUM')) {
+            return 'Yasr – Yet Another Stars Rating';
+        } else {
+            return false;
+        }
+    }
+
+    //---------------------------------------------------
+    // ADMIN NOTICES
+    //---------------------------------------------------
+
+    public function admin_notices()
+    {
+        ob_start();
+        include_once plugin_dir_path(__FILE__) . 'templates/admin-notices.php';
+        echo ob_get_clean();
+    }
+
+    //---------------------------------------------------
+    // OPTIONS VERIFICATION AND SANITIZATION
+    //---------------------------------------------------
+
+    // return empty string rather than 0 - for options
+    private function numeric_option($number)
+    {
+        if (absint($number)) {
+            return absint($number);
+        }
+
+        return '';
+    }
+
+    // verfiy that all option were sent to the server (prevent cache issues)
+    private function verify_options($deafult_options, $updated_options)
+    {
+        $diff            = array_diff_key($deafult_options, $updated_options);
+        $errored_options = array();
+        foreach ($diff as $key => $value) {
+            $errored_options[] = $key;
+        }
+
+        return $errored_options;
+    }
+
+    // fallback in case that not all options are sent (cache)
+    private function fix_options($deafult_options, $updated_options, $missing_keys)
+    {
+        foreach ($missing_keys as $missing_key) {
+            $updated_options[$missing_key] = $deafult_options[$missing_key];
+        }
+
+        return $updated_options;
+    }
+
+    // sanitize options
+    private function sanitize_options($key, $value)
+    {
+        // numeric options
+        if (in_array($key, Rate_My_Post_Settings::$numeric_options)) {
+            return absint($value);
+        };
+        // url options
+        if (in_array($key, Rate_My_Post_Settings::$url_options)) {
+            return esc_url(str_replace(' ', '', $value));
+        }
+
+        // string options
+        if (in_array($key, Rate_My_Post_Settings::$string_options)) {
+            return sanitize_text_field($value);
+        }
+        // exclude option
+        if ($key === 'exclude') { // exclude is an array
+            $new_array     = array();
+            $input_numbers = explode(',', ($value));
+            foreach ($input_numbers as $input_number) {
+                $input_number = absint($input_number);
+                if ($input_number) {
+                    $new_array[] = $input_number;
+                }
+            }
+
+            return $new_array;
+        }
+        // cpt options
+        if ($key === 'cptRating' || $key === 'cptResult') { // cpt rating and cpt result are arrays
+            $sanitized_array = array();
+            $cpt_array       = explode(',', ($value));
+            foreach ($cpt_array as $cpt) {
+                $cpt = sanitize_text_field($cpt);
+                if ($cpt) {
+                    $sanitized_array[] = $cpt;
+                }
+            }
+
+            return $sanitized_array;
+        }
+
+        return '';
+    }
+
+    // sanitize customization
+    private function sanitize_customization($key, $value)
+    {
+        if (in_array($key, Rate_My_Post_Settings::$customization_numeric)) {
+            return absint($value);
+        } else {
+            return sanitize_text_field($value);
+        }
+    }
+
+    // sanitize security options
+    private function sanitize_security($key, $value)
+    {
+        if (in_array($key, Rate_My_Post_Settings::$security_numeric)) {
+            return absint($value);
+        } else {
+            return sanitize_text_field($value);
+        }
+    }
+
+    //---------------------------------------------------
+    // SECURITY METHODS
+    //---------------------------------------------------
+
+    // checks required capability for manipulating votes and feedback
+    private function has_required_capability($post_id)
+    {
+        $security = get_option('rmp_security');
+        if ($security['privileges'] == 1) { // author required
+            // Admins and editors do actions on all posts
+            if (current_user_can('edit_others_posts') || current_user_can('manage_options')) {
+                return true;
+            }
+            // Authors can only do actions on their own posts
+            if (current_user_can('publish_posts')) {
+                $postAuthorId  = absint(get_post_field('post_author', $post_id));
+                $currentUserId = absint(get_current_user_id());
+                if ($postAuthorId === $currentUserId) {
+                    return true;
+                }
+            }
+
+            return false;
+        } elseif ($security['privileges'] == 2) { // editor required
+            return current_user_can('edit_others_posts');
+        } else { // admin required
+            return current_user_can('manage_options');
+        }
+    }
+
+    // checks nonce for admin ajax
+    private function has_valid_nonce($nonce)
+    {
+        return wp_verify_nonce($nonce, 'rmp_admin_save');
+    }
+
+    // check if current user is admin
+    private function is_administrator()
+    {
+        return current_user_can('manage_options');
+    }
+
+    //---------------------------------------------------
+    // POST TYPES
+    //---------------------------------------------------
+
+    // post type to which the ratings apply
+    public static function define_post_types()
+    {
+        $args                  = array(
+            'public' => true,
+        );
+        $registered_post_types = get_post_types($args);
+        if (array_search('attachment', $registered_post_types)) {
+            unset($registered_post_types['attachment']);
+        }
+        $applicable_post_types   = array_values($registered_post_types);
+        $applicable_post_types[] = 'crw';
+
+        return $applicable_post_types;
+    }
+
+    // returns a string of custom post types on the website
+    private function custom_post_types()
+    {
+        $args = array(
+            'public' => true,
+        );
+
+        $all_post_types = get_post_types($args);
+        //remove default wordpress post types
+        if (array_search('attachment', $all_post_types)) {
+            unset($all_post_types['attachment']);
+        }
+        if (array_search('page', $all_post_types)) {
+            unset($all_post_types['page']);
+        }
+        if (array_search('post', $all_post_types)) {
+            unset($all_post_types['post']);
+        }
+        // array of custom post types
+        $cpt = array_values($all_post_types);
+        if ( ! empty($cpt)) {
+            return substr(implode(', ', $cpt), 0, 100);
+        }
+
+        return false;
+    }
+
+    //---------------------------------------------------
+    // FEEDBACK
+    //---------------------------------------------------
+
+    // returns an array of feedback for the post
+    public static function feedbacks($post_id = false)
+    {
+        $post_id = $post_id ?: get_the_id();
+
+        // get feedback before version 2.7.0
+        $legacy_feedback = get_post_meta($post_id, 'rmp_feedback_val', true);
+        // get feedback after version 2.7.0
+        $feedback = get_post_meta($post_id, 'rmp_feedback_val_new', true);
+
+        // restructure legacy feedback
+        if ($legacy_feedback && ! is_array($legacy_feedback)) {
+            $legacy_feedback = str_replace('<b>Feedback:</b> ', '', $legacy_feedback);
+            $legacy_feedback = explode('<br />', $legacy_feedback);
+
+            foreach ($legacy_feedback as $key => $value) {
+                if ($value) {
+                    $legacy_feedback[$key] = array(
+                        'feedback' => $value,
+                        'time'     => false,
+                        'id'       => false,
+                        'user'     => false,
+                        'ratingID' => false,
+                    );
+                } else {
+                    unset($legacy_feedback[$key]);
+                }
+            }
+        }
+
+        // merge legacy feedback and new feedback
+        $feedback_array = array();
+        // populate legacy feedback
+        if (is_array($legacy_feedback) && ! empty($legacy_feedback)) {
+            foreach ($legacy_feedback as $single_legacy_feedback) {
+                $feedback_array[] = $single_legacy_feedback;
+            }
+        }
+        // populate new feedback
+        if (is_array($feedback) && ! empty($feedback)) {
+            foreach ($feedback as $single_feedback) {
+                $feedback_array[] = $single_feedback;
+            }
+        }
+
+        if ( ! empty($feedback_array)) {
+            return $feedback_array;
+        }
+
+        return false;
+    }
+
+    // returns user who left feedback
+    private function feedback_user($user_id)
+    {
+        if ($user_id) {
+            $user = get_userdata($user_id);
+            if ( ! $user) return false;
+            $username = $user->user_login;
+            // allow hiding username in admin panel
+            if (has_filter('rmp_rater_username')) {
+                $username = apply_filters('rmp_rater_username', $username);
+            }
+
+            return $username;
+        }
+
+        return false;
+    }
+
+    //---------------------------------------------------
+    // OTHER METHODS
+    //---------------------------------------------------
+
+    // check if uses caching plugin that requires ajax load
+    private function has_incompatible_caching()
+    {
+        if (class_exists('HyperCache')) {
+            return true;
+        }
+        if (class_exists('Cache_Enabler')) {
+            return true;
+        }
+
+        return false;
+    }
+
+    public static function admin_header_design($header_text = '')
+    {
+        $header_text = ! empty($header_text) ? $header_text : 'FeedbackWP';
+
+        $support_url = 'https://wordpress.org/support/plugin/rate-my-post/';
+        $review_url  = 'https://wordpress.org/support/plugin/rate-my-post/reviews/?filter=5#new-post';
+        $upgrade_url = 'https://feedbackwp.com/pricing/?utm_source=wp_dashboard&utm_medium=upgrade&utm_campaign=feedbackwp-header-top';
+
+        if (class_exists('Rate_My_Post_Pro')) {
+            $support_url = 'https://feedbackwp.com/support/';
+        }
+
+        ?>
+        <div id="rmp-header" class="rmp-header">
+            <div class="rmp-header-left"><h3 class="rmp-heading"><?php echo $header_text; ?></h3></div>
+            <div class="rmp-header-right">
+                <a href="<?php echo $review_url ?>" target="_blank" class="rmp-header-action review">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24">
+                        <path fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="2.5" d="m12 2l3.104 6.728l7.358.873l-5.44 5.03l1.444 7.268L12 18.28L5.534 21.9l1.444-7.268L1.538 9.6l7.359-.873L12 2Z"></path>
+                    </svg>
+                    <?php esc_html_e('Review', 'rate-my-post'); ?>
+                </a> <a href="https://feedbackwp.com/docs" target="_blank" class="rmp-header-action translate">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 56 56">
+                        <path fill="currentColor" d="M15.555 53.125h24.89c4.852 0 7.266-2.461 7.266-7.336V24.508c0-3.024-.328-4.336-2.203-6.258L32.57 5.102c-1.78-1.829-3.234-2.227-5.882-2.227H15.555c-4.828 0-7.266 2.484-7.266 7.36v35.554c0 4.898 2.438 7.336 7.266 7.336m.187-3.773c-2.414 0-3.68-1.29-3.68-3.633V10.305c0-2.32 1.266-3.657 3.704-3.657h10.406v13.618c0 2.953 1.5 4.406 4.406 4.406h13.36v21.047c0 2.343-1.243 3.633-3.68 3.633ZM31 21.132c-.914 0-1.29-.374-1.29-1.312V7.375l13.5 13.758Z"/>
+                    </svg>
+                    <?php esc_html_e('Documentation', 'rate-my-post'); ?>
+                </a>
+
+                <a href="<?php echo $support_url ?>" target="_blank" class="rmp-header-action feedback">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 16 16">
+                        <path fill="currentColor" d="M1 2.75C1 1.784 1.784 1 2.75 1h10.5c.966 0 1.75.784 1.75 1.75v7.5A1.75 1.75 0 0 1 13.25 12H9.06l-2.573 2.573A1.458 1.458 0 0 1 4 13.543V12H2.75A1.75 1.75 0 0 1 1 10.25Zm1.75-.25a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h2a.75.75 0 0 1 .75.75v2.19l2.72-2.72a.749.749 0 0 1 .53-.22h4.5a.25.25 0 0 0 .25-.25v-7.5a.25.25 0 0 0-.25-.25Z"></path>
+                    </svg>
+                    <?php esc_html_e('Get Help', 'rate-my-post'); ?>
+                </a>
+                <?php if ( ! class_exists('Rate_My_Post_Pro')) { ?>
+                    <a href="<?php echo $upgrade_url; ?>" target="_blank" class="button-primary plugin-upgrade"> Get
+                        FeedbackWP Premium </a>
+                <?php } ?>
+            </div>
+        </div>
+        <?php // necessary so all admin notices will be under the top header above
+        ?>
+        <h1 style="display:none">FeedbackWP</h1>
+        <?php
+    }
+
+    public function posts_column_rating()
+    {
+        foreach (Rate_My_Post_Common::enabled_post_types() as $post_type) {
+
+            add_filter("manage_{$post_type}_posts_columns", function ($columns) {
+                $columns['rmp-average-rating'] = __('Average Rating', 'rate-my-post');
+
+                return $columns;
+            }, 1);
+
+            add_action("manage_{$post_type}_posts_custom_column", function ($column_name, $post_id) {
+                if ($column_name == 'rmp-average-rating') {
+                    $val = get_post_meta($post_id, 'rmp_avg_rating', true);
+                    echo !empty($val) && is_numeric($val) ? round($val, 1) : '';
+                }
+            }, 10, 2);
+        }
+    }
+}

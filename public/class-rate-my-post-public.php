@@ -9,835 +9,2046 @@
  * @package    Rate_My_Post
  * @subpackage Rate_My_Post/public
  */
-// require helper functions to avoid messy code
-require_once plugin_dir_path( __FILE__ ) . 'inc/class-rate-my-post-public-helper.php';
 
-// The public functionality of the plugin
-class Rate_My_Post_Public {
+class Rate_My_Post_Public
+{
 
-	// Rate My Post - string
-	private $rate_my_post;
+    // Plugin name - string
+    private $rate_my_post;
 
-	//Plugin current version - string
-	private $version;
+    // Plugin version - string
+    private $version;
 
-	// Initialize
-	public function __construct( $rate_my_post, $version ) {
-		$this->rate_my_post = $rate_my_post;
-		$this->version = $version;
-	}
-
-	//---------------------------------------------------
-	// REGISTER AND ENQUEUE PUBLIC CSS
-	//---------------------------------------------------
-
-	public function enqueue_styles() {
-		//register style
-		wp_register_style( $this->rate_my_post, plugin_dir_url( __FILE__ ) . 'css/rate-my-post-public.css', array(), $this->version, 'all' );
-		//register font awesome
-		wp_register_style( 'rmp-font-awesome', plugin_dir_url( __FILE__ ) . 'lib/font-awesome.min.css', array(), $this->version, 'all' );
-		//enqueue styles
-		//include rmp in every post is on
-		$rmp_options = get_option( 'rmp_options' );
-    if( $rmp_options['posts'] === 2 && is_singular('post') ) {
-      wp_enqueue_style( $this->rate_my_post );
-			wp_add_inline_style( $this->rate_my_post, Rate_My_Post_Public_Helper::internal_css() );
-			//load fontawesome if not disabled
-			if( $rmp_options['noFontawesome'] !== 2 ) {
-				wp_enqueue_style( 'rmp-font-awesome' );
-			}
-    }
-		//include rmp in custom post types is on
-		if( !empty( $rmp_options['cptRating'] ) && is_singular( $rmp_options['cptRating'] ) ) {
-      wp_enqueue_style( $this->rate_my_post );
-			wp_add_inline_style( $this->rate_my_post, Rate_My_Post_Public_Helper::internal_css() );
-			//load fontawesome if not disabled
-			if( $rmp_options['noFontawesome'] !== 2 ) {
-				wp_enqueue_style( 'rmp-font-awesome' );
-			}
-    }
-    //include rmp in every page is on
-    if( $rmp_options['pages'] === 2 && is_page() ) {
-      wp_enqueue_style( $this->rate_my_post );
-			wp_add_inline_style( $this->rate_my_post, Rate_My_Post_Public_Helper::internal_css() );
-			//load fontawesome if not disabled
-			if( $rmp_options['noFontawesome'] !== 2 ) {
-				wp_enqueue_style( 'rmp-font-awesome' );
-			}
+    // Init
+    public function __construct($rate_my_post, $version)
+    {
+        $this->rate_my_post = $rate_my_post;
+        $this->version      = $version;
     }
 
-		//include rmp on archive pages is on
-		if( $rmp_options['archivePages'] === 2 && is_archive() ) {
-      wp_enqueue_style( $this->rate_my_post );
-			wp_add_inline_style( $this->rate_my_post, Rate_My_Post_Public_Helper::internal_css() );
-			//load fontawesome if not disabled
-			if( $rmp_options['noFontawesome'] !== 2 ) {
-				wp_enqueue_style( 'rmp-font-awesome' );
-			}
+    public static function is_not_votable()
+    {
+        $security = get_option('rmp_security');
+
+        return apply_filters(
+                'rmp_is_not_votable',
+                isset($security['votingPriv']) && $security['votingPriv'] == 2 && !is_user_logged_in()
+        );
     }
 
-	}
+    //---------------------------------------------------
+    // PUBLIC CSS
+    //---------------------------------------------------
 
-	//---------------------------------------------------
-	// REGISTER AND ENQUEUE PUBLIC JS
-	//---------------------------------------------------
-
-	public function enqueue_scripts() {
-		//get plugin options
-    $rmp_options = get_option( 'rmp_options' );
-		$rmp_security = get_option( 'rmp_security' );
-		$rmp_custom_strings = Rate_My_Post_Public_Helper::custom_strings();
-
-		//register scripts
-		wp_register_script( $this->rate_my_post, plugin_dir_url( __FILE__ ) . 'js/rate-my-post-public.js', array( 'jquery' ), $this->version, true );
-		wp_register_script( 'rmp-cookie-js', plugin_dir_url( __FILE__ ) . 'lib/js.cookie.js', array( 'jquery' ), $this->version, true );
-		wp_register_script( 'rmp-modernizr-js', plugin_dir_url( __FILE__ ) . 'lib/modernizr-custom.min.js', array( 'jquery' ), $this->version, true );
-		wp_register_script( 'rmp-recaptcha', 'https://www.google.com/recaptcha/api.js?render=' . $rmp_security['siteKey'], array(), null, false );
-
-    //localize script
-    wp_localize_script(
-      $this->rate_my_post,
-      'rmp_frontend',
-       array(
-         'admin_ajax'      => admin_url( 'admin-ajax.php' ),
-         'postID'          => get_the_id(),
-         'noVotes'         => $rmp_custom_strings['noRating'],
-         'cookie'          => $rmp_custom_strings['cookieNotice'],
-         'afterVote'       => $rmp_custom_strings['afterVote'],
-         'social'          => $rmp_options['social'],
-         'feedback'        => $rmp_options['feedback'],
-         'cookieDisable'   => $rmp_options['cookieDisable'],
-         'emptyFeedback'   => $rmp_custom_strings['feedbackAlert'],
-				 'ratingWidgetResult' => $rmp_options['ratingWidgetResult'],
-				 'positiveNegative' => intval( $rmp_options['positiveNegative'] ),
-				 'recalculate' => intval( $rmp_options['recalculate'] ),
-				 'halfStars' => intval( $rmp_options['halfStars'] ),
-				 'hoverTexts' => intval( $rmp_options['hoverTexts'] ),
-				 'analytics' => intval( $rmp_options['analytics'] ),
-				 'limitedNegCount' => intval( $rmp_options['limitedNegCount'] ),
-				 'preventAccidental' => intval( $rmp_options['preventAccidental'] ),
-				 'grecaptcha' => Rate_My_Post_Public_Helper::do_recaptcha(),
-				 'siteKey'					 => $rmp_security['siteKey'],
-				 'votingPriv'					 => $rmp_security['votingPriv'],
-				 'loggedIn'					 => is_user_logged_in(),
-            )
-      );
-			//enqueue scripts
-			//include rmp in every post is on
-      if( $rmp_options['posts'] === 2 && is_singular('post') ) {
-        wp_enqueue_script( $this->rate_my_post );
-        wp_enqueue_script( 'rmp-cookie-js' );
-				if ( $rmp_options['loadModernizr'] === 2 ) {
-					wp_enqueue_script( 'rmp-modernizr-js' );
-				}
-				if ( Rate_My_Post_Public_Helper::do_recaptcha() === 2 ) {
-					wp_enqueue_script( 'rmp-recaptcha' );
-				}
-      }
-			//include rmp in custom post types is on
-      if( !empty( $rmp_options['cptRating'] ) && is_singular( $rmp_options['cptRating'] ) ) {
-        wp_enqueue_script( $this->rate_my_post );
-        wp_enqueue_script( 'rmp-cookie-js' );
-				if ( $rmp_options['loadModernizr'] === 2 ) {
-					wp_enqueue_script( 'rmp-modernizr-js' );
-				}
-				if ( Rate_My_Post_Public_Helper::do_recaptcha() === 2 ) {
-					wp_enqueue_script( 'rmp-recaptcha' );
-				}
-      }
-      //include rmp in every page is on
-      if( $rmp_options['pages'] === 2 && is_page() ) {
-        wp_enqueue_script( $this->rate_my_post );
-        wp_enqueue_script( 'rmp-cookie-js' );
-				if ( $rmp_options['loadModernizr'] === 2 ) {
-					wp_enqueue_script( 'rmp-modernizr-js' );
-				}
-				if ( Rate_My_Post_Public_Helper::do_recaptcha() === 2 ) {
-					wp_enqueue_script( 'rmp-recaptcha' );
-				}
-      }
-
-	}
-
-	//---------------------------------------------------
-	// PRINT JS IN HEAD - DISABLE FONTAWESOME AUTOREPLACE SVG
-	//---------------------------------------------------
-
-	//if the icons get replaced by svgs, css and js doesn't work well
-	public function disable_fontawesome_translate() {
-		echo '
-			<script type="text/javascript">
-				//Rate my Post compatibility with autoreplace SVG from FontAwesome
-				window.FontAwesomeConfig = { autoReplaceSvg: false };
-			</script>
-		';
-	}
-
-	//---------------------------------------------------
-	// SHORTCODES
-	//---------------------------------------------------
-
-	//register shortcodes
-	public function register_shortcodes() {
-		//rating widget
-		add_shortcode( 'ratemypost', array( $this, 'rating_widget_shortcode' ) );
-		//result widget
-		add_shortcode( 'ratemypost-result', array( $this, 'result_widget_shortcode' ) );
-	}
-
-	//rating widget output
-	public function rating_widget_shortcode(){
-	  //scripts and styles
-	  wp_enqueue_style( $this->rate_my_post );
-	  wp_enqueue_script( $this->rate_my_post );
-	  wp_enqueue_script( 'rmp-cookie-js' );
-		wp_add_inline_style( $this->rate_my_post, Rate_My_Post_Public_Helper::internal_css() );
-		//font awesome if required
-		$rmp_options = get_option( 'rmp_options' );
-		if( $rmp_options['noFontawesome'] !== 2 ) {
-			wp_enqueue_style( 'rmp-font-awesome' );
-		}
-		//modernizr if enabled
-		if ( $rmp_options['loadModernizr'] === 2 ) {
-			wp_enqueue_script( 'rmp-modernizr-js' );
-		}
-		//recaptcha if enabled
-		if ( Rate_My_Post_Public_Helper::do_recaptcha() === 2 ) {
-			wp_enqueue_script( 'rmp-recaptcha' );
-		}
-	  //output
-		return $this->shortcode_get_the_rating_widget();
-	}
-
-	//result widget output
-	public function result_widget_shortcode() {
-		return $this->shortcode_get_the_results_widget();
-	}
-
-	//---------------------------------------------------
-	// ADD RATING WIDGET TO EVERY POST OR PAGE + CUSTOM POST TYPES SINCE 2.2.0
-	//---------------------------------------------------
-
-	public function rating_widget_every_post_page( $content ) {
-	  $rmp_options = get_option( 'rmp_options' );
-		//if we pass an empty array all posts of certain type will be excluded - there must some better way of doing this?
-		if ( empty( $rmp_options['exclude'] ) ) {
-			$rmp_options['exclude'] = 'rmp-dummy-post';
-		}
-    //add to every post but not to excluded ones
-    if ( $rmp_options['posts'] === 2 && is_singular('post') && !is_single( $rmp_options['exclude'] ) ) {
-      $content .= $this->get_the_rating_widget();
-      return $content;
-    } elseif ( $rmp_options['pages'] === 2 && is_page() && !is_page( $rmp_options['exclude'] ) ) { //add to every page but not to excluded ones
-      $content .= $this->get_the_rating_widget();
-      return $content;
-    } elseif ( !empty( $rmp_options['cptRating'] ) && is_singular( $rmp_options['cptRating'] ) && !is_single( $rmp_options['exclude'] ) ) { //custom post types except excluded ones
-      $content .= $this->get_the_rating_widget();
-      return $content;
-		} else { //just return the content
-      return $content;
+    public function enqueue_styles()
+    {
+        wp_register_style(
+                $this->rate_my_post,
+                plugin_dir_url(__FILE__) . 'css/rate-my-post.min.css',
+                array(),
+                $this->version
+        );
+        // enqueue style
+        wp_enqueue_style($this->rate_my_post);
+        // internal style for overriding
+        wp_add_inline_style($this->rate_my_post, $this->internal_css());
     }
-	}
 
-	//---------------------------------------------------
-	// ADD RESULT WIDGET TO EVERY POST OR PAGE
-	//---------------------------------------------------
+    //---------------------------------------------------
+    // PRELOAD FONTS
+    //---------------------------------------------------
+    public function preload_fonts()
+    {
+        $preload = true;
 
-	public function result_widget_every_post_page( $content ) {
-	  $rmp_options = get_option( 'rmp_options' );
-		//if we pass an empty array all posts of certain type will be excluded - there must some better way of doing this?
-		if ( empty( $rmp_options['exclude'] ) ) {
-			$rmp_options['exclude'] = 'rmp-dummy-post';
-		}
-	  //add to every post but not to excluded ones
-    if ( $rmp_options['resultPost'] === 2 && is_singular('post') && !is_single( $rmp_options['exclude'] ) ) {
-			$rmp_result_content = $this->get_the_results_widget();
-      $fullContent = $rmp_result_content . $content;
-      return $fullContent;
-    } elseif ( $rmp_options['resultPages'] === 2 && is_page() && !is_page( $rmp_options['exclude'] ) ) { //add to every page but not to excluded ones
-			$rmp_result_content = $this->get_the_results_widget();
-      $fullContent = $rmp_result_content . $content;
-      return $fullContent;
-    } elseif ( !empty( $rmp_options['cptResult'] ) && is_singular( $rmp_options['cptResult'] ) && !is_single( $rmp_options['exclude'] ) ) { //custom post types except the excluded ones
-			$rmp_result_content = $this->get_the_results_widget();
-      $fullContent = $rmp_result_content . $content;
-      return $fullContent;
-		} else { //just return the content
-      return $content;
+        if (has_filter('rmp_font_preload')) {
+            $preload = apply_filters('rmp_font_preload', $preload);
+        }
+
+        if (!$preload) return;
+
+        echo '<link rel="preload" href="' . plugin_dir_url(__FILE__) . 'css/fonts/ratemypost.ttf" type="font/ttf" as="font" crossorigin="anonymous">';
     }
-	}
 
-	//---------------------------------------------------
-	// LOAD RESULTS - FRONTEND AJAX
-	//---------------------------------------------------
+    //---------------------------------------------------
+    // PUBLIC JS
+    //---------------------------------------------------
 
-	public function load_results() {
-		if ( wp_doing_ajax() ) {
-			//array where we store all data for frontend
-			$returnData = array(
-				'voteCount' => false,
-				'avgRating' => false,
-				'errorMsg' 	=> false,
-			);
-			//get id of the actual post
-	    $postID = intval( $_POST['postID'] );
-			$votes = intval( get_post_meta( $postID, 'rmp_vote_count', true ) );
-			$ratingSum = intval( get_post_meta( $postID, 'rmp_rating_val_sum', true ) );
-			//if votes, calculate average rating
-			if ($votes && $ratingSum) {
-				$avgRating = round( ($ratingSum / $votes), 1 );
-				//echo number of votes and average rating
-				$returnData['voteCount'] = $votes;
-				$returnData['avgRating'] = $avgRating;
-				echo json_encode($returnData);
-			} else {
-				//no votes
-				$returnData['voteCount'] = 0;
-				$returnData['avgRating'] = 0;
-				echo json_encode($returnData);
-			}
-		};
-		die();
-	}
+    public function enqueue_scripts()
+    {
+        if ($this->is_amp_page()) {
+            return;
+        }
+        // Litespeed cache compatibility
+        $this->litespeed_nonce();
+        // plugin options
+        $options       = get_option('rmp_options');
+        $security      = get_option('rmp_security');
+        $post_id       = get_the_id();
+        $customization = $this->custom_strings($post_id);
+        // register scripts
+        wp_register_script(
+                $this->rate_my_post,
+                plugin_dir_url(__FILE__) . 'js/rate-my-post.min.js',
+                array(),
+                $this->version,
+                true
+        );
+        wp_register_script(
+                'rmp-recaptcha',
+                'https://www.google.com/recaptcha/api.js?render=' . sanitize_text_field($security['siteKey']),
+                array(),
+                null,
+                false
+        );
+        wp_register_script(
+                'rmp-turnstile',
+                'https://challenges.cloudflare.com/turnstile/v0/api.js',
+                array(),
+                null,
+                false
+        );
+        // enqueue scripts
+        wp_enqueue_script($this->rate_my_post);
+        // localize script
+        wp_localize_script(
+                $this->rate_my_post,
+                'rmp_frontend',
+                array(
+                        'admin_ajax' => admin_url('admin-ajax.php'),
+                        'postID' => get_the_id(),
+                        'noVotes' => $customization['noRating'],
+                        'cookie' => $customization['cookieNotice'],
+                        'afterVote' => $customization['afterVote'],
+                        'notShowRating' => absint($options['notShowRating']),
+                        'social' => $options['social'],
+                        'feedback' => $options['feedback'],
+                        'cookieDisable' => $options['cookieDisable'],
+                        'emptyFeedback' => $customization['feedbackAlert'],
+                        'hoverTexts' => absint($options['hoverTexts']),
+                        'preventAccidental' => absint($options['preventAccidental']),
+                        'grecaptcha' => $this->do_recaptcha(),
+                        'siteKey' => $security['siteKey'],
+                        'turnstile' => $this->do_turnstile(),
+                        'turnstileSiteKey' => isset($security['turnstileSiteKey']) ? $security['turnstileSiteKey'] : '',
+                        'turnstileTheme' => isset($security['turnstileTheme']) ? $security['turnstileTheme'] : 'auto',
+                        'turnstileSize' => isset($security['turnstileSize']) ? $security['turnstileSize'] : 'normal',
+                        'votingPriv' => $security['votingPriv'],
+                        'loggedIn' => is_user_logged_in(),
+                        'positiveThreshold' => absint($options['positiveNegative']),
+                        'ajaxLoad' => absint($options['ajaxLoad']),
+                        'disableClearCache' => absint($options['disableClearCache']),
+                        'nonce' => wp_create_nonce('rmp_public_nonce'),
+                        'is_not_votable' => self::is_not_votable() ? 'true' : 'false'
+                )
+        );
 
-	//---------------------------------------------------
-	// PROCESS POST RATING - FRONTEND AJAX
-	//---------------------------------------------------
+        // enqueue recaptcha if necessary
+        if (
+                $this->do_recaptcha() === 2 &&
+                (
+                        ($options['posts'] === 2 &&
+                                is_singular('post')
+                        ) ||
+                        ($options['pages'] === 2 && is_page()) ||
+                        (!empty($options['cptRating']) && is_singular($options['cptRating']))
+                )
+        ) {
+            wp_enqueue_script('rmp-recaptcha');
+        };
+        // enqueue turnstile if necessary
+        if (
+                $this->do_turnstile() === 2 &&
+                (
+                        ($options['posts'] === 2 &&
+                                is_singular('post')
+                        ) ||
+                        ($options['pages'] === 2 && is_page()) ||
+                        (!empty($options['cptRating']) && is_singular($options['cptRating']))
+                )
+        ) {
+            wp_enqueue_script('rmp-turnstile');
+        };
+    }
 
-	public function process_rating() {
-		if ( wp_doing_ajax() ) {
-			//array where we store all data for frontend
-			$returnData = array(
-				'voteCount' => false,
-				'avgRating' => false,
-				'errorMsg' 	=> false,
-			);
-			//check for grecaptha
-			if ( Rate_My_Post_Public_Helper::do_recaptcha() === 2 ) {
-				if( isset( $_POST['token'] ) ) {
-					$score = $this->get_recaptcha_score( $_POST['token'] );
-					if ( $score === 'checkKeys' ) { //keys don't match
-						$returnData['errorMsg'] = esc_html__( 'Wrong reCAPTCHA keys', 'rate-my-post' );
-						echo json_encode($returnData);
-						//echo 'Wrong recaptcha key!'; //just for debugging purposes
-						die();
-					}
-					if ( $score < 0.5 ) { //unnatural interaction detected
-						$returnData['errorMsg'] = esc_html__( 'Blocked by reCAPTCHA', 'rate-my-post' );
-						echo json_encode($returnData);
-						//echo 'Low score!'; //just for debugging purposes
-						die();
-					}
-				} else {
-					die();
-				}
-			}
-			//check if only logged in users can vote
-			$rmp_security = get_option( 'rmp_security' );
-			if ( $rmp_security['votingPriv'] == 2 && !is_user_logged_in() ) { //user not logged in but muste be to vote
-				$returnData['errorMsg'] = esc_html__( 'You need to be logged in to vote', 'rate-my-post' );
-				echo json_encode($returnData);
-				//echo 'Not logged in!'; //just for debugging purposes
-				die();
-			}
+    //---------------------------------------------------
+    // SHORTCODES
+    //---------------------------------------------------
 
-			//get id of the actual post
-	    $postID = intval( $_POST['postID'] );
-	    //get plugin options
-	    $rmp_options = get_option( 'rmp_options' );
+    // register shortcodes
+    public function register_shortcodes()
+    {
+        // rating widget
+        add_shortcode('ratemypost', array($this, 'rating_widget_shortcode'));
+        // result widget
+        add_shortcode('ratemypost-result', array($this, 'result_widget_shortcode'));
+    }
 
-			//ip double votes check
-			if ( $rmp_security['ipDoubleVote'] == 2 && $this->is_ip_double_vote( $postID ) ) { //add condition for option
-				$customStrings = Rate_My_Post_Public_Helper::custom_strings();
-				$doubleVoteText = $customStrings['cookieNotice'];
-				$returnData['errorMsg'] = $doubleVoteText;
-				echo json_encode($returnData);
+    // rating widget
+    public function rating_widget_shortcode($atts)
+    {
+        // attributes
+        $info = shortcode_atts(array(
+                'id' => false,
+        ), $atts);
+        $info['id'] = $this->shortcode_post_id($info['id']);
+        if ($info['id'] === null) {
+            return '';
+        }
+        // enqueue recaptcha
+        if ($this->do_recaptcha() === 2) {
+            wp_enqueue_script('rmp-recaptcha');
+        }
+        // enqueue turnstile
+        if ($this->do_turnstile() === 2) {
+            wp_enqueue_script('rmp-turnstile');
+        }
 
-				die();
-			}
+        // output the rating widget
+        return $this->get_the_rating_widget($info['id']);
+    }
 
-			//post rating
-			$rating = intval( $_POST['star_rating'] );
-			//session duration before rating
-			$duration = intval( $_POST['duration'] );
-			if ( ! $rating ) {
-				//do nothing
-			} else {
-				//insert vote count to the database as post meta
-				$newVoteCount = $this->save_vote_count( $postID );
-				//insert rating sum to the database as post meta
-				$newRating = $this->save_rating( $postID, $rating );
+    // results widget
+    public function result_widget_shortcode($atts)
+    {
+        $info = shortcode_atts(array(
+                'id' => false,
+        ), $atts);
+        $info['id'] = $this->shortcode_post_id($info['id']);
+        if ($info['id'] === null) {
+            return '';
+        }
 
-				//send email if enabled
-				if ( $rmp_options['rate_email'] == 2 ) {
-					$this->send_email( $postID, $rating );
-				}
-				//recalculate rating and echo it
-				if ( $newVoteCount && $newRating ) { //this post has already been rated before
-					$avgRating = round( ( $newRating / $newVoteCount ), 1 );
-					//save details to db for analytics section
-					$analytics = $this->save_for_analytics( $postID, 1, $duration, $avgRating, $newVoteCount, $rating );
-					//echo number of votes and average rating
-					$returnData['voteCount'] = $newVoteCount;
-					$returnData['avgRating'] = $avgRating;
-					echo json_encode($returnData);
-				} else { //this post is rated for the first time, just return 1 and actual rating
-					$analytics = $this->save_for_analytics( $postID, 1, $duration, $rating, 1, $rating );
-					$returnData['voteCount'] = 1;
-					$returnData['avgRating'] = $rating;
-					echo json_encode($returnData);
-				}
-			} //end of rating submited
-		};
-		die();
-	}
+        // output the results widget
+        return $this->get_the_results_widget($info['id']);
+    }
 
-	//---------------------------------------------------
-	// AMP PROCESS POST RATING
-	//---------------------------------------------------
+    // validates the id attribute of shortcodes - false means current post, null means the post can't be displayed
+    private function shortcode_post_id($id)
+    {
+        if ($id === false || $id === '') {
+            return false;
+        }
 
-	public function process_rating_amp() {
-		$domain_url = ( isset( $_SERVER['HTTPS'] ) ? "https":"http" ) . "://$_SERVER[HTTP_HOST]";
-    header("Content-type: application/json");
-    header("Access-Control-Allow-Credentials: true");
-    header("Access-Control-Allow-Origin: *.ampproject.org");
-    header("AMP-Access-Control-Allow-Source-Origin: " . $domain_url );
-		if ( wp_doing_ajax() ) {
-			//check if only logged in users can vote
-			$rmp_security = get_option( 'rmp_security' );
+        $id = absint($id);
+        if (!$id || get_post_status($id) !== 'publish') {
+            return null;
+        }
 
-			if ( $rmp_security['votingPriv'] == 2 && !is_user_logged_in() ) { //user not logged in but muste be to vote
-				die();
-			}
+        return $id;
+    }
 
-			$rmp_options = get_option( 'rmp_options' );
-			if ( $rmp_options['ampCompatibility'] == 2 ) {
-				//get id of the actual post
-		    $postID = intval( $_POST['postID'] );
-				//post rating
-				$rating = intval( $_POST['star_rating'] );
+    //---------------------------------------------------
+    // AUTOMATICALLY ADD RATING WIDGET TO POSTS, PAGES & CPT
+    //---------------------------------------------------
 
-				$customStrings = Rate_My_Post_Public_Helper::custom_strings();
-				$doubleVoteText = $customStrings['cookieNotice'];
-				$afterVote = $customStrings['afterVote'];
+    public function automatically_add_rating_widget($content)
+    {
+        $options = get_option('rmp_options');
+        // add dummy post type to exclude array
+        if (empty($options['exclude'])) {
+            $options['exclude'] = 'rmp-dummy-post';
+        }
+        // add rating widget to all posts, except excluded
+        if ($options['posts'] === 2 && is_singular('post') && !is_single($options['exclude'])) {
+            $content .= $this->get_the_rating_widget();
 
-				//ip double votes check
-				if ( $rmp_security['ipDoubleVote'] == 2 && $this->is_ip_double_vote( $postID ) ) { //add condition for option
-					//current votes
-					$votes = intval( get_post_meta( $postID, 'rmp_vote_count', true ) );
-					//current rating
-					$ratingSum = intval( get_post_meta( $postID, 'rmp_rating_val_sum', true ) );
-					if ($votes && $ratingSum) {
-						$avgRating = round( ($ratingSum / $votes), 1 );
-					} else {
-						//no votes
-						$avgRating = 0;
-					}
-					//output
-					$postInfo = array( 'rating' =>  $avgRating, 'votes' =>  $votes, 'msg' =>  $doubleVoteText );
-					echo json_encode( $postInfo );
-					die();
-				}
+            return $content;
+        }
 
-				if ( ! $rating ) {
-					//do nothing
-				} else {
-					//insert vote count to the database as post meta
-					$newVoteCount = $this->save_vote_count( $postID );
-					//insert rating sum to the database as post meta
-					$newRating = $this->save_rating( $postID, $rating );
-					//send email if enabled
-					if ( $rmp_options['rate_email'] == 2 ) {
-						$this->send_email( $postID, $rating );
-					}
-					//recalculate rating and echo it
-					if ( $newVoteCount && $newRating ) { //this post has already been rated before
-						$avgRating = round( ( $newRating / $newVoteCount ), 1 );
-						//save details to db for analytics section
-						$analytics = $this->save_for_analytics( $postID, 1, -1, $avgRating, $newVoteCount, $rating );
+        if ($options['pages'] === 2 && is_page() && !is_page($options['exclude'])) { // add rating widget to all pages, except excluded
+            $content .= $this->get_the_rating_widget();
 
-						$postInfo = array( 'votes' =>  $newVoteCount, 'rating' => $avgRating, 'msg' =>  $afterVote );
-						echo json_encode( $postInfo );
-						//echo number of votes and average rating
-						//echo $newVoteCount . '||' . $avgRating;
-					} else { //this post is rated for the first time just return 1 as vote count and actual rating
-							$analytics = $this->save_for_analytics( $postID, 1, -1, $rating, 1, $rating );
-						 	$postInfo = array( 'votes' =>  1, 'rating' => $rating, 'msg' =>  $afterVote );
-	 						echo json_encode( $postInfo );
-				 	}
-				} //end of rating submited
-			}
-		}
-		die();
-	}
+            return $content;
+        }
 
-	//---------------------------------------------------
-	// PROCESS FEEDBACK - FRONTEND AJAX
-	//---------------------------------------------------
+        if (!empty($options['cptRating']) && is_singular($options['cptRating']) && !is_single($options['exclude'])) { // add rating widget to all CPT, except excluded
+            $content .= $this->get_the_rating_widget();
 
-	public function process_feedback() {
-		if ( wp_doing_ajax() ) {
-			//recaptcha check
-			if ( Rate_My_Post_Public_Helper::do_recaptcha() === 2 ) {
-				if( isset( $_POST['token'] ) ) {
-					if ( $this->get_recaptcha_score( $_POST['token'] ) < 0.5 ) {
-						//unnatural interaction detected
-						die();
-					}
-				} else {
-					die();
-				}
-			}
+            return $content;
+        }
 
-			//check if only logged in users can vote
-			$rmp_security = get_option( 'rmp_security' );
+        return $content;
+    }
 
-			if ( $rmp_security['votingPriv'] == 2 && !is_user_logged_in() ) { //user not logged in but muste be to vote
-				die();
-			}
-			//get plugin options
-	    $rmp_options = get_option( 'rmp_options' );
-			//check that the feedback widget is actually enabled
-			if( $rmp_options['feedback'] === 2 ) {
-				//get id of the actual post
-		    $postID = intval( $_POST['postID'] );
-				//sanitize feedback for security
-				$feedback = sanitize_text_field( $_POST['feedback'] );
-				$time = date( "d-m-Y H:i:s" );
-				$user = false;
+    //---------------------------------------------------
+    // AUTOMATICALLY ADD RESULTS WIDGET TO POSTS, PAGES & CPT
+    //---------------------------------------------------
 
-				if ( $rmp_security['userTracking'] == 2 ) {
-					$user = intval( get_current_user_id() );
-				}
+    public function automatically_add_result_widget($content)
+    {
+        $options = get_option('rmp_options');
+        // add dummy post type to exclude array
+        if (empty($options['exclude'])) {
+            $options['exclude'] = 'rmp-dummy-post';
+        }
+        // add result widget to all posts, except excluded
+        if ($options['resultPost'] === 2 && is_singular('post') && !is_single($options['exclude'])) {
+            $results_widget = $this->get_the_results_widget();
+            $content        = $results_widget . $content;
 
-				//check that feedback is not empty
-				if ( str_replace(' ', '', $feedback) ) { //if feedback is empty don't insert
-					//fedback array
-					$feedbackArray = array(
-						'feedback' => $feedback,
-						'time'     => $time,
-						'id'       => uniqid(),
-						'user'     => $user,
-					);
+            return $content;
+        } elseif ($options['resultPages'] === 2 && is_page() && !is_page($options['exclude'])) { // add result widget to all pages, except excluded
+            $results_widget = $this->get_the_results_widget();
+            $content        = $results_widget . $content;
 
-					//insert feedback to database
-					if ( ! add_post_meta( $postID, 'rmp_feedback_val_new', array( $feedbackArray ), true ) ) {
-						//get the current feedback array
-						$currentFeedback = get_post_meta( $postID, 'rmp_feedback_val_new', true );
+            return $content;
+        } elseif (!empty($options['cptResult']) && is_singular($options['cptResult']) && !is_single(
+                        $options['exclude']
+                )) { // add result widget to all CPT, except excluded
+            $results_widget = $this->get_the_results_widget();
+            $content        = $results_widget . $content;
 
-						if ( is_array( $currentFeedback ) ) { //feedback must be an array
-							$currentFeedback[] = $feedbackArray;
-							update_post_meta( $postID, 'rmp_feedback_val_new', $currentFeedback );
-						}
-					} //end of add_post_meta
-					//send email on feedback if enabled
-					if( $rmp_options['feedback_email'] == 2 ) {
-						$to = get_bloginfo( 'admin_email' );
-						$subject = '[RMP]Somebody left feedback on ' . get_the_title( $postID );
-						$message = 'Feedback on ' . get_the_title( $postID ) . ': ' . $feedback;
-						wp_mail( $to, $subject, $message);
-					}
-				}
-			}
-		};
-		die();
-	}
-
-	//---------------------------------------------------
-	// RATINGS ON ARCHIVE PAGES
-	//---------------------------------------------------
-
-	public function ratings_archive_pages( $title ) {
-		$rmp_options = get_option( 'rmp_options' );
-		if ( $rmp_options['archivePages'] === 2 && is_archive() && in_the_loop() ) { //archive is being displayed and ratings on category pages are enabled
-			//required data
-			$postID = get_the_id();
-			$votesNumber = get_post_meta( get_the_id(), 'rmp_vote_count', true );
-			$averageRating = Rate_My_Post_Public_Helper::average_rating();
-			$iconType = Rate_My_Post_Public_Helper::icon_type();
-			//check if rated
-			if ( $votesNumber && $averageRating ) {
-				$highlightedIcons = floor($averageRating);
-				$halfHighlightedIcons = 0;
-				$notHighlightedIcons = 0;
-
-				//do some math as comparing floats is a hassle
-				$decimals = intval( ( $averageRating * 10 ) - ( $highlightedIcons * 10 ) );
-
-				//figure out if half stars are required
-				if ( $decimals > 7 ) {
-					$highlightedIcons = $highlightedIcons + 1;
-				} elseif ( $decimals <= 7 && $decimals >= 3 ) {
-					$halfHighlightedIcons = 1;
-				};
-
-				//calculate how many normal stars do we need
-				$notHighlightedIcons = 5 - $highlightedIcons - $halfHighlightedIcons;
-
-				$iconsContent = str_repeat( '<i class="star-highlight ' . $iconType . '"></i>', $highlightedIcons ) . str_repeat( '<i class="star-half-highlight ' . $iconType . '"></i>', $halfHighlightedIcons ) . str_repeat( '<i class="' . $iconType . '"></i>', $notHighlightedIcons );
-				$iconsContent = $iconsContent . ' <span>' . $averageRating . ' (' . $votesNumber . ')</span>';
-				$output = '<span class="rmp-archive-results">'. $iconsContent . '</span>';
-				//add filter
-				if( has_filter('rmp_archive_results') ) {
-	        $output = apply_filters( 'rmp_archive_results', $output );
-	      }
-			} else {
-				$output = false;
-			}
-
-			if( $output ) { //post has been already rated
-				return $title . $output;
-			} else { //not ratings just yet
-				return $title;
-			}
-		} else { //not archive return the title
-			return $title;
-		}
-
-	}
-
-	//---------------------------------------------------
-	// METHODS FOR PROCESSING NEW VOTES
-	//---------------------------------------------------
-
-	//saves vote count to post meta
-	private function save_vote_count( $postID ) {
-		if ( ! add_post_meta( $postID, 'rmp_vote_count', 1, true ) ) {
-			$currentVoteCount = intval( get_post_meta( $postID, 'rmp_vote_count', true ) );
-			$newVoteCount = intval( $currentVoteCount + 1 );
-			update_post_meta( $postID, 'rmp_vote_count', $newVoteCount );
-			return $newVoteCount;
-		} else {
-			return false;
-		}
-	}
-
-	//saves rating to post meta
-	private function save_rating( $postID, $rating ) {
-		if ( ! add_post_meta( $postID, 'rmp_rating_val_sum', $rating, true ) ) {
-			$currentRating = intval( get_post_meta( $postID, 'rmp_rating_val_sum', true ) );
-			$newRating = intval( $currentRating + $rating );
-			update_post_meta( $postID, 'rmp_rating_val_sum', $newRating );
-			return $newRating;
-		} else {
-			return false;
-		}
-	}
-
-	//sends email on post rate
-	private function send_email( $postID, $rating ) {
-		$to = get_bloginfo( 'admin_email' );
-		$subject = '[RMP]Somebody rated ' . get_the_title( $postID );
-		$message = get_the_title( $postID ) . ' was rated ' . $rating . ' and now has an average rating of ' . round( (get_post_meta( $postID, 'rmp_rating_val_sum', true ) / get_post_meta( $postID, 'rmp_vote_count', true ) ), 1 ) . ' based on ' . get_post_meta( $postID, 'rmp_vote_count', true ) . ' vote(s). See the post: ' . get_the_permalink( $postID );
-		wp_mail( $to, $subject, $message );
-	}
-
-	//---------------------------------------------------
-	// METHODS FOR RETRIEVEING TEMPLATES
-	//---------------------------------------------------
-
-	//retrieves the rating widget template
-	private function get_the_rating_widget() {
-		if ( $this->is_amp_page() && $this->is_amp_enabled() ) { //amp detected and amp page served
-			ob_start();
-			include plugin_dir_path( __FILE__ ) . 'partials/rmp-star-rating-widget-amp.php';
-			return ob_get_clean();
-		} elseif( !$this->is_amp_page() ) { //for non-amp pages
-			ob_start();
-			include plugin_dir_path( __FILE__ ) . 'partials/rmp-star-rating-widget.php';
-			return ob_get_clean();
-		}
-	}
-
-	//retrieves the results widget template
-	private function get_the_results_widget() { //amp detected and amp page served
-		if ( $this->is_amp_page() && $this->is_amp_enabled() ) {
-			ob_start();
-			include plugin_dir_path( __FILE__ ) . 'partials/rmp-result-widget-amp.php';
-			return ob_get_clean();
-		} elseif( !$this->is_amp_page() ) { //for non-amp pages
-			ob_start();
-			include plugin_dir_path( __FILE__ ) . 'partials/rmp-result-widget.php';
-			return ob_get_clean();
-		}
-	}
-
-	//retrieves the rating widget template for shortcode
-	private function shortcode_get_the_rating_widget() {
-		if ( $this->is_amp_page() && $this->is_amp_enabled() ) { //amp detected and amp page served
-			ob_start();
-			include_once plugin_dir_path( __FILE__ ) . 'partials/rmp-star-rating-widget-amp.php';
-			return ob_get_clean();
-		} elseif( !$this->is_amp_page() ) { //for non-amp pages
-			ob_start();
-			include_once plugin_dir_path( __FILE__ ) . 'partials/rmp-star-rating-widget.php';
-			return ob_get_clean();
-		}
-	}
-
-	//retrieves the result widget template for shortcode
-	private function shortcode_get_the_results_widget() {
-		if ( $this->is_amp_page() && $this->is_amp_enabled() ) { //amp detected and amp page served
-			ob_start();
-			include_once plugin_dir_path( __FILE__ ) . 'partials/rmp-result-widget-amp.php';
-			return ob_get_clean();
-		} elseif( !$this->is_amp_page() ) { //for non-amp pages
-			ob_start();
-			include_once plugin_dir_path( __FILE__ ) . 'partials/rmp-result-widget.php';
-			return ob_get_clean();
-		}
-	}
-
-	//---------------------------------------------------
-	// OTHER METHODS
-	//---------------------------------------------------
-
-	//retrieve recaptcha score
-	private function get_recaptcha_score( $token ) {
-		$response = $token;
-		$rmp_security = get_option( 'rmp_security' );
-		$secret = $rmp_security['secretKey'];
-		$recaptchaUrl = 'https://www.google.com/recaptcha/api/siteverify';
-		//final url
-		$url = $recaptchaUrl . '?secret=' . $secret . '&response=' . $response;
-		//get the response
-		$request = wp_remote_post( $url );
-		$recaptcha = wp_remote_retrieve_body( $request );
-		$recaptcha = json_decode( $recaptcha );
-		//return recaptcha score - 1.0 is very likely a good interaction, 0.0 is very likely a bot
-		if ( property_exists( $recaptcha, 'score' ) ) {
-			//error_log($recaptcha->score, 0);
-			return $recaptcha->score;
-		} else {
-			//key is probably incorrect
-			return 'checkKeys';
-		}
-	}
-
-	//save for analytics section
-	private function save_for_analytics( $postID, $action, $duration = 0, $avgRating, $votes, $rating ) {
-
-		//get security options
-		$rmp_security = get_option( 'rmp_security' );
-		//declare variables
-		$ip = -1;
-		$user = -1;
-		//get user
-		if ( $rmp_security['userTracking'] == 2 ) {
-			$user = intval( get_current_user_id() );
-		}
-		//get ip
-		if ( $rmp_security['ipTracking'] == 2 ) {
-			$ip = sanitize_text_field( $this->get_user_ip() );
-		}
-		//if there is no ip insert 0
-		if( !$ip ) {
-			$ip = '0';
-		}
-		//get country - to be finished
-		$country = 0;
-
-		//insert data in database
-		global $wpdb;
-		//table name
-		$table_name = $wpdb->prefix . 'rmp_analytics';
-		//insert into the table
-		$wpdb->insert(
-			$table_name,
-			array(
-				'time' => current_time('mysql', false),
-				'ip' => $ip,
-				'country' => $country,
-				'user' => $user,
-				'post' => $postID,
-				'action' => $action,
-				'duration' => $duration,
-				'average' => $avgRating,
-				'votes' => $votes,
-				'value' => $rating
-			),
-			array(
-				'%s',
-				'%s',
-				'%s',
-				'%d',
-				'%d',
-				'%d',
-				'%d',
-				'%f',
-				'%d',
-				'%d',
-			)
-		);
-
-		return $wpdb->insert_id;
-	}
-
-	//get ip address of voter
-	private function get_user_ip() {
-		$ip = false;
-		if( array_key_exists( 'HTTP_X_FORWARDED_FOR', $_SERVER ) && !empty( $_SERVER['HTTP_X_FORWARDED_FOR'] ) ) {
-        if ( strpos( $_SERVER['HTTP_X_FORWARDED_FOR'], ',' ) > 0 ) {
-            $addr = explode( ',',$_SERVER['HTTP_X_FORWARDED_FOR'] );
-            $ip = trim( $addr[0] );
-        } else {
-            $ip = $_SERVER['HTTP_X_FORWARDED_FOR'];
+            return $content;
+        } else { // no result widget - return content
+            return $content;
         }
     }
-    else {
+
+    //---------------------------------------------------
+    // LOAD RESULTS - FRONTEND AJAX
+    //---------------------------------------------------
+
+    public function load_results()
+    {
+        if (wp_doing_ajax()) {
+            // array with vote count, ratings and errors
+            $data = array(
+                    'voteCount' => false,
+                    'avgRating' => false,
+                    'errorMsg' => '',
+            );
+
+            $post_id = absint($_POST['postID']);
+            $nonce   = isset($_POST['nonce']) ? $_POST['nonce'] : false;
+
+            // security check
+            if (!$post_id) {
+                $data['errorMsg'] = esc_html__('You cannot rate a web page without an id!', 'rate-my-post');
+                echo json_encode($data);
+                die();
+            }
+
+            $nonce_check = $this->has_valid_nonce($nonce);
+            if (!$nonce_check['valid']) {
+                $data['errorMsg'] = $nonce_check['error'];
+                echo json_encode($data);
+                die();
+            }
+
+            $vote_count     = Rate_My_Post_Common::get_vote_count($post_id);
+            $sum_of_ratings = Rate_My_Post_Common::get_sum_of_ratings($post_id);
+            $average_rating = Rate_My_Post_Common::calculate_average_rating($sum_of_ratings, $vote_count);
+
+            if ($average_rating) { // post has been rated
+                $data['voteCount'] = $vote_count;
+                $data['avgRating'] = $average_rating;
+            } else { // no ratings so far
+                $data['voteCount'] = 0;
+                $data['avgRating'] = 0;
+            }
+
+            echo json_encode($data);
+        };
+        die();
+    }
+
+    //---------------------------------------------------
+    // PROCESS POST RATING - FRONTEND AJAX
+    //---------------------------------------------------
+
+    public function process_rating()
+    {
+        if (wp_doing_ajax()) {
+            // mutex
+            // lock per post so concurrent votes on the same post can't overwrite each other's totals
+            $lockName = 'rmp-rating-' . absint($_POST['postID'] ?? 0);
+            if (!Rate_My_Post_Mutex::acquire($lockName)) {
+                wp_send_json(['errorMsg' => [esc_html__('Server is busy. Please try again.', 'rate-my-post')]]);
+            }
+            $data = array(
+                    'voteCount' => false,
+                    'avgRating' => false,
+                    'errorMsg' => array(),
+                    'token' => '-1',
+                    'id' => '-1',
+            );
+
+            // variables
+            $post_id     = absint($_POST['postID']);
+            $post_status = get_post_status($post_id);
+            if ($post_status != 'publish') {
+                Rate_My_Post_Mutex::release($lockName);
+                die();
+            }
+            $security_options = get_option('rmp_security');
+            $custom_strings   = $this->custom_strings($post_id);
+            $submitted_rating = absint($_POST['star_rating']);
+            $duration         = absint($_POST['duration']);
+            $recaptcha_token  = $_POST['token'] ?? false;
+            $turnstile_token  = $_POST['turnstileToken'] ?? false;
+            $nonce            = $_POST['nonce'] ?? false;
+            $user             = $security_options['userTracking'] == 2 ? absint(get_current_user_id()) : false;
+            // security checks
+            $security_passed = true;
+            $recaptcha       = $this->is_recaptcha_valid($recaptcha_token);
+            $turnstile       = $this->is_turnstile_valid($turnstile_token);
+            $privilege       = $this->has_privileges();
+            $ip_check        = $this->is_not_ip_double_vote($security_options, $custom_strings, $post_id);
+            $required_data   = $this->all_rating_data_submitted($post_id, $submitted_rating);
+            $nonce_check     = $this->has_valid_nonce($nonce);
+            $user_id_check   = $this->is_not_user_id_double_vote($security_options, $custom_strings, $post_id);
+
+            $security_checks = array(
+                    $recaptcha,
+                    $turnstile,
+                    $privilege,
+                    $ip_check,
+                    $required_data,
+                    $nonce_check,
+                    $user_id_check
+            );
+
+            foreach ($security_checks as $security_check) {
+                if (!$security_check['valid']) {
+                    $data['errorMsg'][] = $security_check['error'];
+                    $security_passed    = false;
+                }
+            }
+
+            if (!$security_passed) {
+                echo json_encode($data);
+                Rate_My_Post_Mutex::release($lockName);
+                die();
+            }
+
+            // security checks passed, continue
+            $options = get_option('rmp_options');
+            // insert vote count to post meta
+            $new_vote_count = $this->save_vote_count($post_id);
+            // insert rating sum to post meta
+            $new_rating = $this->save_rating($post_id, $submitted_rating);
+            // insert avg rating to post meta
+            $post_meta_rating = $this->save_avg_rating($post_id);
+
+            //send email if enabled
+            $this->send_email_rating($post_id, $submitted_rating, $options, $user);
+
+            // get the return data
+            if ($new_vote_count && $new_rating) { // already has ratings
+                $avg_rating = Rate_My_Post_Common::calculate_average_rating($new_rating, $new_vote_count);
+            } else { // rated for the first time
+                $avg_rating     = $submitted_rating; // average equals to submitted
+                $new_vote_count = 1; // vote count equals to 1
+            }
+
+            // save details to db for analytics section
+            $analytics = $this->save_for_analytics(
+                    $post_id,
+                    1,
+                    $duration,
+                    $avg_rating,
+                    $new_vote_count,
+                    $submitted_rating,
+                    $options,
+                    $security_options,
+                    false
+            );
+            // token and id are used for feedback
+            $data['id']    = $analytics['id'];
+            $data['token'] = $analytics['token'];
+            // new vote count and average rating are used for live reload
+            $data['voteCount'] = $new_vote_count;
+            $data['avgRating'] = $avg_rating;
+
+            echo json_encode($data);
+
+            $this->clear_cache($post_id, $options);
+            do_action('rmp_after_vote', $post_id, $avg_rating, $new_vote_count, $submitted_rating);
+            // $ajax_rating_lock->release();
+            Rate_My_Post_Mutex::release($lockName);
+        };
+        die();
+    }
+
+    //---------------------------------------------------
+    // AMP PROCESS POST RATING
+    //---------------------------------------------------
+
+    public function process_rating_amp()
+    {
+        $domain_url = (isset($_SERVER['HTTPS']) ? "https" : "http") . "://$_SERVER[HTTP_HOST]";
+        // headers
+        header("Content-type: application/json");
+        header("Access-Control-Allow-Credentials: true");
+        header("Access-Control-Allow-Origin: *.ampproject.org");
+        header("AMP-Access-Control-Allow-Source-Origin: " . $domain_url);
+
+        if (wp_doing_ajax()) {
+            // mutex
+            $lockName = 'rmp-rating-' . absint($_POST['postID'] ?? 0);
+            if (!Rate_My_Post_Mutex::acquire($lockName)) {
+                wp_send_json(['errorMsg' => [esc_html__('Server is busy. Please try again.', 'rate-my-post')]]);
+            }
+            // return data is an array
+            $data = array(
+                    'voteCount' => false,
+                    'avgRating' => false,
+                    'successMsg' => false,
+                    'errorMsg' => array(),
+            );
+            // variables
+            $options     = get_option('rmp_options');
+            $post_id     = absint($_POST['postID']);
+            $post_status = get_post_status($post_id);
+            if ($post_status != 'publish') {
+                Rate_My_Post_Mutex::release($lockName);
+                die();
+            }
+            $security_options = get_option('rmp_security');
+            $custom_strings   = $this->custom_strings($post_id);
+            $submitted_rating = absint($_POST['star_rating']);
+            $nonce            = $_POST['nonce'] ?? false;
+            $recaptcha_token  = $_POST['token'] ?? false;
+            $turnstile_token  = $_POST['turnstileToken'] ?? false;
+
+            // if amp not enabled, exit
+            if ($options['ampCompatibility'] != 2) {
+                Rate_My_Post_Mutex::release($lockName);
+                die();
+            }
+
+            // security checks
+            $security_passed = true;
+            // AMP forms can't produce captcha tokens, so votes are rejected here whenever a captcha is enabled
+            $recaptcha       = $this->is_recaptcha_valid($recaptcha_token);
+            $turnstile       = $this->is_turnstile_valid($turnstile_token);
+            $privilege       = $this->has_privileges();
+            $ip_check        = $this->is_not_ip_double_vote($security_options, $custom_strings, $post_id);
+            $required_data   = $this->all_rating_data_submitted($post_id, $submitted_rating);
+            $nonce_check     = $this->has_valid_nonce($nonce);
+            $user_id_check   = $this->is_not_user_id_double_vote($security_options, $custom_strings, $post_id);
+
+            $security_checks = array(
+                    $recaptcha,
+                    $turnstile,
+                    $privilege,
+                    $ip_check,
+                    $required_data,
+                    $nonce_check,
+                    $user_id_check
+            );
+
+            foreach ($security_checks as $security_check) {
+                if (!$security_check['valid']) {
+                    $data['errorMsg'][] = $security_check['error'];
+                    $security_passed    = false;
+                }
+            }
+
+            if (!$security_passed) { // security not passed, abort
+                $vote_count  = Rate_My_Post_Common::get_vote_count($post_id);
+                $ratings_sum = Rate_My_Post_Common::get_sum_of_ratings($post_id);
+                if ($vote_count && $ratings_sum) {
+                    $avg_rating = Rate_My_Post_Common::calculate_average_rating($ratings_sum, $vote_count);
+                } else {
+                    $avg_rating = 0;
+                }
+                // echo current vote count and avg rating
+                $data['voteCount']  = $vote_count;
+                $data['avgRating']  = $avg_rating;
+                $data['successMsg'] = '';
+                echo json_encode($data);
+                Rate_My_Post_Mutex::release($lockName);
+                die();
+            }
+
+            // security checks passed, continue
+            $new_vote_count = $this->save_vote_count($post_id);
+            $new_rating     = $this->save_rating($post_id, $submitted_rating);
+            // insert avg rating to post meta
+            $post_meta_rating = $this->save_avg_rating($post_id);
+            // send email if enabled
+            $this->send_email_rating($post_id, $submitted_rating, $options);
+
+            // get the return data
+            if ($new_vote_count && $new_rating) { // already has ratings
+                $avg_rating = Rate_My_Post_Common::calculate_average_rating($new_rating, $new_vote_count);
+            } else { // rated for the first time
+                $avg_rating     = $submitted_rating; // average equals to submitted
+                $new_vote_count = 1; // vote count equals to 1
+            }
+
+            // save details for analytics
+            $analytics = $this->save_for_analytics(
+                    $post_id,
+                    1,
+                    -1,
+                    $avg_rating,
+                    $new_vote_count,
+                    $submitted_rating,
+                    $options,
+                    $security_options,
+                    true
+            );
+
+            // new vote count, average rating and msg are used for live reload
+            $data['voteCount']  = $new_vote_count;
+            $data['avgRating']  = $avg_rating;
+            $data['successMsg'] = $custom_strings['afterVote'];
+
+            echo json_encode($data);
+
+            $this->clear_cache($post_id, $options);
+            do_action('rmp_after_vote_amp', $post_id, $avg_rating, $new_vote_count, $submitted_rating);
+            Rate_My_Post_Mutex::release($lockName);
+        };
+        die();
+    }
+
+    //---------------------------------------------------
+    // PROCESS FEEDBACK - FRONTEND AJAX
+    //---------------------------------------------------
+
+    public function process_feedback()
+    {
+        if (wp_doing_ajax()) {
+            $lockName = 'rmp-feedback-' . absint($_POST['postID'] ?? 0);
+            if (!Rate_My_Post_Mutex::acquire($lockName)) {
+                wp_send_json(['errorMsg' => [esc_html__('Server is busy. Please try again.', 'rate-my-post')]]);
+            }
+            $post_id       = absint($_POST['postID']);
+            $options       = get_option('rmp_options');
+            $customization = $this->custom_strings($post_id);
+            // if feedback disabled or post is not public, die
+            if ($options['feedback'] !== 2 || get_post_status($post_id) != 'publish') {
+                Rate_My_Post_Mutex::release($lockName);
+                die();
+            }
+
+            $data = array(
+                    'successMsg' => $customization['feedbackNotice'],
+                    'errorMsg' => array(),
+            );
+
+            // variables
+            $security_options = get_option('rmp_security');
+            $recaptcha_token  = $_POST['token'] ?? false;
+            $turnstile_token  = $_POST['turnstileToken'] ?? false;
+            $rmp_token        = $_POST['rating_token'] ?? false;
+            $feedback         = sanitize_text_field(wp_unslash($_POST['feedback'] ?? ''));
+            $rating_id        = isset($_POST['rating_id']) ? absint($_POST['rating_id']) : false;
+            $time             = date("d-m-Y H:i:s");
+            $user             = $security_options['userTracking'] == 2 ? absint(get_current_user_id()) : false;
+            $nonce            = $_POST['nonce'] ?? false;
+
+            // security checks
+            $security_passed       = true;
+            $recaptcha             = $this->is_recaptcha_valid($recaptcha_token);
+            $turnstile             = $this->is_turnstile_valid($turnstile_token);
+            $privilege             = $this->has_privileges();
+            $rmp_token_check       = $this->feedback_token_verified($rmp_token, $rating_id, $post_id);
+            $feedback_length_check = $this->is_valid_length($feedback);
+            $nonce_check           = $this->has_valid_nonce($nonce);
+
+            $security_checks = array(
+                    $recaptcha,
+                    $turnstile,
+                    $privilege,
+                    $rmp_token_check,
+                    $feedback_length_check,
+                    $nonce_check
+            );
+
+            foreach ($security_checks as $security_check) {
+                if (!$security_check['valid']) {
+                    $data['errorMsg'][] = $security_check['error'];
+                    $security_passed    = false;
+                }
+            }
+
+            if (!$security_passed) {
+                echo json_encode($data);
+                Rate_My_Post_Mutex::release($lockName);
+                die();
+            }
+            // security checks passed, continue
+
+            //fedback array
+            $feedback_data = array(
+                    'feedback' => $feedback,
+                    'time' => $time,
+                    'id' => uniqid(),
+                    'user' => $user,
+                    'ratingID' => $rating_id,
+            );
+
+            // get the current feedback array
+            $existing_feedback = get_post_meta($post_id, 'rmp_feedback_val_new', true);
+
+            if (!is_array($existing_feedback)) {
+                $existing_feedback = [$feedback_data];
+            } else {
+                $existing_feedback[] = $feedback_data;
+            }
+
+            update_post_meta($post_id, 'rmp_feedback_val_new', $existing_feedback);
+
+            //send email
+            $this->send_email_feedback($post_id, $feedback, $options, $user);
+            do_action('rmp_after_feedback', $post_id, $feedback);
+            Rate_My_Post_Mutex::release($lockName);
+            wp_send_json($data);
+        }
+    }
+
+    //---------------------------------------------------
+    // RATINGS ON ARCHIVE PAGES
+    //---------------------------------------------------
+
+    public function ratings_archive_pages($title)
+    {
+        $options        = get_option('rmp_options');
+        $excluded_posts = $options['exclude'];
+        $post_id        = get_the_id();
+
+        if (($options['archivePages'] === 2 && is_archive() && in_the_loop()) || ($options['archivePages'] === 2 && is_home() && in_the_loop())) { // show ratings
+            //variables
+            $vote_count       = Rate_My_Post_Common::get_vote_count();
+            $avg_rating       = Rate_My_Post_Common::get_average_rating();
+            $visual_rating    = self::get_visual_rating();
+            $additional_class = '';
+
+            if (!$vote_count) { // post not rated append additional class
+                $additional_class .= 'rmp-archive-results-widget--not-rated';
+            }
+
+            if ($excluded_posts && in_array($post_id, $excluded_posts)) {
+                $additional_class .= ' rmp-archive-results-widget--excluded-post';
+            }
+
+            $html = '<span class="rmp-archive-results-widget ' . $additional_class . '">' . $visual_rating . ' <span>' . $avg_rating . ' (' . $vote_count . ')</span></span>';
+
+            // filter to remove complete output
+            if (has_filter('rmp_archive_results')) {
+                $html = apply_filters('rmp_archive_results', $html);
+            }
+            // if filtered to false return only the title
+            if (!$html) {
+                return $title;
+            }
+
+            return $title . $html; // return the title with ratings
+        } else { // not archive or blog page, return only the title
+            return $title;
+        }
+    }
+
+    //---------------------------------------------------
+    // STYLE FOR AMP
+    //---------------------------------------------------
+
+    // STYLE FOR AMP PLUGINS https://wordpress.org/plugins/amp/ and https://wordpress.org/plugins/accelerated-mobile-pages/ both plugins use the same hook
+    public function amp_plugin_style($amp_template)
+    {
+        $add_amp_style = true;
+        if (has_filter('rmp_add_amp_style')) {
+            $add_amp_style = apply_filters('rmp_add_amp_style', $add_amp_style);
+        }
+        if ($this->is_amp_page() && $this->is_amp_enabled() && $add_amp_style) {
+            ob_start();
+            include plugin_dir_path(__FILE__) . 'templates/amp-css.php';
+            $rmp_amp_css = trim(preg_replace('/\t+/', '', $this->remove_line_breaks(ob_get_clean())));
+            // AMP Legacy Theme.
+            if (function_exists('amp_is_legacy') && amp_is_legacy() || (function_exists(
+                                    'ampforwp_is_amp_endpoint'
+                            ) && ampforwp_is_amp_endpoint())) {
+                echo $rmp_amp_css;// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+            } else {
+                ?>
+                <style type="text/css">
+                    <?php echo $rmp_amp_css; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+                </style>
+                <?php
+            }
+        }
+    }
+
+    //---------------------------------------------------
+    // HELPER METHODS FOR PROCESSING NEW RATINGS AND FEEDBACK
+    //---------------------------------------------------
+
+    // saves vote count to post meta
+    private function save_vote_count($post_id)
+    {
+        $existing_vote_count = Rate_My_Post_Common::get_vote_count($post_id);
+
+        if ($existing_vote_count > 0) {
+
+            $new_vote_count = absint($existing_vote_count + 1);
+
+            update_post_meta($post_id, 'rmp_vote_count', $new_vote_count);
+
+            return $new_vote_count;
+        }
+
+        update_post_meta($post_id, 'rmp_vote_count', 1);
+
+        return false;
+    }
+
+    // saves rating to post meta
+    private function save_rating($post_id, $rating)
+    {
+        $existing_ratings_sum = Rate_My_Post_Common::get_sum_of_ratings($post_id);
+
+        if ($existing_ratings_sum > 0) {
+            $new_ratings_sum = absint($existing_ratings_sum + $rating);
+            update_post_meta($post_id, 'rmp_rating_val_sum', $new_ratings_sum);
+
+            return $new_ratings_sum;
+        }
+
+        update_post_meta($post_id, 'rmp_rating_val_sum', $rating);
+
+        return false;
+    }
+
+    // saves avg rating as post meta
+    private function save_avg_rating($post_id)
+    {
+        $average_rating = Rate_My_Post_Common::get_average_rating($post_id);
+        $post_meta      = update_post_meta($post_id, 'rmp_avg_rating', $average_rating);
+
+        return $post_meta;
+    }
+
+    // sends email when post is rated
+    private function send_email_rating($post_id, $rating, $options, $user_id = false)
+    {
+        if ($options['rate_email'] == 1) { // email disabled
+            return;
+        }
+        // proceed
+        $new_avg_rating = Rate_My_Post_Common::get_average_rating($post_id);
+        $new_vote_count = Rate_My_Post_Common::get_vote_count($post_id);
+        $post_title     = get_the_title($post_id);
+        $post_link      = get_the_permalink($post_id);
+        $to             = get_bloginfo('admin_email');
+        // messy translations
+        $strSomebodyRated = esc_html__('Somebody rated', 'rate-my-post');
+        if (is_int($user_id) && $user_id > 0 && ($user_data = get_userdata($user_id))) {
+            $strSomebodyRated = sprintf(__('%s rated', 'rate-my-post'), $user_data->user_login);
+        }
+        $subject      = '[RMP]' . $strSomebodyRated . ' ' . get_the_title($post_id);
+        $strRated     = esc_html__('was rated', 'rate-my-post');
+        $strHasRating = esc_html__('and now has an average rating of', 'rate-my-post');
+        $strBasedOn   = esc_html__('based on', 'rate-my-post');
+        $strVotes     = esc_html__('vote(s)', 'rate-my-post');
+        $strSeePost   = esc_html__('See the post: ', 'rate-my-post');
+
+        $message = $post_title . ' ' . $strRated . ' ' . $rating . ' ' . $strHasRating . ' ' . $new_avg_rating . ' ' . $strBasedOn . ' ' . $new_vote_count . ' ' . $strVotes . '. ' . $strSeePost . $post_link;
+
+        // filter for email receiver
+        if (has_filter('rmp_mail_address')) {
+            $to = apply_filters('rmp_mail_address', $to);
+        }
+        // filter for email subject
+        if (has_filter('rmp_mail_subject')) {
+            $subject = apply_filters(
+                    'rmp_mail_subject',
+                    $subject,
+                    $post_id,
+                    $rating,
+                    $new_avg_rating,
+                    $new_vote_count,
+                    $post_title,
+                    $post_link
+            );
+        }
+        // filter for email body
+        if (has_filter('rmp_mail_text')) {
+            $message = apply_filters(
+                    'rmp_mail_text',
+                    $message,
+                    $post_id,
+                    $rating,
+                    $new_avg_rating,
+                    $new_vote_count,
+                    $post_title,
+                    $post_link,
+                    $user_id
+            );
+        }
+
+        wp_mail($to, $subject, $message);
+    }
+
+    // sends email when new feedback is submitted
+    private function send_email_feedback($post_id, $feedback, $options, $user_id = false)
+    {
+        if ($options['feedback_email'] == 1) { // feedback emails disabled
+            return;
+        }
+
+        $to         = get_bloginfo('admin_email');
+        $post_title = get_the_title($post_id);
+        // messy translations
+        $strLeftFeedback = esc_html__('Somebody left feedback on', 'rate-my-post');
+        if (is_int($user_id) && $user_id > 0 && ($user_data = get_userdata($user_id))) {
+            $strLeftFeedback = sprintf(__('%s left feedback on', 'rate-my-post'), $user_data->user_login);
+        }
+        $strFeedbackOn = esc_html__('Feedback on', 'rate-my-post');
+        $subject       = '[RMP]' . $strLeftFeedback . ' ' . $post_title;
+        $message       = $strFeedbackOn . ' ' . $post_title . ': ' . $feedback;
+
+        // filter for email receiver
+        if (has_filter('rmp_mail_address')) {
+            $to = apply_filters('rmp_mail_address', $to);
+        }
+        // filter for email subject
+        if (has_filter('rmp_feedback_mail_subject')) {
+            $subject = apply_filters('rmp_feedback_mail_subject', $subject, $post_id, $feedback, $post_title);
+        }
+        // filter for email body
+        if (has_filter('rmp_feedback_mail_text')) {
+            $message = apply_filters('rmp_feedback_mail_text', $message, $post_id, $feedback, $post_title, $user_id);
+        }
+
+        wp_mail($to, $subject, $message);
+    }
+
+    // save to the analytics table
+    private function save_for_analytics(
+            $post_id,
+            $action,
+            $duration,
+            $avg_rating,
+            $votes,
+            $rating,
+            $options,
+            $security,
+            $amp
+    )
+    {
+        // declare variables
+        $ip    = -1;
+        $user  = -1;
+        $token = -1;
+
+        // get rater's username
+        if ($security['userTracking'] == 2) {
+            $user = absint(get_current_user_id());
+        }
+        // get rater's ip
+        if ($security['ipTracking'] == 2) {
+            $ip = sanitize_text_field($this->get_user_ip());
+        }
+        $ip = $ip ?: false;
+
+        // get country - to be finished
+        $country = 0;
+
+        // token for feedback
+        if (($options['feedback'] === 2) && ($rating <= $options['positiveNegative']) && !$amp) {
+            $token = md5(uniqid(rand(), true));
+        }
+        //insert data in database
+        global $wpdb;
+        //table name
+        $table_name = $wpdb->prefix . 'rmp_analytics';
+        //insert into the table
+        $wpdb->insert(
+                $table_name,
+                array(
+                        'time' => current_time('mysql', false),
+                        'ip' => $ip,
+                        'country' => $country,
+                        'user' => $user,
+                        'post' => $post_id,
+                        'action' => $action,
+                        'duration' => $duration,
+                        'average' => $avg_rating,
+                        'votes' => $votes,
+                        'value' => $rating,
+                        'token' => $token
+                ),
+                array(
+                        '%s',
+                        '%s',
+                        '%s',
+                        '%d',
+                        '%d',
+                        '%d',
+                        '%d',
+                        '%f',
+                        '%d',
+                        '%d',
+                        '%s',
+                )
+        );
+
+        return array('id' => $wpdb->insert_id, 'token' => $token);
+    }
+
+    // get rater's ip address
+    private function get_user_ip()
+    {
         $ip = $_SERVER['REMOTE_ADDR'];
+
+        return filter_var($ip, FILTER_VALIDATE_IP);
     }
 
-		return filter_var( $ip, FILTER_VALIDATE_IP );
-	}
+    //---------------------------------------------------
+    // TEMPLATE METHODS
+    //---------------------------------------------------
 
-	//ip check for double votes
-	private function is_ip_double_vote( $postID ) {
-		//get the voter ip address
-		$voterIP = $this->get_user_ip();
-		//check for post and ip match
-		global $wpdb;
-		$analyticsTable = $wpdb->prefix . "rmp_analytics";
-		$match = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM $analyticsTable WHERE post = %d AND ip = %s", array( $postID, $voterIP) ) );
+    // retrieves the rating widget template
+    private function get_the_rating_widget($post_id = false)
+    {
+        if (!$this->display_widget('rmp_display_rating_widget')) {
+            return '';
+        }
 
-		//filter allows us to disable ip check for certain conditions (admin, editor and such)
-		if( has_filter('rmp_double_vote') ) {
-			$match = apply_filters( 'rmp_double_vote', $match, $postID );
-		}
-		//disable for admins
-		$isAdmin = current_user_can( 'manage_options' );
-		//filter for admins
-		if( has_filter('rmp_admin_double_vote') ) {
-			$isAdmin = apply_filters( 'rmp_admin_double_vote', $isAdmin );
-		}
-		if ( count( $match ) && !$isAdmin ) { //this is a double vote
-			return true;
-		}
+        // allow custom templates
+        $rating_widget = locate_template('rate-my-post/rating-widget.php');
+        if (!$rating_widget) {
+            $rating_widget = plugin_dir_path(__FILE__) . 'templates/rating-widget.php';
+        }
 
-		return false;
+        $rating_widget_amp = locate_template('rate-my-post/amp-rating-widget.php');
+        if (!$rating_widget_amp) {
+            $rating_widget_amp = plugin_dir_path(__FILE__) . 'templates/amp-rating-widget.php';
+        }
 
-	}
+        if ($this->is_amp_page() && $this->is_amp_enabled()) { // amp
+            ob_start();
+            include $rating_widget_amp;
 
-	//check if on amp page
-	private function is_amp_page() {
-    if ( function_exists( 'ampforwp_is_amp_endpoint' ) && ampforwp_is_amp_endpoint() ) {
-      return true;
-    }
-    if ( function_exists( 'is_amp_endpoint' ) && is_amp_endpoint() ) {
-      return true;
-    }
-    return false;
-  }
+            return $this->remove_line_breaks(ob_get_clean());
+        } elseif (!$this->is_amp_page()) { // no amp
+            ob_start();
+            include $rating_widget;
 
-	//check if amp compatibility mode is enabled
-	private function is_amp_enabled() {
-		$rmp_options = get_option( 'rmp_options' );
-    if ( $rmp_options['ampCompatibility'] == 2 ) {
-      return true;
+            return $this->remove_line_breaks(ob_get_clean());
+        }
     }
 
-    return false;
-	}
+    // retrieves the results widget template
+    private function get_the_results_widget($post_id = false)
+    {
+        if (!$this->display_widget('rmp_display_results_widget')) {
+            return;
+        }
+        // allow custom templates
+        $results_widget = locate_template('rate-my-post/results-widget.php');
+        if (!$results_widget) {
+            $results_widget = plugin_dir_path(__FILE__) . 'templates/results-widget.php';
+        }
 
+        $results_widget_amp = locate_template('rate-my-post/amp-results-widget.php');
+        if (!$results_widget_amp) {
+            $results_widget_amp = plugin_dir_path(__FILE__) . 'templates/amp-results-widget.php';
+        }
+
+        if ($this->is_amp_page() && $this->is_amp_enabled()) { // amp
+            ob_start();
+            include $results_widget_amp;
+
+            return $this->remove_line_breaks(ob_get_clean());
+        } elseif (!$this->is_amp_page()) { // non amp
+            ob_start();
+            include $results_widget;
+
+            return $this->remove_line_breaks(ob_get_clean());
+        }
+    }
+
+    // outputs the social widget
+    private function social_widget($post_id = false)
+    {
+        if ($post_id == false) {
+            $post_id = get_the_id();
+        }
+        ob_start();
+        include plugin_dir_path(__FILE__) . 'templates/social-widget.php';
+
+        return ob_get_clean();
+    }
+
+    // outputs the feedback widget
+    private function feedback_widget($post_id = false)
+    {
+        if ($post_id == false) {
+            $post_id = get_the_id();
+        }
+        ob_start();
+        include plugin_dir_path(__FILE__) . 'templates/feedback-widget.php';
+
+        return ob_get_clean();
+    }
+
+    // remove line breaks from a string to avoid issues with wpautop
+    private function remove_line_breaks($string)
+    {
+        $string = str_replace(array("\r", "\n"), '', $string);
+
+        return $string;
+    }
+
+    // check if on amp page
+    private function is_amp_page()
+    {
+        if (function_exists('ampforwp_is_amp_endpoint') && ampforwp_is_amp_endpoint()) {
+            return true;
+        }
+        if (function_exists('is_amp_endpoint') && is_amp_endpoint()) {
+            return true;
+        }
+
+        return false;
+    }
+
+    // check if amp compatibility mode is enabled
+    private function is_amp_enabled()
+    {
+        $options = get_option('rmp_options');
+        if ($options['ampCompatibility'] == 2) {
+            return true;
+        }
+
+        return false;
+    }
+
+    // check if widget should be displayed
+
+    private function display_widget($filter)
+    {
+        // if( is_archive() ) {
+        //  return false; // rating widget is not supported on archive pages
+        // }
+        $display = true;
+        if (has_filter($filter)) {
+            $display = apply_filters($filter, $display);
+        }
+
+        return $display;
+    }
+
+    //---------------------------------------------------
+    // SECURITY METHODS
+    //---------------------------------------------------
+
+    // get recaptcha score
+    private function get_recaptcha_score($token)
+    {
+        $response     = $token;
+        $rmp_security = get_option('rmp_security');
+        $secret       = $rmp_security['secretKey'];
+        $recaptchaUrl = 'https://www.google.com/recaptcha/api/siteverify';
+        // get the response
+        $request = wp_remote_post($recaptchaUrl, array(
+                'body' => array(
+                        'secret' => $secret,
+                        'response' => $response,
+                ),
+        ));
+        if (is_wp_error($request)) {
+            // verification service unreachable - treat as failed check
+            return 0;
+        }
+        $recaptcha = json_decode(wp_remote_retrieve_body($request));
+        // return recaptcha score - 1.0 is very likely a good interaction, 0.0 is very likely a bot
+        if (is_object($recaptcha) && property_exists($recaptcha, 'score')) {
+            // error_log($recaptcha->score, 0);
+            return $recaptcha->score;
+        } else {
+            // key is probably incorrect
+            return 'checkKeys';
+        }
+    }
+
+    // ip check for double votes
+    private function is_ip_double_vote($post_id)
+    {
+        // get the voter ip address
+        $rater_ip = $this->get_user_ip();
+        // check for post and ip match
+        global $wpdb;
+        $analytics_table = $wpdb->prefix . "rmp_analytics";
+        $match           = $wpdb->get_results(
+                $wpdb->prepare("SELECT * FROM $analytics_table WHERE post = %d AND ip = %s", array($post_id, $rater_ip))
+        );
+
+        // filter allows us to disable ip check for certain conditions (admin, editor and such)
+        if (has_filter('rmp_double_vote')) {
+            $match = apply_filters('rmp_double_vote', $match, $post_id);
+        }
+        // disable for admins
+        $is_admin = current_user_can('manage_options');
+        // filter for admins
+        if (has_filter('rmp_admin_double_vote')) {
+            $is_admin = apply_filters('rmp_admin_double_vote', $is_admin);
+        }
+        if (count($match) && !$is_admin) { //this is a double vote
+            return true;
+        }
+
+        return false;
+    }
+
+    // verfies that vote has been made before feedback is submitted
+    private function feedback_token_verified($token, $id, $post_id)
+    {
+        $data = array(
+                'valid' => false,
+                'error' => false,
+        );
+
+        global $wpdb;
+        $analytics_table = $wpdb->prefix . "rmp_analytics";
+        $results         = $wpdb->get_results(
+                $wpdb->prepare("SELECT * FROM $analytics_table WHERE id = %d", array($id))
+        );
+
+        if (count($results) === 1) { // matching row found
+            $row_object = $results[0];
+            $db_token   = $row_object->token;
+
+            // $acceptableTime = strtotime( $row_object->time ) + 300; // rater has 5 min to leave feedback
+            // $currentTime = time();
+            // if( ( $token === $db_token ) && ( $db_token != '-1' ) && ( $acceptableTime > $currentTime ) ) { on certain server configurations times don't match - to be investigated
+
+            // token must belong to a rating of this same post
+            if (($token === $db_token) && ($db_token != '-1') && absint($row_object->post) === absint($post_id)) {
+                $this->dump_feedback_token($token, $id);
+                $data['valid'] = true;
+            } else {
+                $data['valid'] = false;
+                $data['error'] = esc_html__('Invalid Token', 'rate-my-post');
+            }
+        } else {
+            $data['valid'] = false;
+            $data['error'] = esc_html__('Invalid Token', 'rate-my-post');
+        }
+
+        // filter allows us to disable verification
+        if (has_filter('rmp_verify_feedback')) {
+            $data = apply_filters('rmp_verify_feedback', $data);
+        }
+
+        return $data;
+    }
+
+    // Dump token - each token can be used only once
+    private function dump_feedback_token($token, $id)
+    {
+        global $wpdb;
+        $analytics_table = $wpdb->prefix . "rmp_analytics";
+
+        $data = array(
+                'token' => '-1'
+        );
+
+        $where = array(
+                'id' => $id
+        );
+
+        $format = array(
+                '%s',
+        );
+
+        $where_format = array(
+                '%d'
+        );
+
+        $update = $wpdb->update($analytics_table, $data, $where, $format, $where_format);
+    }
+
+    // check whether interaction is by a human according to google recaptcha
+    private function is_recaptcha_valid($recaptcha_token)
+    {
+        $data = array(
+                'valid' => true,
+                'error' => false,
+        );
+
+        if ($this->do_recaptcha() !== 2) { // recaptcha disabled
+            return $data;
+        }
+
+        if (!$recaptcha_token || !is_string($recaptcha_token)) {
+            $data['error'] = esc_html__('Blocked by reCAPTCHA', 'rate-my-post');
+            $data['valid'] = false;
+
+            return $data;
+        }
+
+        $score = $this->get_recaptcha_score($recaptcha_token);
+
+        if ($score === 'checkKeys') {
+            $data['error'] = esc_html__('Wrong reCAPTCHA keys', 'rate-my-post');
+            $data['valid'] = false;
+        } elseif ($score < 0.5) {
+            $data['error'] = esc_html__('Blocked by reCAPTCHA', 'rate-my-post');
+            $data['valid'] = false;
+        }
+
+        return $data;
+    }
+
+    // check if user has permission to interact
+    private function has_privileges()
+    {
+        $data = array(
+                'valid' => true,
+                'error' => false,
+        );
+
+        if (self::is_not_votable()) {
+            $data['error'] = esc_html__('You are not authorized to rate!', 'rate-my-post');
+            $data['valid'] = false;
+        }
+
+        return $data;
+    }
+
+    // check if IP address has permission to interact with this post
+    private function is_not_ip_double_vote($security_options, $custom_strings, $post_id)
+    {
+        $data = array(
+                'valid' => true,
+                'error' => false,
+        );
+
+        if ($security_options['ipDoubleVote'] == 1) { // ip protection disabled
+            return $data;
+        }
+
+        if ($this->is_ip_double_vote($post_id)) { // is double vote
+            $data['error'] = $custom_strings['cookieNotice'];
+            $data['valid'] = false;
+        }
+
+        return $data;
+    }
+
+    // check if user has permission to interact with this post
+    private function is_not_user_id_double_vote($security_options, $custom_strings, $post_id)
+    {
+        $data = array(
+                'valid' => true,
+                'error' => false,
+        );
+
+        if ($security_options['userTracking'] == 1 || !get_current_user_id()) { // no need for verification - either disabled or user is not logged in
+            return $data;
+        }
+
+        if ($this->is_user_id_double_vote($post_id)) { // is double vote
+            $data['error'] = $custom_strings['cookieNotice'];
+            $data['valid'] = false;
+        }
+
+        return $data;
+    }
+
+    //check if logged in user already rated certain post
+    private function is_user_id_double_vote($post_id)
+    {
+        // get the voter user id
+        $user_id = get_current_user_id();
+        // check for post and id match
+        global $wpdb;
+        $analytics_table = $wpdb->prefix . "rmp_analytics";
+        $match           = $wpdb->get_results(
+                $wpdb->prepare("SELECT * FROM $analytics_table WHERE post = %d AND user = %d", array($post_id, $user_id))
+        );
+
+        // filter allows us to disable id check
+        if (has_filter('rmp_double_vote_by_id')) {
+            $match = apply_filters('rmp_double_vote_by_id', $match, $post_id);
+        }
+        // disable id check for admins
+        $is_admin = current_user_can('manage_options');
+
+        if (count($match) && !$is_admin) { //this is a double vote
+            return true;
+        }
+
+        return false;
+    }
+
+    // check public nonce
+    private function has_valid_nonce($nonce)
+    {
+        $data = array(
+                'valid' => true,
+                'error' => false,
+        );
+
+        if (!is_user_logged_in()) {
+            return $data;
+        }
+
+        if (!wp_verify_nonce($nonce, 'rmp_public_nonce')) {
+            $data['error'] = esc_html__('Invalid WP token!', 'rate-my-post');
+            $data['valid'] = false;
+        }
+
+        return $data;
+    }
+
+    // check if rating and post id were submitted
+    private function all_rating_data_submitted($post_id, $rating)
+    {
+        $data = array(
+                'valid' => true,
+                'error' => false,
+        );
+
+        $max_rating = Rate_My_Post_Common::max_rating();
+
+        if ($post_id && $rating <= $max_rating && $rating > 0) {
+            return $data;
+        }
+
+        if (!$post_id) { // post id missing
+            $data['error'] = esc_html__('You cannot rate a web page without an id!', 'rate-my-post');
+            $data['valid'] = false;
+        }
+
+        $data['error'] = esc_html__('No rating submitted!', 'rate-my-post');
+        $data['valid'] = false;
+
+        return $data;
+    }
+
+    // verify feedback length
+    private function is_valid_length($feedback)
+    {
+        $data = array(
+                'valid' => true,
+                'error' => false,
+        );
+        if (!str_replace(' ', '', $feedback)) {
+            $data['error'] = esc_html__('Please insert your feedback in the box above!', 'rate-my-post');
+            $data['valid'] = false;
+        }
+
+        $max_length = absint(apply_filters('rmp_feedback_max_length', 5000));
+        if ($max_length && mb_strlen($feedback) > $max_length) {
+            $data['error'] = sprintf(esc_html__('Feedback must not exceed %d characters!', 'rate-my-post'), $max_length);
+            $data['valid'] = false;
+        }
+
+        return $data;
+    }
+
+    // check if recaptcha is enabled
+    private function do_recaptcha()
+    {
+        $security  = get_option('rmp_security');
+        $recaptcha = absint($security['recaptcha']);
+        $siteKey   = str_replace(' ', '', $security['siteKey']);
+        $secretKey = str_replace(' ', '', $security['secretKey']);
+        if ($recaptcha === 2 && $siteKey && $secretKey) {
+            return 2;
+        } else {
+            return 1;
+        }
+    }
+
+    private function do_turnstile()
+    {
+        $security  = get_option('rmp_security');
+        $turnstile = absint($security['turnstile']);
+        $siteKey   = str_replace(' ', '', $security['turnstileSiteKey']);
+        $secretKey = str_replace(' ', '', $security['turnstileSecretKey']);
+        if ($turnstile === 2 && $siteKey && $secretKey) {
+            return 2;
+        } else {
+            return 1;
+        }
+    }
+
+    private function get_turnstile_response($token)
+    {
+        $response     = $token;
+        $rmp_security = get_option('rmp_security');
+        $secret       = $rmp_security['turnstileSecretKey'];
+        $turnstileUrl = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
+        $request_body = array(
+                'secret' => $secret,
+                'response' => $response,
+                'remoteip' => $this->get_user_ip(),
+        );
+        $request      = wp_remote_post($turnstileUrl, array(
+                'body' => $request_body,
+        ));
+        if (is_wp_error($request)) {
+            // verification service unreachable - treat as failed check
+            return false;
+        }
+        $turnstile    = json_decode(wp_remote_retrieve_body($request));
+        if (is_object($turnstile) && property_exists($turnstile, 'success')) {
+            return $turnstile->success;
+        } else {
+            return 'checkKeys';
+        }
+    }
+
+    private function is_turnstile_valid($turnstile_token)
+    {
+        $data = array(
+                'valid' => true,
+                'error' => false,
+        );
+
+        if ($this->do_turnstile() !== 2) {
+            return $data;
+        }
+
+        if (!$turnstile_token || !is_string($turnstile_token)) {
+            $data['error'] = esc_html__('Turnstile verification failed', 'rate-my-post');
+            $data['valid'] = false;
+            return $data;
+        }
+
+        $success = $this->get_turnstile_response($turnstile_token);
+
+        if ($success === 'checkKeys') {
+            $data['error'] = esc_html__('Wrong Turnstile keys', 'rate-my-post');
+            $data['valid'] = false;
+        } elseif ($success !== true) {
+            $data['error'] = esc_html__('Blocked by Turnstile', 'rate-my-post');
+            $data['valid'] = false;
+        }
+
+        return $data;
+    }
+
+    //---------------------------------------------------
+    // CACHE COMPATIBILITY METHODS
+    //---------------------------------------------------
+
+    // clears cache for the most popular caching plugins
+    private function clear_cache($post_id, $options)
+    {
+        if ($options['ajaxLoad'] == 2) { // ajax loading, no need to clear cache
+            return;
+        }
+
+        // If disable clear cache option is enable, no need to clear cache
+        if ($options['disableClearCache'] === 2) {
+            return;
+        }
+
+        // WP Super Cache
+        if (function_exists('wp_cache_post_change')) {
+            wpsc_delete_post_cache($post_id);
+        }
+        // WP Rocket
+        if (function_exists('rocket_clean_post')) {
+            rocket_clean_post($post_id);
+        }
+        // LiteSpeed Cache
+        do_action('litespeed_purge_post', $post_id);
+
+        if (defined('LSCWP_V') && $post_id > 0) {
+            do_action('litespeed_purge_post', $post_id);
+        }
+
+        // WP Fastest Cache
+        if (function_exists('wpfc_clear_post_cache_by_id')) {
+            wpfc_clear_post_cache_by_id($post_id);
+        }
+        // SG Optimizer
+        if (function_exists('sg_cachepress_purge_cache')) {
+            $url = get_permalink($post_id);
+            sg_cachepress_purge_cache($url);
+        }
+        //W3TC
+        if (function_exists('w3tc_flush_post')) {
+            w3tc_flush_post($post_id);
+        }
+    }
+
+    // prevents nonce issues with litespeed cache plugin
+    private function litespeed_nonce()
+    {
+        if (method_exists('LiteSpeed_Cache_API', 'nonce_action')) {
+            LiteSpeed_Cache_API::nonce_action('rmp_public_nonce');
+        }
+    }
+
+    //---------------------------------------------------
+    // SCHEMA METHODS
+    //---------------------------------------------------
+
+    // returns selected schema type
+    private function schema_type()
+    {
+        $options     = get_option('rmp_options');
+        $schema_type = $options['structuredDataType'];
+
+        if (has_filter('rmp_schema_type')) {
+            $schema_type = apply_filters('rmp_schema_type', $schema_type);
+        }
+
+        if ($schema_type === 'none') {
+            return false;
+        }
+
+        return $schema_type;
+    }
+
+    // outputs the complete structured data
+    private function structured_data($post_id = false, $vote_count = false)
+    {
+        // get the id can't be used for crw
+        if (!$post_id) {
+            $post_id = get_the_id();
+        }
+
+        if ($this->schema_type() && $vote_count) {
+            ob_start();
+            include plugin_dir_path(__FILE__) . 'templates/structured-data.php';
+            $structured_data = ob_get_clean();
+        } else {
+            $structured_data = '';
+        }
+
+        if (has_filter('rmp_structured_data')) {
+            $structured_data = apply_filters('rmp_structured_data', $structured_data, $post_id);
+        }
+
+        return $structured_data;
+    }
+
+    // outputs url to the image for schema
+    private function schema_image($post_id)
+    {
+        $post_thumb = get_the_post_thumbnail_url($post_id);
+        // post has thumb
+        if ($post_thumb) {
+            return $post_thumb;
+        }
+
+        // no post thumb, return logo
+        $custom_logo_id = get_theme_mod('custom_logo');
+        $logo           = wp_get_attachment_image_src($custom_logo_id, 'full');
+        if (is_array($logo) && !empty($logo)) {
+            return $logo[0];
+        }
+
+        // no image found
+        return '';
+    }
+
+    //---------------------------------------------------
+    // CUSTOMIZATION METHODS
+    //---------------------------------------------------
+
+    // outputs an array of custom strings for templates - takes internationalization into considerations
+    private function custom_strings($post_id = false)
+    {
+        $options = get_option('rmp_options');
+
+        if ($options['multiLingual'] != 2) { // multilingual website compatibility mode is disabled
+            $custom_strings = get_option('rmp_customize_strings');
+            // strip backslashes and escape html
+            foreach ($custom_strings as $key => $value) {
+                $custom_strings[$key] = stripslashes(esc_html($value));
+            }
+        } else { // multilingual website compatibility mode is enabled
+            $custom_strings = $this->multilingual_strings();
+            // strip backslashes and escape html
+            foreach ($custom_strings as $key => $value) {
+                $custom_strings[$key] = stripslashes(esc_html($value));
+            }
+        }
+        if (has_filter('rmp_custom_strings')) { // apply filters
+            $custom_strings = apply_filters('rmp_custom_strings', $custom_strings, $post_id);
+        }
+
+        return $custom_strings;
+    }
+
+    // returns custom results text if inserted
+    private function rating_widget_results_text($options, $avg_rating = false, $vote_count = false, $post_id = false)
+    {
+        $customization = $this->custom_strings($post_id);
+        $results_text  = '';
+        if (array_key_exists('customResultsText', $customization)) {
+            $results_text = stripslashes(esc_html($customization['customResultsText']));
+        }
+
+        $max_rating = Rate_My_Post_Common::max_rating();
+
+        if ($options['notShowRating'] == 2) {
+            return '';
+        }
+
+        if ($options['ajaxLoad'] == 2 && !$this->is_amp_page()) {
+            $vote_count = '';
+            $avg_rating = '';
+        }
+
+        if (str_replace(' ', '', $results_text)) { // custom results text exists
+            $results_text = str_replace(
+                    '{{votecount}}',
+                    '<span class="rmp-rating-widget__results__votes js-rmp-vote-count">' . $vote_count . '</span>',
+                    $results_text
+            );
+            $results_text = str_replace(
+                    '{{avgrating}}',
+                    '<span class="rmp-rating-widget__results__rating js-rmp-avg-rating">' . $avg_rating . '</span>',
+                    $results_text
+            );
+        } else { // generic results text
+            $results_text = $customization['rateResult'] . ' <span class="rmp-rating-widget__results__rating js-rmp-avg-rating">' . $avg_rating . '</span> / ' . $max_rating . '. ' . $customization['rateResult2'] . ' <span class="rmp-rating-widget__results__votes js-rmp-vote-count">' . $vote_count . '</span>';
+        }
+
+        return $results_text;
+    }
+
+    // creates internal style for overriding the default style
+    private function internal_css()
+    {
+        $basic_options         = get_option('rmp_options');
+        $customization_options = get_option('rmp_customize_strings');
+        foreach ($customization_options as $key => $value) {
+            $customization_options[$key] = esc_html(str_replace(' ', '', $value));
+        }
+        ob_start();
+        include plugin_dir_path(__FILE__) . 'templates/internal-css.php';
+
+        return trim(preg_replace('/\t+/', '', $this->remove_line_breaks(ob_get_clean())));
+    }
+
+    // icon class
+    public static function icon_type()
+    {
+        $icon_type = 'rmp-icon rmp-icon--ratings rmp-icon--star';
+        $options   = get_option('rmp_options');
+        if ($options['icon_type'] == 3) {
+            // hearts
+            $icon_type = 'rmp-icon rmp-icon--ratings rmp-icon--heart';
+        } elseif ($options['icon_type'] == 2) {
+            // thumbs
+            $icon_type = 'rmp-icon rmp-icon--ratings rmp-icon--thumbs-up';
+        } elseif ($options['icon_type'] == 4) {
+            // smileys
+            $icon_type = 'rmp-icon rmp-icon--ratings rmp-icon--smile-o';
+        } elseif ($options['icon_type'] == 5) {
+            // thumbs
+            $icon_type = 'rmp-icon rmp-icon--ratings rmp-icon--trophy';
+        } else {
+            // stars default
+            $icon_type = 'rmp-icon rmp-icon--ratings rmp-icon--star';
+        }
+        if (has_filter('rmp_rating_icon_class')) {
+            $icon_type = apply_filters('rmp_rating_icon_class', $icon_type);
+        }
+
+        return $icon_type;
+    }
+
+    private function custom_class($post_id)
+    {
+        $custom_class = '';
+        if (has_filter('rmp_custom_class_widgets')) {
+            $custom_class = apply_filters('rmp_custom_class_widgets', $custom_class, $post_id);
+        }
+
+        return $custom_class;
+    }
+
+    //---------------------------------------------------
+    // SOCIAL WIDGET METHODS
+    //---------------------------------------------------
+
+    // generates social sharing links
+    private function social_share_links()
+    {
+        $social_links = array();
+        $title        = '';
+        $url          = '';
+        $image        = '';
+        // get the necessary data
+        $title = get_post_field('post_title', get_the_id(), 'raw');
+        $title = urlencode($title);
+        $url   = urlencode(get_the_permalink());
+        $image = urlencode(get_the_post_thumbnail_url(get_the_id(), 'full'));
+
+        // create social share links
+        $social_links['facebook']  = 'https://www.facebook.com/sharer/sharer.php?u=' . $url;
+        $social_links['pinterest'] = 'https://pinterest.com/pin/create/bookmarklet/?media=' . $image . '&url=' . $url . '&description=' . $title;
+        $social_links['twitter']   = 'http://twitter.com/share?url=' . $url . '&text=' . $title;
+        $social_links['reddit']    = 'http://www.reddit.com/submit?url=' . $url . '&title=' . $title;
+        $social_links['linkedin']  = 'https://www.linkedin.com/shareArticle?mini=true&url=' . $url . '&title=' . $title . '&source=LinkedIn';
+
+        if (has_filter('rmp_social_links')) {
+            $social_links = apply_filters('rmp_social_links', $social_links);
+        }
+
+        return $social_links;
+    }
+
+    //---------------------------------------------------
+    // TOP RATED POSTS METHODS
+    //---------------------------------------------------
+
+    // returns an array of top rated posts
+    public static function top_rated_posts($max_posts = 10, $required_rating = 1, $required_votes = 1)
+    {
+        $defaultImageSize = 'medium';
+
+        if (has_filter('rmp_thumbnail_size')) {
+            $defaultImageSize = apply_filters('rmp_thumbnail_size', $defaultImageSize);
+        }
+
+        // get post types for the query
+        $registered_post_types = get_post_types(array('public' => true));
+        if (array_search('attachment', $registered_post_types)) {
+            unset($registered_post_types['attachment']);
+        }
+
+        $post_types = array_values($registered_post_types);
+        // args for the loop
+        $args = array(
+                'fields' => 'ids',
+                'post_type' => $post_types,
+                // results are cached and shared by all visitors, so never include private posts
+                'post_status' => 'publish',
+                'has_password' => false,
+                'posts_per_page' => min(max(absint($max_posts), 1), absint(apply_filters('rmp_top_rated_max_posts', 50))),
+                'orderby' => [
+                        'avg_rating_clause' => 'DESC',
+                        'vote_count_clause' => 'DESC',
+                ],
+                'order' => 'DESC',
+                'no_found_rows' => true,
+                'meta_query' => [
+                        'relation' => 'AND',
+                        'avg_rating_clause' => [
+                                'key' => 'rmp_avg_rating',
+                                'value' => $required_rating,
+                                'compare' => '>=',
+                                'type' => 'NUMERIC'
+                        ],
+                        'vote_count_clause' => [
+                                'key' => 'rmp_vote_count',
+                                'value' => $required_votes,
+                                'compare' => '>=',
+                                'type' => 'NUMERIC'
+                        ]
+                ]
+        );
+
+        if (has_filter('rmp_top_rated_query')) {
+            $args = apply_filters('rmp_top_rated_query', $args, $required_rating, $required_votes, $max_posts);
+        }
+
+        $cache_key = 'rmp_top_rated_posts_' . md5(wp_json_encode([$args, $defaultImageSize]));
+
+        $top_rated_posts = get_transient($cache_key);
+
+        if ($top_rated_posts === false) {
+
+            $top_rated_posts = [];
+
+            $the_query = new WP_Query($args);
+
+            if ($the_query->have_posts()) {
+
+                foreach ($the_query->get_posts() as $post_id) {
+
+                    $avg_rating = Rate_My_Post_Common::get_average_rating($post_id);
+
+                    $title = get_the_title($post_id);
+                    $link  = get_the_permalink($post_id);
+                    $thumb = get_the_post_thumbnail_url($post_id, $defaultImageSize);
+                    $votes = Rate_My_Post_Common::get_vote_count($post_id);
+
+                    $top_rated_posts[] = array(
+                            'postID' => $post_id,
+                            'avgRating' => $avg_rating,
+                            'title' => $title,
+                            'postLink' => $link,
+                            'thumb' => $thumb,
+                            'votes' => $votes,
+                    );
+                }
+            }
+
+            set_transient($cache_key, $top_rated_posts, HOUR_IN_SECONDS);
+        }
+
+        return $top_rated_posts;
+    }
+
+    //---------------------------------------------------
+    // VISUAL RATING METHODS
+    //---------------------------------------------------
+
+    // returns visual rating for post
+    public static function get_visual_rating($post_id = false, $extra_class = false, $is_results_widget = false)
+    {
+        if (!$post_id) {
+            $post_id = get_the_id();
+        }
+        // allow custom templates
+        $template = locate_template('rate-my-post/visual-rating.php');
+        if (!$template) {
+            $template = plugin_dir_path(__FILE__) . 'templates/visual-rating.php';
+        }
+
+        ob_start();
+        include $template;
+        $visual_rating = str_replace(array("\r", "\n"), '', ob_get_clean());
+        $visual_rating = trim(preg_replace('/\t+/', '', $visual_rating));
+
+        return $visual_rating;
+    }
+
+    // how many stars to highlight
+    public static function icons_type_count($post_id)
+    {
+        $average_rating = Rate_My_Post_Common::get_average_rating($post_id);
+        $max_rating     = Rate_My_Post_Common::max_rating();
+        if (!$average_rating) { // not yet rated - return false
+            return false;
+        }
+
+        $icons_highlighted      = floor($average_rating); // these are for sure highlighted
+        $icons_half_highlighted = 0;
+        $icons_empty            = 0;
+
+        // let's not compare floats
+        $decimals = absint(($average_rating * 10) - ($icons_highlighted * 10));
+
+        // determine whether we need a half highlighted icon
+        if ($decimals > 7) {
+            $icons_highlighted = $icons_highlighted + 1;
+        } elseif ($decimals <= 7 && $decimals >= 3) {
+            $icons_half_highlighted = 1;
+        };
+
+        // calculate how many empty icons we need
+        $icons_empty = $max_rating - $icons_highlighted - $icons_half_highlighted;
+
+        $count = array(
+                'fullIcons' => absint($icons_highlighted),
+                'halfIcons' => absint($icons_half_highlighted),
+                'emptyIcons' => absint($icons_empty),
+                'avgRating' => $average_rating
+        );
+
+        return $count;
+    }
+
+    // returns an organized array of icon classes for highlighting
+    public static function icons_classes($post_id = false, $is_rating_widget = false, $is_results_widget = false)
+    {
+        $options    = get_option('rmp_options');
+        $max_rating = Rate_My_Post_Common::max_rating();
+        if (!$post_id) {
+            $post_id = get_the_id();
+        }
+
+        $icons_type = self::icons_type_count($post_id);
+        $classes    = array();
+
+        // No highlight - if "Do not show average rating" is enabled
+        if ($is_rating_widget && $options['notShowRating'] == 2) {
+            $classes = array_fill(0, $max_rating, '');
+
+            return $classes;
+        }
+
+        // No highlight - if "Ajax load" is enabled
+        if ($options['ajaxLoad'] == 2 && ($is_rating_widget || $is_results_widget)) {
+            $classes = array_fill(0, $max_rating, '');
+
+            return $classes;
+        }
+
+        if (!$icons_type) { // post hasn't been rated yet - all icons are empty
+            $classes = array_fill(0, $max_rating, '');
+
+            return $classes;
+        }
+
+        $icons_highlighted      = $icons_type['fullIcons']; // number of highlighted icons
+        $icons_half_highlighted = $icons_type['halfIcons']; // number of half highlighted icons
+        $icons_empty            = $icons_type['emptyIcons']; // number of empty icons
+
+        // Classes for browser compatibility
+        $average_rating              = $icons_type['avgRating'];
+        $browser_compatibility_class = '';
+        if ((substr($average_rating * 10, 1)) >= $max_rating) {
+            $browser_compatibility_class = 'js-rmp-replace-half-star';
+        } else {
+            $browser_compatibility_class = 'js-rmp-remove-half-star';
+        }
+
+        $icons_highlighted_array      = array();
+        $icons_half_highlighted_array = array();
+        $icons_empty_array            = array();
+
+        if ($icons_highlighted) {
+            $icons_highlighted_array = array_fill(0, $icons_highlighted, 'rmp-icon--full-highlight');
+        }
+        if ($icons_half_highlighted) {
+            $icons_half_highlighted_array = array_fill(
+                    $icons_highlighted,
+                    $icons_half_highlighted,
+                    'rmp-icon--half-highlight ' . $browser_compatibility_class
+            );
+        }
+        if ($icons_empty) {
+            $icons_empty_array = array_fill($icons_highlighted + $icons_half_highlighted, $icons_empty, '');
+        }
+
+        $classes = array_merge($icons_highlighted_array, $icons_half_highlighted_array, $icons_empty_array);
+
+        return $classes;
+    }
+
+    //---------------------------------------------------
+    // INTERNATIONALIZATION METHODS
+    //---------------------------------------------------
+
+    // makes all strings translatable in multilingual compatibility mode
+    private function multilingual_strings()
+    {
+        $translatable_strings = array(
+                'rateTitle' => esc_html__('How useful was this post?', 'rate-my-post'),
+                'rateSubtitle' => esc_html__('Click on a star to rate it!', 'rate-my-post'),
+                'rateResult' => esc_html__('Average rating', 'rate-my-post'),
+                'rateResult2' => esc_html__('Vote count:', 'rate-my-post'),
+                'cookieNotice' => esc_html__('You already voted! This vote will not be counted!', 'rate-my-post'),
+                'noRating' => esc_html__('No votes so far! Be the first to rate this post.', 'rate-my-post'),
+                'afterVote' => esc_html__('Thank you for rating this post!', 'rate-my-post'),
+                'star1' => esc_html__('Not at all useful', 'rate-my-post'),
+                'star2' => esc_html__('Somewhat useful', 'rate-my-post'),
+                'star3' => esc_html__('Useful', 'rate-my-post'),
+                'star4' => esc_html__('Fairly useful', 'rate-my-post'),
+                'star5' => esc_html__('Very useful', 'rate-my-post'),
+                'socialTitle' => esc_html__('As you found this post useful...', 'rate-my-post'),
+                'socialSubtitle' => esc_html__('Follow us on social media!', 'rate-my-post'),
+                'feedbackTitle' => esc_html__('We are sorry that this post was not useful for you!', 'rate-my-post'),
+                'feedbackSubtitle' => esc_html__('Let us improve this post!', 'rate-my-post'),
+                'feedbackText' => esc_html__('Tell us how we can improve this post?', 'rate-my-post'),
+                'feedbackNotice' => esc_html__('Thanks for your feedback!', 'rate-my-post'),
+                'feedbackButton' => esc_html__('Submit Feedback', 'rate-my-post'),
+                'feedbackAlert' => esc_html__('Please insert your feedback in the box above!', 'rate-my-post'),
+                'submitButtonText' => esc_html__('Submit Rating', 'rate-my-post'),
+        );
+
+        return $translatable_strings;
+    }
 
 } //end of class
